@@ -252,6 +252,10 @@ The GNOME panel extension needs GNOME 45 or newer; other desktops use the tray i
 
 ## Changelog
 
+### 1.6.2
+
+- No more false "disconnected" notification for a disk when the app restarts after an update.
+
 ### 1.6.1
 
 - **RAID**: arrays and the disks in them are recognized, and every disk gets its own health like any other disk.

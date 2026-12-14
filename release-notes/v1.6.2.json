@@ -1,0 +1,22 @@
+{
+  "en": "No more false \"disconnected\" notification for a disk when the app restarts after an update.",
+  "fa": "اعلان اشتباه «جدا شد» برای یک دیسک، وقتی برنامه بعد از به‌روزرسانی دوباره اجرا می‌شود، دیگر نمایش داده نمی‌شود.",
+  "ar": "لم يعد يظهر إشعار خاطئ بأن القرص «فُصل» عند إعادة تشغيل التطبيق بعد التحديث.",
+  "de": "Keine falsche Meldung „getrennt“ mehr für ein Laufwerk, wenn die App nach einem Update neu startet.",
+  "es": "Ya no aparece un aviso falso de disco «desconectado» cuando la aplicación se reinicia tras una actualización.",
+  "fr": "Plus de fausse notification « déconnecté » pour un disque quand l’application redémarre après une mise à jour.",
+  "hi": "अपडेट के बाद ऐप दोबारा शुरू होने पर अब किसी डिस्क के लिए गलत \"डिस्कनेक्ट हुई\" सूचना नहीं दिखती।",
+  "id": "Tidak ada lagi notifikasi palsu \"terputus\" untuk disk saat aplikasi dimulai ulang setelah pembaruan.",
+  "it": "Nessuna falsa notifica di disco «scollegato» quando l’app si riavvia dopo un aggiornamento.",
+  "ja": "アップデート後にアプリが再起動したとき、ディスクが「切断されました」と誤って通知されなくなりました。",
+  "ko": "업데이트 후 앱이 다시 시작될 때 디스크가 \"연결 해제됨\"으로 잘못 알림되지 않습니다.",
+  "nl": "Geen onterechte melding \"losgekoppeld\" meer voor een schijf wanneer de app na een update opnieuw start.",
+  "pl": "Koniec z fałszywym powiadomieniem „odłączono” dla dysku, gdy aplikacja uruchamia się ponownie po aktualizacji.",
+  "pt": "Não aparece mais um aviso falso de disco \"desconectado\" quando o app reinicia após uma atualização.",
+  "ru": "Больше нет ложного уведомления «отключён» для диска при перезапуске приложения после обновления.",
+  "tr": "Uygulama güncellemeden sonra yeniden başladığında bir disk için yanlış \"bağlantısı kesildi\" bildirimi artık gösterilmiyor.",
+  "uk": "Більше немає хибного сповіщення «відключено» для диска під час перезапуску застосунку після оновлення.",
+  "vi": "Không còn thông báo sai \"đã ngắt kết nối\" cho ổ đĩa khi ứng dụng khởi động lại sau khi cập nhật.",
+  "zh": "应用更新后重新启动时，不再错误地提示磁盘“已断开”。",
+  "mandatory": false
+}
