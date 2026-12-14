@@ -188,11 +188,38 @@
         "vi": "RAID: giờ đây nhận diện được các mảng và ổ đĩa trong đó, mỗi ổ có tình trạng riêng như mọi ổ khác. Trên Linux, ổ đĩa được đọc SMART đầy đủ qua bộ điều khiển: HP / HPE Smart Array (vd. P440ar), LSI / Broadcom MegaRAID và Dell PERC, 3ware, Areca, Adaptec, cùng các ổ mà bộ điều khiển khác ẩn đi. Trên Windows, công cụ riêng của bộ điều khiển được dùng nếu đã cài: HPE ssacli hoặc Broadcom StorCLI / Dell PERCCLI (trạng thái, cảnh báo SMART của bộ điều khiển, nhiệt độ, lỗi phương tiện, mức hao mòn SSD); nếu không có, trang của mảng sẽ cho biết cần cài công cụ nào. RAID phần mềm trên Linux: mảng md (mdadm) và pool ZFS cùng cấp độ và trạng thái. Trang của mảng liệt kê các ổ cùng tình trạng: một ổ hỏng khiến RAID 0 nguy cấp, mảng dự phòng bị suy giảm. Ngoài ra: thiết kế mới cho thẻ kiểm tra USB và hộp thoại xác nhận.",
         "zh": "RAID：现在可以识别阵列及其中的磁盘，每块磁盘都像普通磁盘一样有自己的健康状况。在 Linux 上通过控制卡读取完整 SMART：HP / HPE Smart Array（如 P440ar）、LSI / Broadcom MegaRAID 和 Dell PERC、3ware、Areca、Adaptec，以及其他控制卡隐藏的磁盘。在 Windows 上，如已安装控制卡自带的工具则使用它：HPE ssacli 或 Broadcom StorCLI / Dell PERCCLI（状态、控制卡的 SMART 警报、温度、介质错误、SSD 磨损）；未安装时，阵列页面会提示需要安装哪一个。Linux 软件 RAID：md (mdadm) 阵列和 ZFS 存储池，显示级别和状态。阵列页面列出其磁盘及健康状况：一块磁盘故障会使 RAID 0 变为严重，有冗余的阵列则为降级。另外：重新设计了 U 盘测试卡片和确认对话框。"
       }
+    },
+    "1.6.2": {
+      "release_url": "https://github.com/cyruspg/disk-guardian/releases/tag/v1.6.2",
+      "base_url": "https://github.com/cyruspg/disk-guardian/releases/download/v1.6.2/",
+      "checksums_file": "SHA256SUMS.txt",
+      "signature_file": "SHA256SUMS.txt.sig",
+      "notes": {
+        "en": "No more false \"disconnected\" notification for a disk when the app restarts after an update.",
+        "fa": "اعلان اشتباه «جدا شد» برای یک دیسک، وقتی برنامه بعد از به‌روزرسانی دوباره اجرا می‌شود، دیگر نمایش داده نمی‌شود.",
+        "ar": "لم يعد يظهر إشعار خاطئ بأن القرص «فُصل» عند إعادة تشغيل التطبيق بعد التحديث.",
+        "de": "Keine falsche Meldung „getrennt“ mehr für ein Laufwerk, wenn die App nach einem Update neu startet.",
+        "es": "Ya no aparece un aviso falso de disco «desconectado» cuando la aplicación se reinicia tras una actualización.",
+        "fr": "Plus de fausse notification « déconnecté » pour un disque quand l’application redémarre après une mise à jour.",
+        "hi": "अपडेट के बाद ऐप दोबारा शुरू होने पर अब किसी डिस्क के लिए गलत \"डिस्कनेक्ट हुई\" सूचना नहीं दिखती।",
+        "id": "Tidak ada lagi notifikasi palsu \"terputus\" untuk disk saat aplikasi dimulai ulang setelah pembaruan.",
+        "it": "Nessuna falsa notifica di disco «scollegato» quando l’app si riavvia dopo un aggiornamento.",
+        "ja": "アップデート後にアプリが再起動したとき、ディスクが「切断されました」と誤って通知されなくなりました。",
+        "ko": "업데이트 후 앱이 다시 시작될 때 디스크가 \"연결 해제됨\"으로 잘못 알림되지 않습니다.",
+        "nl": "Geen onterechte melding \"losgekoppeld\" meer voor een schijf wanneer de app na een update opnieuw start.",
+        "pl": "Koniec z fałszywym powiadomieniem „odłączono” dla dysku, gdy aplikacja uruchamia się ponownie po aktualizacji.",
+        "pt": "Não aparece mais um aviso falso de disco \"desconectado\" quando o app reinicia após uma atualização.",
+        "ru": "Больше нет ложного уведомления «отключён» для диска при перезапуске приложения после обновления.",
+        "tr": "Uygulama güncellemeden sonra yeniden başladığında bir disk için yanlış \"bağlantısı kesildi\" bildirimi artık gösterilmiyor.",
+        "uk": "Більше немає хибного сповіщення «відключено» для диска під час перезапуску застосунку після оновлення.",
+        "vi": "Không còn thông báo sai \"đã ngắt kết nối\" cho ổ đĩa khi ứng dụng khởi động lại sau khi cập nhật.",
+        "zh": "应用更新后重新启动时，不再错误地提示磁盘“已断开”。"
+      }
     }
   },
   "platforms": {
     "linux": {
-      "version": "1.6.1",
+      "version": "1.6.2",
       "mandatory": false,
       "downloads": {
         "appimage-aarch64": {
@@ -216,7 +243,7 @@
       }
     },
     "macos": {
-      "version": "1.6.1",
+      "version": "1.6.2",
       "mandatory": false,
       "downloads": {
         "dmg-aarch64": {
@@ -234,7 +261,7 @@
       }
     },
     "windows": {
-      "version": "1.6.1",
+      "version": "1.6.2",
       "mandatory": false,
       "downloads": {
         "installer-arm64": {
