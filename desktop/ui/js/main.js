@@ -287,6 +287,7 @@ function diskHead(d) {
         fmt.kindLabel(d), d.capacity ? fmt.bytes(d.capacity) : null, deviceId(d),
         d.drive_letters?.length ? d.drive_letters.join(' ') : null,
         d.bus === 'usb' ? _('USB') : null, d.smart?.standby ? _('Standby') : null,
+        d.raid_member ? _('RAID member') : null, d.raid?.level ?? null,
     ].filter(Boolean);
     return `<section class="page-head">
         <div class="head-title">
@@ -452,11 +453,30 @@ function livePanel(d) {
       </aside>`;
 }
 
+/** A RAID logical drive: the disks behind the controller, each with its health. */
+function raidCard(d) {
+    const r = d.raid ?? {};
+    const members = (r.members ?? []).map(k => disks().find(x => x.key === k)).filter(Boolean);
+    const sub = [r.controller, r.level, r.array ? _('Array {a}', {a: r.array}) : null].filter(Boolean).join(' · ');
+    return `<section class="card span-2 raid-card">
+        <header class="chart-head"><h3>${esc(_('Disks in this array'))}</h3>${sub ? `<small><bdi>${esc(sub)}</bdi></small>` : ''}</header>
+        ${members.length ? `<div class="raid-list">${members.map(m => {
+            const [tt] = tempText(settings, m);
+            const meta = [m.raid_member?.label, fmt.kindLabel(m), m.capacity ? fmt.bytes(m.capacity) : null, tt].filter(Boolean).join(' · ');
+            return `<button class="raid-row" data-open="${esc(m.key)}">
+              <span class="ft-icon">${icon(kindIcon(m))}</span>
+              <span class="raid-name"><b><bdi>${esc(displayName(settings, m))}</bdi></b><small><bdi>${esc(meta)}</bdi></small></span>
+              <span class="raid-score">${esc(scoreText(m))}</span>${chip(m.health?.level)}</button>`;
+        }).join('')}</div>` : `<p class="muted">${esc(fmt.issueText({code: r.tool_missing === 'storcli' ? 'raid_tool_missing_storcli' : r.tool_missing ? 'raid_tool_missing' : 'raid_no_members', params: {}}))}</p>`}
+      </section>`;
+}
+
 function diskView(d) {
     const cards = d.kind === 'flash'
         ? `${healthCard(d)}${flashCards(d, readTestSummary)}${volumesCard(d)}`
+        : d.raid ? `${healthCard(d)}${raidCard(d)}${volumesCard(d)}`
         : `${healthCard(d)}${lifeCard(d)}${powerCard(d)}${writesCard(d)}${dataCard(d)}${volumesCard(d)}`;
-    return `${diskHead(d)}<div class="disk-body"><div class="bento">${cards}</div>${d.kind === 'flash' ? '' : livePanel(d)}</div>`;
+    return `${diskHead(d)}<div class="disk-body"><div class="bento">${cards}</div>${d.kind === 'flash' || d.raid ? '' : livePanel(d)}</div>`;
 }
 
 // ------------------------------------------------------------------ one disk: SMART
@@ -601,7 +621,8 @@ function testsView(d) {
     if (d.kind === 'flash')
         return `${diskHead(d)}${flashTests(d, readTestPanel)}`;
     const st = d.self_test ?? {};
-    const canTest = d.smart?.available && !d.smart?.standby && !st.running;
+    // ssacli (Windows RAID) cannot start a self-test; a RAID logical drive has none
+    const canTest = d.smart?.available && !d.smart?.standby && !st.running && d.raid_member?.source !== 'ssacli' && !d.raid;
     const lr = d.last_request;
     const tests = d.self_tests ?? [];
     const choice = (title, type, iconName) => `<button class="card test-choice" ${canTest ? '' : 'disabled'}
@@ -1184,7 +1205,8 @@ async function refreshState() {
 }
 
 async function testAll() {
-    const list = shownDisks().filter(d => d.smart?.available && !d.smart?.standby && !d.self_test?.running);
+    const list = shownDisks().filter(d => d.smart?.available && !d.smart?.standby && !d.self_test?.running
+        && d.raid_member?.source !== 'ssacli' && !d.raid);
     let err = null;
     for (const d of list)
         err = (await sendRequest({action: 'selftest', type: 'short', disk: d.key})) ?? err;

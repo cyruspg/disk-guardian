@@ -204,7 +204,7 @@ sudo systemctl restart disk-guardian  # 使 /etc/diskguardian/collector.conf 的
 <details>
 <summary><b>为什么某块磁盘显示“未知”？</b></summary>
 
-该磁盘不提供 SMART 数据。这在虚拟机磁盘、硬件 RAID 控制卡后面的磁盘以及部分 USB 转接器上很常见。
+该磁盘不提供 SMART 数据。这在虚拟机磁盘和部分 USB 转接器上很常见。硬件 RAID 控制卡后面的磁盘会单独显示；在 Windows 上需要安装控制卡自带的工具：HPE ssacli 或 Broadcom StorCLI / Dell PERCCLI。
 </details>
 
 <details>
@@ -238,11 +238,20 @@ GNOME 的代理设置），也就是浏览器使用的同一个代理。因此�
 <details>
 <summary><b>哪些还不支持？</b></summary>
 
-硬件 RAID 控制卡（megaraid 等）后面的单块磁盘，以及 32 位 ARM Linux。GNOME 面板扩展需要 GNOME 45 或更新版本；其他桌面环境可使用托盘图标和浮动小组件。
+Windows 存储空间和 Linux LVM RAID（显示其磁盘，但不显示阵列本身），以及 32 位 ARM Linux。GNOME 面板扩展需要 GNOME 45 或更新版本；其他桌面环境可使用托盘图标和浮动小组件。
 </details>
 
 <a id="changelog"></a>
 ## 更新日志
+
+### 1.6.1
+
+- **RAID**：识别阵列及其中的磁盘，每块磁盘都像普通磁盘一样显示自己的健康状况。
+  - *Linux*，通过控制卡读取完整 SMART：HP / HPE Smart Array（如 P440ar）、LSI / Broadcom MegaRAID 和 Dell PERC、3ware、Areca、Adaptec，以及其他控制卡隐藏的磁盘（smartpqi、mpt3sas）。
+  - *Windows*，在安装了控制卡工具时使用该工具：HPE ssacli、Broadcom StorCLI / Dell PERCCLI（状态、控制卡的 SMART 警报、温度、介质错误、SSD 寿命）。Areca 和 Adaptec 通过 smartctl。没有该工具时，阵列页面会提示需要安装哪一个。
+  - Linux *软件 RAID*：md (mdadm) 阵列和 ZFS 存储池，显示级别、状态以及每块磁盘的状态。
+  - 阵列页面列出其磁盘及各自的健康状况。RAID 0 中一块磁盘故障即为严重（没有副本）；有冗余的阵列（RAID 1、5、6、10、mirror、raidz）则为降级。
+- 重新设计了 U 盘测试卡片和确认对话框。
 
 ### 1.6.0
 

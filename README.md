@@ -206,8 +206,9 @@ SSD and NVMe temperatures come from cheap kernel sensors and cause no disk activ
 <details>
 <summary><b>Why does a disk show "unknown"?</b></summary>
 
-The drive doesn't provide SMART data. This is typical for virtual machine disks, disks behind a hardware
-RAID controller and some USB adapters.
+The drive doesn't provide SMART data. This is typical for virtual machine disks and some USB adapters.
+Disks behind a hardware RAID controller are shown on their own (see *RAID* below); on Windows that needs
+the controller's tool: HPE ssacli, or Broadcom StorCLI / Dell PERCCLI.
 </details>
 
 <details>
@@ -245,11 +246,24 @@ Versions 1.5.3 and older do not use the system proxy. If their check fails, inst
 <details>
 <summary><b>What isn't supported yet?</b></summary>
 
-Individual disks behind hardware RAID controllers (megaraid and similar), and 32-bit ARM Linux.
+Windows Storage Spaces and Linux LVM RAID (their disks are shown, the array is not), and 32-bit ARM Linux.
 The GNOME panel extension needs GNOME 45 or newer; other desktops use the tray icon and the floating widget.
 </details>
 
 ## Changelog
+
+### 1.6.1
+
+- **RAID**: arrays and the disks in them are recognized, and every disk gets its own health like any other disk.
+  - *Linux*, full SMART through the controller: HP / HPE Smart Array (e.g. P440ar), LSI / Broadcom MegaRAID and
+    Dell PERC, 3ware, Areca, Adaptec, and disks other controllers keep hidden (smartpqi, mpt3sas).
+  - *Windows*, through the controller's own tool when it is installed: HPE ssacli, Broadcom StorCLI / Dell PERCCLI
+    (status, the controller's SMART alert, temperature, media errors, SSD wear). Areca and Adaptec through smartctl.
+    Without the tool, the array's page says which one to install.
+  - *Software RAID* on Linux: md (mdadm) arrays and ZFS pools, with their level, state and the state of each disk.
+  - The array's page lists its disks with their health. A failing disk makes a RAID 0 critical (no copy is kept);
+    a redundant array (RAID 1, 5, 6, 10, mirror, raidz) is degraded.
+- Redesigned flash drive test cards and confirmation dialog.
 
 ### 1.6.0
 

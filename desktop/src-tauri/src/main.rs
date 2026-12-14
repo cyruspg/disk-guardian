@@ -28,6 +28,7 @@ mod flashtest;
 mod linux;
 mod paths;
 mod perf;
+mod raid;
 mod service;
 #[cfg(windows)]
 mod taskbar;

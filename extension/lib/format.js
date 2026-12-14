@@ -88,14 +88,14 @@ export function ago(ts) {
  * and USB bridges without passthrough have none.
  */
 export function hasSmart(disk) {
-    return disk.kind !== 'flash' && Boolean(disk.smart?.available || disk.smart?.pending || disk.smart?.standby
+    return disk.kind !== 'flash' && !disk.raid && Boolean(disk.smart?.available || disk.smart?.pending || disk.smart?.standby
         || disk.attributes?.length || disk.nvme || disk.scsi);
 }
 
 export function kindLabel(disk) {
     if (disk.kind === 'flash' && disk.is_card)
         return _('Memory card');
-    return {nvme: _('NVMe'), ssd: _('SSD'), hdd: _('HDD'), sas: _('SAS'), virtual: _('Virtual'), flash: _('Flash drive')}[disk.kind] ?? _('Unknown');
+    return {nvme: _('NVMe'), ssd: _('SSD'), hdd: _('HDD'), sas: _('SAS'), virtual: _('Virtual'), flash: _('Flash drive'), raid: _('RAID')}[disk.kind] ?? _('Unknown');
 }
 
 export function kindIcon(disk) {
@@ -207,6 +207,16 @@ const ISSUE_TEXT = {
     write_protected: 'The drive is write-protected. On an SD card check the lock switch; a flash drive that locks itself is at the end of its life — copy your data off it.',
     fake_capacity: 'Fake capacity: only about {size} of real storage — data written past that is lost',
     fake_capacity_limited: 'Fake capacity, made safe: the drive is partitioned to its real {size}, so nothing is lost',
+    raid_volume: 'A {level} array on {controller}: its health is that of its {count} disks',
+    raid0_risk: 'RAID 0 keeps no copy: if any one disk fails, all data on the array is lost',
+    raid_volume_status: 'The RAID controller reports this array as: {status}',
+    raid_member_problem: 'A disk in this array has a problem: {name}',
+    raid_no_members: 'The disks behind the RAID controller have not been read yet',
+    raid_tool_missing: 'The disks of this array are hidden behind an HPE Smart Array controller. Install HPE Smart Storage Administrator CLI (ssacli) to see them.',
+    raid_disk_status: 'The RAID controller reports this disk as: {status}',
+    raid_tool_missing_storcli: 'The disks of this array are hidden behind a MegaRAID / PERC controller. Install Broadcom StorCLI (PERCCLI on Dell servers) to see them.',
+    raid_media_errors: 'The RAID controller counted {count} media errors on this disk',
+    raid_member_status: '{name} in this array: {status}',
     fake_suspect: 'The end of the drive cannot be read, which is typical of fake capacity — run the capacity test',
     quick_unreadable: '{count} of the sampled areas cannot be read — run the read test',
     write_verify_errors: 'The capacity test found {size} of damaged data — this drive loses data',

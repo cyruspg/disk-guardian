@@ -890,7 +890,7 @@ dependencies = [
 
 [[package]]
 name = "disk-guardian"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "ctrlc",
  "ed25519-dalek",

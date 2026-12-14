@@ -327,6 +327,18 @@ export function parseSmart(js) {
     }
     r.scsi = Object.keys(scsi).length ? scsi : null;
 
+    // a disk behind a RAID controller, as the controller's tool (ssacli) reports it
+    const dg = js.disk_guardian;
+    if (dg && typeof dg === 'object') {
+        if (life === null && Number.isInteger(dg.life_remaining)) {
+            life = dg.life_remaining;
+            lifeSrc = 'controller';
+        }
+        r.controller_status = dg.status ?? null;
+        if (Number.isInteger(dg.media_errors))
+            counters.controller_media_errors = dg.media_errors;
+    }
+
     r.counters = counters;
     r.life_remaining = life;
     r.life_source = lifeSrc;
@@ -395,6 +407,16 @@ export function evaluate(d) {
     if (sm.passed === false) {
         add('critical', 'smart_failed');
         ded += 100;
+    }
+    // RAID controller: "Rebuilding", "Erase In Progress", ... (a failure is smart_failed above)
+    const cs = d.controller_status;
+    if (cs && !RAID_OK.test(cs) && sm.passed !== false)
+        add('warning', 'raid_disk_status', {status: cs});
+    // media errors the RAID controller counted on this disk (MegaRAID / PERC)
+    const me = cnt('controller_media_errors');
+    if (me) {
+        add(me >= 50 ? 'critical' : 'warning', 'raid_media_errors', {count: me});
+        ded += 10 + Math.min(30, me);
     }
     for (const a of d.attributes ?? []) {
         if (a.when_failed === 'now') {
@@ -540,7 +562,7 @@ export function normalizeDisk(rd) {
         attributes: [], counters: {}, self_tests: [], self_test: {running: false},
         model: rd.model ?? blk.model ?? (win.model || null), serial: blk.serial ?? (win.serial || null),
         capacity: blk.size ?? (win.size || null),
-        vendor: blk.vendor ?? null, _rota: Boolean(blk.rota) || win.media === 'hdd',
+        vendor: blk.vendor ?? null, _rota: Boolean(blk.rota) || win.media === 'hdd' || rd.raw?.disk_guardian?.media === 'hdd',
         filesystems: Array.isArray(rd.filesystems) ? rd.filesystems : [], partitions: rd.partitions ?? null,
         btrfs: Array.isArray(rd.btrfs) ? rd.btrfs : [], usage: rd.usage ?? null,
         last_request: rd.last_request ?? null,
@@ -571,6 +593,13 @@ export function normalizeDisk(rd) {
         d.volumes = Array.isArray(rd.windows.volumes) ? rd.windows.volumes : [];
         d.drive_letters = d.volumes.map(v => v.letter).filter(Boolean).sort();
         d.windows = rd.windows;
+    }
+    // hardware RAID: a logical drive (its health is that of its disks) / a disk behind the controller
+    d.raid = rd.raid && typeof rd.raid === 'object' ? rd.raid : null;
+    d.raid_member = rd.raid_member && typeof rd.raid_member === 'object' ? rd.raid_member : null;
+    if (d.raid) {
+        d.smart = {...d.smart, available: false, passed: null, error: null, pending: false};
+        d.kind = 'raid';
     }
     d.read_test = rd.read_test ?? null;
     d.flash_tests = rd.flash_tests && typeof rd.flash_tests === 'object' ? rd.flash_tests : {};
@@ -861,10 +890,66 @@ export function flashHealth(d) {
     return {score, level: lvl, issues: issues.sort(bySeverity)};
 }
 
+/** States of a disk or array that are fine / that mean failure. */
+const RAID_OK = /^(ok|online|optimal|spare|hot spare|unconfigured)$/i;
+const RAID_BAD = /fail|offline|faulted|unavail|suspended|missing|removed/i;
+
+/** Health of a RAID logical drive from the disks behind it. RAID 0 keeps no copy, so a
+ *  failing disk puts the whole array at risk; a redundant array is degraded (warning). */
+export function raidHealth(d, all) {
+    const r = d.raid ?? {};
+    const issues = [];
+    const add = (severity, code, params = {}) => issues.push({severity, code, params});
+    if (r.tool_missing) {
+        add('info', r.tool_missing === 'storcli' ? 'raid_tool_missing_storcli' : 'raid_tool_missing');
+        return {score: null, level: 'unknown', issues};
+    }
+    const members = (r.members ?? []).map(k => all.find(x => x.key === k)).filter(Boolean);
+    if (!members.length) {
+        add('info', 'raid_no_members');
+        return {score: null, level: 'unknown', issues};
+    }
+    const raid0 = /^raid\s*0$/i.test(String(r.level ?? '').trim());
+    const st = String(r.status ?? '').trim();
+    if (st && !/^ok$/i.test(st))
+        add(RAID_BAD.test(st) ? 'critical' : 'warning', 'raid_volume_status', {status: st});
+    // software RAID: the state of each disk in the array
+    for (const [k, s] of Object.entries(r.member_status ?? {})) {
+        if (RAID_OK.test(String(s)))
+            continue;
+        const m = members.find(x => x.key === k);
+        add(RAID_BAD.test(String(s)) && raid0 ? 'critical' : 'warning', 'raid_member_status', {name: m?.model || m?.name || k, status: s});
+    }
+    let score = 100, known = false;
+    for (const m of members) {
+        const h = m.health ?? {};
+        if (typeof h.score === 'number') {
+            score = Math.min(score, h.score);
+            known = true;
+        }
+        if (h.level === 'warning' || h.level === 'critical')
+            add(h.level === 'critical' && !raid0 ? 'warning' : h.level, 'raid_member_problem', {name: m.model || m.name});
+    }
+    add('info', 'raid_volume', {level: r.level || 'RAID', controller: r.controller || '', count: members.length});
+    if (raid0)
+        add('info', 'raid0_risk');
+    const sev = new Set(issues.map(i => i.severity));
+    const lv = sev.has('critical') ? 'critical' : sev.has('warning') ? 'warning' : known ? 'good' : 'unknown';
+    if (lv === 'critical')
+        score = Math.min(score, 30);
+    issues.sort(bySeverity);
+    return {score: known ? score : null, level: lv, issues};
+}
+
 /** Normalize a whole state object. States from the old Python collector (no
  *  `format: "raw"`) are already normalized and returned unchanged. */
 export function normalizeState(state) {
     if (!state || state.format !== 'raw')
         return state;
-    return {...state, disks: (state.disks ?? []).map(normalizeDisk)};
+    const disks = (state.disks ?? []).map(normalizeDisk);
+    for (const d of disks) {
+        if (d.raid)
+            d.health = raidHealth(d, disks);
+    }
+    return {...state, disks};
 }

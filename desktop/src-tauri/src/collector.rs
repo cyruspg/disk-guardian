@@ -361,7 +361,8 @@ struct ScanResult {
 /// been read (at most every 6 h while that keeps failing).
 fn scan_io(sc: &Smartctl, r: ScanReq) -> ScanResult {
     let started = Instant::now();
-    let path = r.path.as_str();
+    // a disk behind a RAID controller is reached through its logical drive (-d cciss,N)
+    let path = crate::raid::smart_dev(r.path.as_str());
     let dt = r.dev_type.as_deref();
     let native_result = |js: Value, id: Option<Value>, tried: Vec<String>| ScanResult {
         path: r.path.clone(), rc: 0, js, tried, found: None, woke: false,
@@ -750,6 +751,14 @@ struct Disk {
     scanning: bool,
     /// Windows: SMART data comes from the storage driver (smartctl cannot reach the disk)
     native: bool,
+    /// a disk behind a RAID controller: {controller, bay, array, label, source} (raid.rs)
+    member: Option<Value>,
+    /// its data comes from the RAID controller's tool (ssacli), never from smartctl
+    external: bool,
+    /// a RAID controller's logical drive: no SMART of its own, its disks have it
+    volume: bool,
+    /// a software array (md, ZFS pool): not a disk the OS lists, added by the RAID scan
+    synthetic: bool,
 }
 
 impl Disk {
@@ -763,7 +772,7 @@ impl Disk {
             identify: None, identify_tried: false,
             block: Value::Null, filesystems: json!([]), partitions: Value::Null, btrfs: json!([]),
             knames: HashSet::new(), btrfs_mounts: Vec::new(), hwmon: None, last_hwmon: 0,
-            scanning: false, native: false,
+            scanning: false, native: false, member: None, external: false, volume: false, synthetic: false,
         }
     }
 
@@ -995,6 +1004,9 @@ const NATIVE_POLL: u64 = 3;
 /// Windows: how often the PowerShell query (health, event log) runs again.
 const PS_INTERVAL: u64 = 60;
 
+/// How often the RAID controllers are asked again (disks behind them, ssacli data).
+const RAID_INTERVAL: u64 = 300;
+
 /// 1 -> "b", 26 -> "aa" (inverse of sd_index)
 fn sd_letters(mut n: i64) -> String {
     let mut s = Vec::new();
@@ -1023,6 +1035,12 @@ pub struct Collector {
     win_hw_sig: String,
     /// running Windows disk query: (disks, hardware details when re-read)
     win_job: Option<thread::JoinHandle<(Vec<Value>, Option<Vec<Value>>, String)>>,
+    /// hardware RAID controllers and the disks behind them (raid.rs)
+    raid: Vec<crate::raid::Controller>,
+    /// Windows: logical drives are there but not the tool that shows their disks
+    raid_tools_missing: Vec<&'static str>,
+    raid_job: Option<thread::JoinHandle<Option<crate::raid::Scan>>>,
+    raid_last: u64,
     /// running / just finished read tests: disk key -> (live state, stop flag)
     read_tests: HashMap<String, (Arc<Mutex<Value>>, Arc<AtomicBool>)>,
     /// running / just finished flash tests: disk key -> (type, live state, stop flag)
@@ -1053,6 +1071,10 @@ impl Collector {
             win_hw: Vec::new(),
             win_hw_sig: String::new(),
             win_job: None,
+            raid: Vec::new(),
+            raid_tools_missing: Vec::new(),
+            raid_job: None,
+            raid_last: 0,
             read_tests: HashMap::new(),
             jobs: HashMap::new(),
             present: HashSet::new(),
@@ -1076,7 +1098,8 @@ impl Collector {
                 .unwrap_or_else(|| format!("/dev/{}", n["name"].as_str().unwrap_or("")));
             let paths: HashSet<String> = nodes.iter().map(path_of).collect();
             let before = self.disks.len();
-            self.disks.retain(|p, _| paths.contains(p));
+            // disks behind a RAID controller come and go with the controller scan
+            self.disks.retain(|p, d| paths.contains(p) || d.member.is_some() || d.synthetic);
             if self.disks.len() != before {
                 self.dirty = true;
             }
@@ -1117,7 +1140,7 @@ impl Collector {
         }
         let names: HashSet<&String> = found.iter().map(|f| &f.0).collect();
         let before = self.disks.len();
-        self.disks.retain(|p, _| names.contains(p));
+        self.disks.retain(|p, d| names.contains(p) || d.member.is_some() || d.synthetic);
         if self.disks.len() != before {
             self.dirty = true;
         }
@@ -1190,6 +1213,141 @@ impl Collector {
         }));
         if wait {
             self.poll_windows(true);
+        }
+    }
+
+    /// RAID: look for controllers, arrays and the disks in them on a worker thread
+    /// (the controller tools can take many seconds). `wait`: block until done (`--once`).
+    fn poll_raid(&mut self, wait: bool) {
+        if self.raid_job.as_ref().is_some_and(|h| wait || h.is_finished()) {
+            if let Some(Ok(Some(scan))) = self.raid_job.take().map(|h| h.join()) {
+                self.apply_raid(scan);
+            }
+            return;
+        }
+        let t = now();
+        if self.raid_job.is_some() || (!wait && t.saturating_sub(self.raid_last) < RAID_INTERVAL) {
+            return;
+        }
+        self.raid_last = t;
+        let win: Vec<(i64, String, u64, String)> = self.win_disks.iter().filter_map(|x| Some((
+            x["number"].as_i64()?, x["model"].as_str().unwrap_or("").to_string(),
+            x["size"].as_u64().unwrap_or(0), x["bus_type"].as_str().unwrap_or("").to_string(),
+        ))).collect();
+        // Windows: nothing to ask without a RAID disk or a controller tool (the disk list
+        // may still be on its way: look again soon)
+        if cfg!(windows) && !wait && self.raid.is_empty()
+            && !win.iter().any(|(_, m, _, bus)| bus == "RAID" || crate::raid::is_logical_model(m))
+            && crate::raid::find_ssacli().is_none() && crate::raid::find_storcli().is_none() {
+            self.raid_last = t.saturating_sub(RAID_INTERVAL - 30);
+            return;
+        }
+        let inp = crate::raid::Input {
+            smartctl: self.smartctl.exe.clone(),
+            paths: self.disks.values().filter(|d| d.member.is_none() && !d.synthetic).map(|d| d.path.clone()).collect(),
+            win,
+        };
+        self.raid_job = Some(thread::spawn(move || crate::raid::scan(&inp)));
+        if wait {
+            self.poll_raid(true);
+        }
+    }
+
+    /// Add / update / drop the disks behind RAID controllers (Linux: then read with
+    /// smartctl like any disk; Windows: the controller tool's data is their SMART data)
+    /// and the software arrays (md, ZFS), which are not disks the OS lists.
+    fn apply_raid(&mut self, scan: crate::raid::Scan) {
+        let t = now();
+        let mut keep = HashSet::new();
+        for c in &scan.controllers {
+            for l in c.logicals.iter().filter(|l| l.virtual_volume) {
+                let Some(dev) = l.dev.clone() else { continue };
+                keep.insert(dev.clone());
+                let d = self.disks.entry(dev.clone()).or_insert_with(|| {
+                    log(&format!("RAID array found: {dev} ({})", l.level.as_deref().unwrap_or("?")));
+                    Disk::new(dev.clone(), None)
+                });
+                d.synthetic = true;
+                d.volume = true;
+                d.kind = "raid";
+            }
+            for m in c.members.iter().filter(|m| !m.existing) {
+                keep.insert(m.path.clone());
+                let info = json!({
+                    "controller": c.name, "slot": c.slot, "bay": m.bay, "array": m.array, "status": m.status,
+                    "label": format!("{} · {}", c.short(), m.bay),
+                    "source": m.js.as_ref().and_then(|j| j.pointer("/device/type")).and_then(Value::as_str).unwrap_or("smartctl"),
+                });
+                let d = self.disks.entry(m.path.clone()).or_insert_with(|| {
+                    log(&format!("disk behind {} found: {} ({})", c.name, m.bay, m.serial.as_deref().unwrap_or("no serial number")));
+                    let mut d = Disk::new(m.path.clone(), m.dev_type.clone());
+                    if let Some(s) = m.serial.as_deref().map(norm_serial).filter(|s| s.len() >= 4) {
+                        d.key = s;
+                    }
+                    d
+                });
+                d.member = Some(info);
+                if let Some(js) = &m.js {
+                    d.external = true;
+                    d.error = None;
+                    d.error_detail = None;
+                    d.standby = false;
+                    d.smart_updated = Some(t);
+                    d.smart_checked = Some(t);
+                    d.next_scan = u64::MAX;
+                    if let Some(temp) = temp_from(js) {
+                        d.temp = Some(temp);
+                        d.temp_source = Some("smart");
+                        d.temp_updated = Some(t);
+                    }
+                    d.raw = Some(js.clone());
+                    d.classify();
+                    let (poh, written) = poh_written(js);
+                    self.history.note_daily(&d.key, poh, written);
+                }
+            }
+        }
+        let before = self.disks.len();
+        self.disks.retain(|p, d| (d.member.is_none() && !d.synthetic) || keep.contains(p));
+        if self.disks.len() != before {
+            log("a RAID array or a disk behind a RAID controller is gone");
+        }
+        for tool in &scan.tools_missing {
+            if !self.raid_tools_missing.contains(tool) {
+                log(&format!("a RAID logical drive is there, but not {tool}: its disks cannot be seen"));
+            }
+        }
+        self.raid = scan.controllers;
+        self.raid_tools_missing = scan.tools_missing;
+        self.mark_volumes();
+        self.dirty = true;
+    }
+
+    /// The RAID controller and logical drive a disk is, if it is one.
+    fn raid_logical(&self, d: &Disk) -> Option<(&crate::raid::Controller, &crate::raid::Logical)> {
+        if d.member.is_some() {
+            return None;
+        }
+        let num = if cfg!(windows) { self.windows_info(d)["number"].as_i64() } else { None };
+        self.raid.iter().find_map(|c| c.logicals.iter()
+            .find(|l| (l.dev.is_some() && l.dev.as_deref() == Some(d.path.as_str())) || (num.is_some() && l.disk_number == num))
+            .map(|l| (c, l)))
+    }
+
+    /// Logical drives have no SMART of their own: they are not read (their disks are).
+    fn mark_volumes(&mut self) {
+        let vols: Vec<(String, bool)> = self.disks.iter().map(|(p, d)| {
+            let model = self.windows_info(d)["model"].as_str().unwrap_or("").to_string();
+            let blind = crate::raid::tool_for(&model).is_some_and(|t| self.raid_tools_missing.contains(&t));
+            (p.clone(), d.synthetic || self.raid_logical(d).is_some() || blind)
+        }).collect();
+        for (p, v) in vols {
+            if let Some(d) = self.disks.get_mut(&p) {
+                if v && !d.volume {
+                    log(&format!("{p} is a RAID logical drive: its health comes from the disks behind it"));
+                }
+                d.volume = v;
+            }
         }
     }
 
@@ -1316,7 +1474,7 @@ impl Collector {
         let due: Vec<(String, Option<String>)> = self.disks.values()
             // until the first SMART read is done (it brings the temperature too) a disk
             // may still need its -d type probed: a plain read could hang the main loop
-            .filter(|d| d.smart_updated.is_some() && !d.scanning)
+            .filter(|d| d.smart_updated.is_some() && !d.scanning && !d.external && !d.volume)
             .filter(|d| !(d.temp_source == Some("hwmon") && d.temp_updated.is_some_and(|u| t.saturating_sub(u) < 60)))
             .filter(|d| {
                 let interval = if d.media == "hdd" { hdd_interval } else { temp_interval };
@@ -1334,7 +1492,7 @@ impl Collector {
                 Some(n) => n.and_then(|n| crate::windisk::nvme_read(n, &path)).map(|r| r.0).unwrap_or(Value::Null),
                 #[cfg(not(windows))]
                 Some(_) => Value::Null,
-                None => self.smartctl.run(&["-A", "-n", "standby"], dev_type.as_deref(), &path, 30).1,
+                None => self.smartctl.run(&["-A", "-n", "standby"], dev_type.as_deref(), crate::raid::smart_dev(&path), 30).1,
             };
             let standby = is_standby(&messages(&js));
             let temp = temp_from(&js);
@@ -1376,7 +1534,7 @@ impl Collector {
         let mut seen = HashSet::new();
         let mut notes = Vec::new();
         for d in self.disks.values() {
-            if d.raw.as_ref().is_some_and(|js| poh_written(js).1.is_some()) || d.key == d.path {
+            if d.raw.as_ref().is_some_and(|js| poh_written(js).1.is_some()) || d.key == d.path || d.member.is_some() {
                 continue;
             }
             #[cfg(windows)]
@@ -1450,6 +1608,7 @@ impl Collector {
                     return;
                 }
                 self.last_refresh = t;
+                self.raid_last = 0;
                 for d in self.disks.values_mut() {
                     d.next_scan = 0;
                     self.wake.insert(d.path.clone());
@@ -1484,12 +1643,12 @@ impl Collector {
                     return;
                 }
                 let Some(d) = self.disks.values().find(|d| d.key == key) else { return };
-                if t.saturating_sub(d.last_test_request) < 20 {
-                    return;
+                if t.saturating_sub(d.last_test_request) < 20 || d.external || d.volume {
+                    return; // ssacli cannot start a self-test; a logical drive has none
                 }
                 let (path, dev_type) = (d.path.clone(), d.dev_type.clone());
                 let args: Vec<&str> = if action == "abort" { vec!["-X"] } else { vec!["-t", ttype] };
-                let (rc, js) = self.smartctl.run(&args, dev_type.as_deref(), &path, 60);
+                let (rc, js) = self.smartctl.run(&args, dev_type.as_deref(), crate::raid::smart_dev(&path), 60);
                 let ok = rc >= 0 && rc & 0x6 == 0;
                 let msg = short(&messages(&js), 300);
                 log(&format!("self-test {action} {ttype} on {path} -> rc={rc}"));
@@ -1747,6 +1906,9 @@ impl Collector {
 
     /// Device to read and its size: \\.\PhysicalDriveN on Windows, /dev/sdX on Linux.
     fn read_test_target(&self, d: &Disk) -> Option<(String, u64)> {
+        if d.member.is_some() {
+            return None; // the OS cannot read a disk behind a RAID controller (its logical drive can be)
+        }
         if cfg!(windows) {
             let info = self.windows_info(d);
             return Some((format!(r"\\.\PhysicalDrive{}", info["number"].as_i64()?), info["size"].as_u64()?));
@@ -1775,6 +1937,9 @@ impl Collector {
     /// The Windows disk (number, drive letters) behind a smartctl device: serial first
     /// (SATA), then /dev/sdX = PhysicalDriveN, then capacity (NVMe serials differ).
     fn windows_info(&self, d: &Disk) -> Value {
+        if d.member.is_some() {
+            return Value::Null; // behind a RAID controller: not a Windows disk (a size match would be wrong)
+        }
         let raw = d.raw.as_ref();
         let serial = raw.and_then(|j| j.get("serial_number")).and_then(Value::as_str).map(norm_serial).unwrap_or_default();
         let cap = raw.and_then(|j| j.pointer("/user_capacity/bytes").or_else(|| j.get("nvme_total_capacity"))).and_then(Value::as_u64);
@@ -1836,6 +2001,41 @@ impl Collector {
                         "written": u["written"], "read": u["read"], "counted_since": u["counted_since"],
                     })),
                 });
+                if let Some(m) = &d.member {
+                    disk["raid_member"] = m.clone();
+                    disk["name"] = m["label"].clone();
+                }
+                if let Some((c, l)) = self.raid_logical(d) {
+                    let mut members: Vec<&String> = Vec::new();
+                    let mut member_status = serde_json::Map::new();
+                    for m in c.members_of(l) {
+                        let Some(x) = self.disks.get(&m.path) else { continue };
+                        if !members.contains(&&x.key) {
+                            members.push(&x.key);
+                        }
+                        // software RAID: the state of the disk in the array (its own page has its SMART)
+                        if let (true, Some(st)) = (m.existing, &m.status) {
+                            member_status.insert(x.key.clone(), json!(st));
+                        }
+                    }
+                    disk["raid"] = json!({
+                        "controller": c.name, "controller_status": c.status, "level": l.level, "status": l.status,
+                        "array": l.array, "members": members, "member_status": member_status,
+                    });
+                    if let Some(n) = &l.name {
+                        disk["name"] = json!(n);
+                        if d.synthetic {
+                            disk["model"] = json!(n);
+                        }
+                    }
+                } else if d.volume {
+                    let model = self.windows_info(d)["model"].as_str().unwrap_or("").to_string();
+                    disk["raid"] = json!({"tool_missing": crate::raid::tool_for(&model), "members": []});
+                }
+                if d.volume {
+                    disk["smart"]["error"] = Value::Null;
+                    disk["smart"]["error_detail"] = Value::Null;
+                }
                 if cfg!(target_os = "linux") {
                     disk["block"] = d.block.clone();
                     disk["filesystems"] = d.filesystems.clone();
@@ -2065,6 +2265,7 @@ pub fn run(stop: Arc<AtomicBool>) {
             c.discover();
         }
         c.poll_windows(false);
+        c.poll_raid(false);
         c.fix_keys();
         // SMART reads on worker threads, one per disk and a few disks at a time: a slow
         // or hanging disk never blocks the others, temperatures, requests or the state file
@@ -2076,7 +2277,7 @@ pub fn run(stop: Arc<AtomicBool>) {
             }
         }
         while jobs.len() < PARALLEL_SCANS {
-            let due = c.disks.values().filter(|d| d.next_scan <= t && !d.scanning).map(|d| d.path.clone()).min();
+            let due = c.disks.values().filter(|d| d.next_scan <= t && !d.scanning && !d.external && !d.volume).map(|d| d.path.clone()).min();
             let Some(path) = due else { break };
             let wake = c.wake.remove(&path);
             let Some(req) = c.scan_req(&path, wake) else { break };
@@ -2120,7 +2321,8 @@ pub fn once() {
     let mut c = Collector::new(exe);
     c.discover();
     c.poll_windows(true);
-    let paths: Vec<String> = c.disks.keys().cloned().collect();
+    c.poll_raid(true);
+    let paths: Vec<String> = c.disks.iter().filter(|(_, d)| !d.external && !d.volume).map(|(p, _)| p.clone()).collect();
     for p in paths {
         c.scan_disk(&p, false);
     }

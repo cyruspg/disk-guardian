@@ -6,7 +6,7 @@ import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
-import {parseSmart, evaluate, normalizeDisk, speedClasses, fakeInfo} from '../../extension/lib/normalize.js';
+import {parseSmart, evaluate, normalizeDisk, normalizeState, speedClasses, fakeInfo} from '../../extension/lib/normalize.js';
 import {hasSmart} from '../../extension/lib/format.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -266,4 +266,73 @@ test('temperature limits: the disk\'s own by default, the type\'s values otherwi
     // unbelievable values are ignored
     const odd = {kind: 'nvme', temperature: {warn_limit: 0, crit_limit: 250}};
     assert.deepEqual(tempThresholds(settings({...base, 'temp-from-disk': true}), odd), [65, 78]);
+});
+
+test('RAID logical drive: health from the disks behind the controller', () => {
+    // ssacli data of a disk behind a P440ar (raid.rs pd_json)
+    const member = (key, status, passed, extra = {}) => ({
+        name: `P440ar · ${key}`, path: `hpssa:0:${key}`, key, raid_member: {label: `P440ar · ${key}`, source: 'ssacli'},
+        smart_updated: 1, smart_checked: 1,
+        raw: {
+            device: {type: 'ssacli', protocol: 'SCSI'}, model_name: 'HP EG0600FBVFP', serial_number: key,
+            smart_support: {available: true, enabled: true}, smart_status: {passed}, rotation_rate: 10000,
+            temperature: {current: 31}, disk_guardian: {source: 'ssacli', status, ...extra},
+        },
+    });
+    const volume = level => ({
+        name: 'sdb', path: '/dev/sdb', key: 'vol', smart_checked: 1, smart: {error: null},
+        raid: {controller: 'Smart Array P440ar', level, status: 'OK', members: ['S1', 'S2']},
+    });
+    let st = normalizeState({format: 'raw', disks: [volume('RAID 0'), member('S1', 'OK', true), member('S2', 'OK', true)]});
+    let v = st.disks[0];
+    assert.equal(v.health.level, 'good');
+    assert.equal(v.health.score, 100);
+    assert.ok(v.health.issues.some(i => i.code === 'raid0_risk'));
+    assert.equal(hasSmart(v), false);
+
+    // the controller's SMART trip ("Predictive Failure") fails the disk and, in RAID 0, the array
+    st = normalizeState({format: 'raw', disks: [volume('RAID 0'), member('S1', 'OK', true), member('S2', 'Predictive Failure', false)]});
+    assert.equal(st.disks[2].health.level, 'critical');
+    assert.equal(st.disks[0].health.level, 'critical');
+    assert.ok(st.disks[0].health.issues.some(i => i.code === 'raid_member_problem'));
+    // a redundant array is only degraded
+    st = normalizeState({format: 'raw', disks: [volume('RAID 1+0'), member('S1', 'OK', true), member('S2', 'Failed', false)]});
+    assert.equal(st.disks[0].health.level, 'warning');
+
+    // SSD wear from the controller; a rebuild is a warning on the disk
+    const ssd = normalizeDisk(member('S3', 'Rebuilding', true, {life_remaining: 97}));
+    assert.equal(ssd.life_remaining, 97);
+    assert.ok(ssd.health.issues.some(i => i.code === 'raid_disk_status' && i.params.status === 'Rebuilding'));
+
+    // Windows without ssacli
+    const blind = normalizeState({format: 'raw', disks: [{...volume('RAID 0'), raid: {tool_missing: true, members: []}}]}).disks[0];
+    assert.equal(blind.health.issues[0].code, 'raid_tool_missing');
+});
+
+test('software RAID (md / ZFS) and MegaRAID media errors', () => {
+    const disk = (key, extra = {}) => ({
+        name: key, path: `/dev/${key}`, key, smart_updated: 1, smart_checked: 1,
+        raw: {device: {type: 'sat', protocol: 'ATA'}, model_name: `WDC ${key}`, serial_number: key,
+            smart_support: {available: true, enabled: true}, smart_status: {passed: true}, rotation_rate: 7200, ...extra},
+    });
+    const md = {name: 'md0', path: '/dev/md0', key: '/dev/md0', model: 'md0', smart_checked: 1,
+        raid: {controller: 'Linux software RAID (md)', level: 'RAID 1', status: 'Degraded', members: ['sda', 'sdb'],
+            member_status: {sda: 'OK', sdb: 'Failed'}}};
+    const st = normalizeState({format: 'raw', disks: [md, disk('sda'), disk('sdb')]});
+    const v = st.disks[0];
+    assert.equal(v.kind, 'raid');
+    assert.equal(v.health.level, 'warning'); // a mirror with one disk out is degraded, not lost
+    assert.ok(v.health.issues.some(i => i.code === 'raid_member_status' && i.params.status === 'Failed'));
+    assert.ok(v.health.issues.some(i => i.code === 'raid_volume_status'));
+
+    const pool = {...md, raid: {...md.raid, level: 'ZFS raidz1', status: 'FAULTED', member_status: {}}};
+    assert.equal(normalizeState({format: 'raw', disks: [pool, disk('sda'), disk('sdb')]}).disks[0].health.level, 'critical');
+
+    // MegaRAID / PERC disk through storcli: media errors, HDD without an rpm
+    const mr = normalizeDisk({name: 'PERC · 32:0', path: 'storcli:c0/e32/s0', key: 'W0K1', smart_updated: 1, smart_checked: 1,
+        raw: {device: {type: 'storcli', protocol: 'SCSI'}, model_name: 'SEAGATE ST600MM0088', smart_support: {available: true, enabled: true},
+            smart_status: {passed: true}, disk_guardian: {source: 'storcli', status: 'OK', media: 'hdd', media_errors: 3}}});
+    assert.equal(mr.media, 'hdd');
+    assert.equal(mr.health.level, 'warning');
+    assert.ok(mr.health.issues.some(i => i.code === 'raid_media_errors' && i.params.count === 3));
 });

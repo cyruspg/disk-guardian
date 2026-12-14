@@ -194,6 +194,8 @@ export function tempText(settings, disk) {
 
 /** How the OS names the disk: "C: G:" / "Disk 1" on Windows, "sda" / "disk0" elsewhere. */
 export function deviceName(disk) {
+    if (disk.raid_member?.label)
+        return disk.raid_member.label;
     if (disk.drive_letters?.length)
         return disk.drive_letters.join(' ');
     if (Number.isInteger(disk.disk_number))
@@ -203,6 +205,8 @@ export function deviceName(disk) {
 
 /** Device badge: "Disk 1" on Windows, the device path elsewhere. */
 export function deviceId(disk) {
+    if (disk.raid_member?.label)
+        return disk.raid_member.label;
     return Number.isInteger(disk.disk_number) ? _('Disk {n}', {n: disk.disk_number}) : (disk.path ?? disk.name);
 }
 
