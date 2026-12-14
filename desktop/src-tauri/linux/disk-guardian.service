@@ -1,6 +1,6 @@
 [Unit]
 Description=Disk Guardian collector (SMART / NVMe / SAS / temperature / btrfs)
-Documentation=https://github.com/astatinestudio/disk-guardian
+Documentation=https://github.com/cyruspg/disk-guardian
 After=local-fs.target
 
 [Service]

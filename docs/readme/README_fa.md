@@ -11,10 +11,10 @@
 
 </div>
 
-[![Release](https://img.shields.io/github/v/release/astatinestudio/disk-guardian?style=flat-square&label=release&color=2f6feb)](https://github.com/astatinestudio/disk-guardian/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/astatinestudio/disk-guardian/total?style=flat-square&label=downloads&color=2f6feb)](https://github.com/astatinestudio/disk-guardian/releases)
-[![Build](https://img.shields.io/github/actions/workflow/status/astatinestudio/disk-guardian/desktop.yml?style=flat-square&label=build)](https://github.com/astatinestudio/disk-guardian/actions/workflows/desktop.yml)
-[![License](https://img.shields.io/github/license/astatinestudio/disk-guardian?style=flat-square&color=0cf)](../../LICENSE)
+[![Release](https://img.shields.io/github/v/release/cyruspg/disk-guardian?style=flat-square&label=release&color=2f6feb)](https://github.com/cyruspg/disk-guardian/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/cyruspg/disk-guardian/total?style=flat-square&label=downloads&color=2f6feb)](https://github.com/cyruspg/disk-guardian/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/cyruspg/disk-guardian/desktop.yml?style=flat-square&label=build)](https://github.com/cyruspg/disk-guardian/actions/workflows/desktop.yml)
+[![License](https://img.shields.io/github/license/cyruspg/disk-guardian?style=flat-square&color=0cf)](../../LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux-555?style=flat-square)](#download)
 
 <div dir="rtl">
@@ -127,12 +127,12 @@
 <tr><th>سیستم‌عامل</th><th>دانلود</th><th></th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="2">ویندوز<br><sub>۱۰ و ۱۱</sub></td><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe"><img src="https://img.shields.io/badge/Setup-x64-0550ae" alt="Setup x64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe"><img src="https://img.shields.io/badge/Setup-ARM64-0969da" alt="Setup ARM64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe"><img src="https://img.shields.io/badge/Setup-x86-218bff" alt="Setup x86"></a></td><td>نصب‌کننده</td></tr>
-<tr><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip"><img src="https://img.shields.io/badge/Portable-x64-0e7490" alt="Portable x64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip"><img src="https://img.shields.io/badge/Portable-ARM64-0891b2" alt="Portable ARM64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip"><img src="https://img.shields.io/badge/Portable-x86-06b6d4" alt="Portable x86"></a></td><td>بدون نصب، از هر پوشه‌ای اجرا می‌شود</td></tr>
-<tr><td>مک<br><sub>۱۰.۱۵ به بالا</sub></td><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg"><img src="https://img.shields.io/badge/DMG-Apple%20silicon-24292f?logo=apple&logoColor=white" alt="DMG Apple silicon"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg"><img src="https://img.shields.io/badge/DMG-Intel-57606a?logo=apple&logoColor=white" alt="DMG Intel"></a></td><td>Apple silicon (M1 و جدیدتر) یا اینتل</td></tr>
-<tr><td rowspan="3">لینوکس</td><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-amd64.deb"><img src="https://img.shields.io/badge/DEB-amd64-a80030?logo=debian&logoColor=white" alt="DEB amd64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-arm64.deb"><img src="https://img.shields.io/badge/DEB-ARM64-c4234d?logo=debian&logoColor=white" alt="DEB ARM64"></a></td><td>دبیان · اوبونتو · مینت</td></tr>
-<tr><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.rpm"><img src="https://img.shields.io/badge/RPM-x86__64-294172?logo=fedora&logoColor=white" alt="RPM x86_64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.rpm"><img src="https://img.shields.io/badge/RPM-ARM64-3c6eb4?logo=fedora&logoColor=white" alt="RPM ARM64"></a></td><td>فدورا · اوپن‌سوزه</td></tr>
-<tr><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.AppImage"><img src="https://img.shields.io/badge/AppImage-x86__64-e36209?logo=linux&logoColor=white" alt="AppImage x86_64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.AppImage"><img src="https://img.shields.io/badge/AppImage-ARM64-f0883e?logo=linux&logoColor=white" alt="AppImage ARM64"></a></td><td>همه‌ی توزیع‌ها (آرچ، مانجارو و …)، پرتابل</td></tr>
+<tr><td rowspan="2">ویندوز<br><sub>۱۰ و ۱۱</sub></td><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe"><img src="https://img.shields.io/badge/Setup-x64-0550ae" alt="Setup x64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe"><img src="https://img.shields.io/badge/Setup-ARM64-0969da" alt="Setup ARM64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe"><img src="https://img.shields.io/badge/Setup-x86-218bff" alt="Setup x86"></a></td><td>نصب‌کننده</td></tr>
+<tr><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip"><img src="https://img.shields.io/badge/Portable-x64-0e7490" alt="Portable x64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip"><img src="https://img.shields.io/badge/Portable-ARM64-0891b2" alt="Portable ARM64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip"><img src="https://img.shields.io/badge/Portable-x86-06b6d4" alt="Portable x86"></a></td><td>بدون نصب، از هر پوشه‌ای اجرا می‌شود</td></tr>
+<tr><td>مک<br><sub>۱۰.۱۵ به بالا</sub></td><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg"><img src="https://img.shields.io/badge/DMG-Apple%20silicon-24292f?logo=apple&logoColor=white" alt="DMG Apple silicon"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg"><img src="https://img.shields.io/badge/DMG-Intel-57606a?logo=apple&logoColor=white" alt="DMG Intel"></a></td><td>Apple silicon (M1 و جدیدتر) یا اینتل</td></tr>
+<tr><td rowspan="3">لینوکس</td><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-amd64.deb"><img src="https://img.shields.io/badge/DEB-amd64-a80030?logo=debian&logoColor=white" alt="DEB amd64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-arm64.deb"><img src="https://img.shields.io/badge/DEB-ARM64-c4234d?logo=debian&logoColor=white" alt="DEB ARM64"></a></td><td>دبیان · اوبونتو · مینت</td></tr>
+<tr><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.rpm"><img src="https://img.shields.io/badge/RPM-x86__64-294172?logo=fedora&logoColor=white" alt="RPM x86_64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.rpm"><img src="https://img.shields.io/badge/RPM-ARM64-3c6eb4?logo=fedora&logoColor=white" alt="RPM ARM64"></a></td><td>فدورا · اوپن‌سوزه</td></tr>
+<tr><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.AppImage"><img src="https://img.shields.io/badge/AppImage-x86__64-e36209?logo=linux&logoColor=white" alt="AppImage x86_64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.AppImage"><img src="https://img.shields.io/badge/AppImage-ARM64-f0883e?logo=linux&logoColor=white" alt="AppImage ARM64"></a></td><td>همه‌ی توزیع‌ها (آرچ، مانجارو و …)، پرتابل</td></tr>
 </tbody>
 </table>
 
@@ -143,14 +143,14 @@
 - **ARM64** برای ویندوز روی ARM (لپ‌تاپ‌های Snapdragon، Surface Pro X) و لینوکس ARM است؛ **x86** فقط برای ویندوزهای قدیمی ۳۲ بیتی.
 - بسته‌های **deb** و **rpm** سرویس پس‌زمینه و افزونه‌ی پنل GNOME را دارند. **AppImage** روی هر توزیعی اجرا می‌شود؛ قبلش `smartmontools` را با مدیر بسته‌ی سیستم نصب کنید.
 
-همه‌ی فایل‌ها، هش‌ها و توضیحات هر نسخه در [صفحه‌ی انتشارها](https://github.com/astatinestudio/disk-guardian/releases) است.
+همه‌ی فایل‌ها، هش‌ها و توضیحات هر نسخه در [صفحه‌ی انتشارها](https://github.com/cyruspg/disk-guardian/releases) است.
 
 **لینوکس و مک: نصب یا به‌روزرسانی با یک دستور**
 
 </div>
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/astatinestudio/disk-guardian/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash
 ```
 
 <div dir="rtl">
@@ -257,7 +257,7 @@ HPE ssacli یا Broadcom StorCLI / Dell PERCCLI.
 استفاده می‌کند. به این ترتیب VPNهایی که به‌صورت پراکسی سیستم کار می‌کنند، برای به‌روزرسانی هم کار می‌کنند.
 
 اگر هیچ‌کدام از این راه‌ها جواب ندهد، یعنی شبکه همه را مسدود کرده یا VPN فقط داخل مرورگر کار می‌کند. پراکسی سیستم
-یا حالت TUN را در VPN روشن کنید، یا نسخه‌ی جدید را از [صفحه‌ی انتشارها](https://github.com/astatinestudio/disk-guardian/releases/latest)
+یا حالت TUN را در VPN روشن کنید، یا نسخه‌ی جدید را از [صفحه‌ی انتشارها](https://github.com/cyruspg/disk-guardian/releases/latest)
 دانلود کنید و روی نسخه‌ی قبلی نصب کنید. تنظیمات و تاریخچه حفظ می‌شوند.
 
 نسخه‌های ۱.۵.۳ و قدیمی‌تر از پراکسی سیستم استفاده نمی‌کنند. اگر بررسی در آن‌ها خطا می‌دهد، نسخه‌ی جدید را یک بار
@@ -356,11 +356,11 @@ Storage Spaces ویندوز و LVM RAID لینوکس (دیسک‌هایشان ن
   (x64، x86، ARM64)، مک (Apple silicon، اینتل) و لینوکس (deb، rpm، AppImage؛ x64 و ARM64)، به ۱۹ زبان و با
   به‌روزرسانی خودکار امضاشده.
 
-یادداشت کامل هر نسخه در [صفحه‌ی انتشارها](https://github.com/astatinestudio/disk-guardian/releases) است.
+یادداشت کامل هر نسخه در [صفحه‌ی انتشارها](https://github.com/cyruspg/disk-guardian/releases) است.
 
 ## مشارکت
 
-گزارش اشکال و پیشنهادها را در [Issues](https://github.com/astatinestudio/disk-guardian/issues) ثبت کنید. Pull request هم
+گزارش اشکال و پیشنهادها را در [Issues](https://github.com/cyruspg/disk-guardian/issues) ثبت کنید. Pull request هم
 خوش‌آمد است؛ برای ساخت، آزمون و ساختار پروژه [راهنمای توسعه](../DEVELOPMENT.md) را ببینید.
 
 **ترجمه‌ها** در [`extension/lib/locales/`](../../extension/lib/locales) هستند، برای هر زبان یک فایل. بهبود ترجمه‌ها توسط

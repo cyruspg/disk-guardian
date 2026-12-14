@@ -114,7 +114,7 @@ jobs:
           To remove it, run this as administrator, then delete the folder:
             disk-guardian.exe --uninstall-service
 
-          https://github.com/astatinestudio/disk-guardian
+          https://github.com/cyruspg/disk-guardian
           "@ | Set-Content -Encoding utf8 "$dir/README.txt"
           New-Item -ItemType Directory -Force "$env:BUNDLE/portable" | Out-Null
           Compress-Archive -Path $dir -DestinationPath "$env:BUNDLE/portable/Disk Guardian_${ver}_${{ matrix.arch }}-portable.zip" -Force

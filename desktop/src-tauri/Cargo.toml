@@ -6,7 +6,7 @@ edition = "2021"
 rust-version = "1.77"
 license = "GPL-3.0-or-later"
 authors = ["Reza Ardi"]
-repository = "https://github.com/astatinestudio/disk-guardian"
+repository = "https://github.com/cyruspg/disk-guardian"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

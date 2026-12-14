@@ -2,14 +2,14 @@
 # Disk Guardian: install or update to the latest release.
 #   Linux: .deb (apt), .rpm (dnf / zypper), otherwise the AppImage · macOS: .dmg
 #
-#   curl -fsSL https://raw.githubusercontent.com/astatinestudio/disk-guardian/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash
 #
 # The download is checked against SHA256SUMS.txt of the same release.
 # Windows: use the installer from the releases page.
 # Build from source instead: desktop/scripts/build-deb.sh
 set -euo pipefail
 
-REPO="astatinestudio/disk-guardian"
+REPO="cyruspg/disk-guardian"
 BASE="https://github.com/$REPO/releases/latest/download"
 
 bold() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }

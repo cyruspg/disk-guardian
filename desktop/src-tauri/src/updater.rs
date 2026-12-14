@@ -33,12 +33,16 @@ use tauri::{AppHandle, Emitter};
 
 /// The manifest, tried in order: GitHub, then mirrors for networks where one of them is
 /// blocked (jsDelivr under its other names, and the GitHub API, which has its own host).
+/// The repository moved from astatinestudio to cyruspg: the old names, which GitHub
+/// redirects, are the last resort.
 const MANIFEST_URLS: &[&str] = &[
+    "https://raw.githubusercontent.com/cyruspg/disk-guardian/main/updates.json",
+    "https://cdn.jsdelivr.net/gh/cyruspg/disk-guardian@main/updates.json",
+    "https://fastly.jsdelivr.net/gh/cyruspg/disk-guardian@main/updates.json",
+    "https://gcore.jsdelivr.net/gh/cyruspg/disk-guardian@main/updates.json",
+    "https://api.github.com/repos/cyruspg/disk-guardian/contents/updates.json?ref=main",
     "https://raw.githubusercontent.com/astatinestudio/disk-guardian/main/updates.json",
     "https://cdn.jsdelivr.net/gh/astatinestudio/disk-guardian@main/updates.json",
-    "https://fastly.jsdelivr.net/gh/astatinestudio/disk-guardian@main/updates.json",
-    "https://gcore.jsdelivr.net/gh/astatinestudio/disk-guardian@main/updates.json",
-    "https://api.github.com/repos/astatinestudio/disk-guardian/contents/updates.json?ref=main",
 ];
 
 /// Ed25519 public key of the release signing key (hex, 32 bytes), written by

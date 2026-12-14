@@ -7,10 +7,10 @@
 **在磁盘出故障之前，先了解它。**<br>
 为每块磁盘提供 SMART 健康检测、实时温度、实时性能和早期预警，支持 Windows、macOS 和 Linux。
 
-[![Release](https://img.shields.io/github/v/release/astatinestudio/disk-guardian?style=flat-square&label=release&color=2f6feb)](https://github.com/astatinestudio/disk-guardian/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/astatinestudio/disk-guardian/total?style=flat-square&label=downloads&color=2f6feb)](https://github.com/astatinestudio/disk-guardian/releases)
-[![Build](https://img.shields.io/github/actions/workflow/status/astatinestudio/disk-guardian/desktop.yml?style=flat-square&label=build)](https://github.com/astatinestudio/disk-guardian/actions/workflows/desktop.yml)
-[![License](https://img.shields.io/github/license/astatinestudio/disk-guardian?style=flat-square&color=0cf)](../../LICENSE)
+[![Release](https://img.shields.io/github/v/release/cyruspg/disk-guardian?style=flat-square&label=release&color=2f6feb)](https://github.com/cyruspg/disk-guardian/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/cyruspg/disk-guardian/total?style=flat-square&label=downloads&color=2f6feb)](https://github.com/cyruspg/disk-guardian/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/cyruspg/disk-guardian/desktop.yml?style=flat-square&label=build)](https://github.com/cyruspg/disk-guardian/actions/workflows/desktop.yml)
+[![License](https://img.shields.io/github/license/cyruspg/disk-guardian?style=flat-square&color=0cf)](../../LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux-555?style=flat-square)](#download)
 
 [下载](#download) · [功能](#features) · [工作原理](#how-it-works) · [常见问题](#faq) · [更新日志](#changelog) · [开发](../DEVELOPMENT.md)
@@ -112,12 +112,12 @@
 <tr><th>系统</th><th>下载</th><th></th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="2">Windows<br><sub>10 / 11</sub></td><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe"><img src="https://img.shields.io/badge/Setup-x64-0550ae" alt="Setup x64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe"><img src="https://img.shields.io/badge/Setup-ARM64-0969da" alt="Setup ARM64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe"><img src="https://img.shields.io/badge/Setup-x86-218bff" alt="Setup x86"></a></td><td>安装程序</td></tr>
-<tr><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip"><img src="https://img.shields.io/badge/Portable-x64-0e7490" alt="Portable x64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip"><img src="https://img.shields.io/badge/Portable-ARM64-0891b2" alt="Portable ARM64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip"><img src="https://img.shields.io/badge/Portable-x86-06b6d4" alt="Portable x86"></a></td><td>免安装，可从任意文件夹运行</td></tr>
-<tr><td>macOS<br><sub>10.15+</sub></td><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg"><img src="https://img.shields.io/badge/DMG-Apple%20silicon-24292f?logo=apple&logoColor=white" alt="DMG Apple silicon"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg"><img src="https://img.shields.io/badge/DMG-Intel-57606a?logo=apple&logoColor=white" alt="DMG Intel"></a></td><td>Apple silicon（M1 及更新）或 Intel</td></tr>
-<tr><td rowspan="3">Linux</td><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-amd64.deb"><img src="https://img.shields.io/badge/DEB-amd64-a80030?logo=debian&logoColor=white" alt="DEB amd64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-arm64.deb"><img src="https://img.shields.io/badge/DEB-ARM64-c4234d?logo=debian&logoColor=white" alt="DEB ARM64"></a></td><td>Debian · Ubuntu · Mint</td></tr>
-<tr><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.rpm"><img src="https://img.shields.io/badge/RPM-x86__64-294172?logo=fedora&logoColor=white" alt="RPM x86_64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.rpm"><img src="https://img.shields.io/badge/RPM-ARM64-3c6eb4?logo=fedora&logoColor=white" alt="RPM ARM64"></a></td><td>Fedora · openSUSE</td></tr>
-<tr><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.AppImage"><img src="https://img.shields.io/badge/AppImage-x86__64-e36209?logo=linux&logoColor=white" alt="AppImage x86_64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.AppImage"><img src="https://img.shields.io/badge/AppImage-ARM64-f0883e?logo=linux&logoColor=white" alt="AppImage ARM64"></a></td><td>任意发行版（Arch、Manjaro 等），便携版</td></tr>
+<tr><td rowspan="2">Windows<br><sub>10 / 11</sub></td><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe"><img src="https://img.shields.io/badge/Setup-x64-0550ae" alt="Setup x64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe"><img src="https://img.shields.io/badge/Setup-ARM64-0969da" alt="Setup ARM64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe"><img src="https://img.shields.io/badge/Setup-x86-218bff" alt="Setup x86"></a></td><td>安装程序</td></tr>
+<tr><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip"><img src="https://img.shields.io/badge/Portable-x64-0e7490" alt="Portable x64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip"><img src="https://img.shields.io/badge/Portable-ARM64-0891b2" alt="Portable ARM64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip"><img src="https://img.shields.io/badge/Portable-x86-06b6d4" alt="Portable x86"></a></td><td>免安装，可从任意文件夹运行</td></tr>
+<tr><td>macOS<br><sub>10.15+</sub></td><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg"><img src="https://img.shields.io/badge/DMG-Apple%20silicon-24292f?logo=apple&logoColor=white" alt="DMG Apple silicon"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg"><img src="https://img.shields.io/badge/DMG-Intel-57606a?logo=apple&logoColor=white" alt="DMG Intel"></a></td><td>Apple silicon（M1 及更新）或 Intel</td></tr>
+<tr><td rowspan="3">Linux</td><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-amd64.deb"><img src="https://img.shields.io/badge/DEB-amd64-a80030?logo=debian&logoColor=white" alt="DEB amd64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-arm64.deb"><img src="https://img.shields.io/badge/DEB-ARM64-c4234d?logo=debian&logoColor=white" alt="DEB ARM64"></a></td><td>Debian · Ubuntu · Mint</td></tr>
+<tr><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.rpm"><img src="https://img.shields.io/badge/RPM-x86__64-294172?logo=fedora&logoColor=white" alt="RPM x86_64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.rpm"><img src="https://img.shields.io/badge/RPM-ARM64-3c6eb4?logo=fedora&logoColor=white" alt="RPM ARM64"></a></td><td>Fedora · openSUSE</td></tr>
+<tr><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.AppImage"><img src="https://img.shields.io/badge/AppImage-x86__64-e36209?logo=linux&logoColor=white" alt="AppImage x86_64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.AppImage"><img src="https://img.shields.io/badge/AppImage-ARM64-f0883e?logo=linux&logoColor=white" alt="AppImage ARM64"></a></td><td>任意发行版（Arch、Manjaro 等），便携版</td></tr>
 </tbody>
 </table>
 
@@ -128,12 +128,12 @@
 - **ARM64** 适用于 ARM 版 Windows（骁龙笔记本、Surface Pro X）和 ARM Linux；**x86** 仅适用于旧的 32 位 Windows。
 - **.deb** 和 **.rpm** 软件包包含后台服务和 GNOME 面板扩展。**AppImage** 可在任何发行版上运行；请先用包管理器安装 `smartmontools`。
 
-所有文件、校验和以及发行说明都在[发布页面](https://github.com/astatinestudio/disk-guardian/releases)上。
+所有文件、校验和以及发行说明都在[发布页面](https://github.com/cyruspg/disk-guardian/releases)上。
 
 **Linux 和 macOS：一条命令完成安装或更新**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/astatinestudio/disk-guardian/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash
 ```
 
 该脚本会为你的系统下载最新版本，用该版本的 `SHA256SUMS.txt` 进行校验，然后安装。随时再次运行即可更新。
@@ -222,7 +222,7 @@ sudo systemctl restart disk-guardian  # 使 /etc/diskguardian/collector.conf 的
 GNOME 的代理设置），也就是浏览器使用的同一个代理。因此以系统代理方式工作的 VPN 也可用于更新。
 
 如果所有来源都失败，说明网络屏蔽了它们，或者 VPN 只在浏览器中生效。请开启 VPN 的系统代理或 TUN 模式，或者从
-[发布页面](https://github.com/astatinestudio/disk-guardian/releases/latest)下载新版本并覆盖安装。设置和历史记录会保留。
+[发布页面](https://github.com/cyruspg/disk-guardian/releases/latest)下载新版本并覆盖安装。设置和历史记录会保留。
 
 1.5.3 及更早版本不使用系统代理。如果这些版本检查更新失败，请手动安装一次新版本。
 </details>
@@ -301,11 +301,11 @@ Windows 存储空间和 Linux LVM RAID（显示其磁盘，但不显示阵列本
 - 首个公开版本：为 Windows（x64、x86、ARM64）、macOS（Apple silicon、Intel）和 Linux（deb、rpm、AppImage；x64 和 ARM64）
   上的每块磁盘提供 SMART 健康评分、实时温度、警报和自检，支持 19 种语言和经过签名的自动更新。
 
-每个版本的完整说明请见[发布页面](https://github.com/astatinestudio/disk-guardian/releases)。
+每个版本的完整说明请见[发布页面](https://github.com/cyruspg/disk-guardian/releases)。
 
 ## 参与贡献
 
-欢迎在 [Issues](https://github.com/astatinestudio/disk-guardian/issues) 中报告问题和提出建议，也欢迎提交 Pull Request：
+欢迎在 [Issues](https://github.com/cyruspg/disk-guardian/issues) 中报告问题和提出建议，也欢迎提交 Pull Request：
 构建、测试和项目结构请参阅[开发文档](../DEVELOPMENT.md)。
 
 **翻译**位于 [`extension/lib/locales/`](../../extension/lib/locales)，每种语言一个文件。特别欢迎母语使用者改进翻译。

@@ -81,7 +81,7 @@ async function install() {
 const openUrl = url => invoke('open_url', {url}).catch(e => toast(String(e), 'warn'));
 
 /** The latest release in the browser: the way out when the app cannot reach the server itself. */
-const SITE = 'https://github.com/astatinestudio/disk-guardian/releases/latest';
+const SITE = 'https://github.com/cyruspg/disk-guardian/releases/latest';
 const siteButton = () => `<button type="button" class="btn" data-upd="site">${esc(_('Download from the website'))}</button>`;
 const blockedHint = () => `<p class="upd-hint">${esc(_('If you use a VPN, turn on its system proxy or TUN mode and try again, or download the new version from the website and install it over this one.'))}</p>`;
 

@@ -7,10 +7,10 @@
 **Узнайте о проблемах с диском до того, как он откажет.**<br>
 Состояние SMART, температура и производительность в реальном времени и ранние предупреждения для каждого диска в Windows, macOS и Linux.
 
-[![Release](https://img.shields.io/github/v/release/astatinestudio/disk-guardian?style=flat-square&label=release&color=2f6feb)](https://github.com/astatinestudio/disk-guardian/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/astatinestudio/disk-guardian/total?style=flat-square&label=downloads&color=2f6feb)](https://github.com/astatinestudio/disk-guardian/releases)
-[![Build](https://img.shields.io/github/actions/workflow/status/astatinestudio/disk-guardian/desktop.yml?style=flat-square&label=build)](https://github.com/astatinestudio/disk-guardian/actions/workflows/desktop.yml)
-[![License](https://img.shields.io/github/license/astatinestudio/disk-guardian?style=flat-square&color=0cf)](../../LICENSE)
+[![Release](https://img.shields.io/github/v/release/cyruspg/disk-guardian?style=flat-square&label=release&color=2f6feb)](https://github.com/cyruspg/disk-guardian/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/cyruspg/disk-guardian/total?style=flat-square&label=downloads&color=2f6feb)](https://github.com/cyruspg/disk-guardian/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/cyruspg/disk-guardian/desktop.yml?style=flat-square&label=build)](https://github.com/cyruspg/disk-guardian/actions/workflows/desktop.yml)
+[![License](https://img.shields.io/github/license/cyruspg/disk-guardian?style=flat-square&color=0cf)](../../LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux-555?style=flat-square)](#download)
 
 [Скачать](#download) · [Возможности](#features) · [Как это работает](#how-it-works) · [Вопросы и ответы](#faq) · [Изменения](#changelog) · [Разработка](../DEVELOPMENT.md)
@@ -114,12 +114,12 @@
 <tr><th>Система</th><th>Скачать</th><th></th></tr>
 </thead>
 <tbody>
-<tr><td rowspan="2">Windows<br><sub>10 / 11</sub></td><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe"><img src="https://img.shields.io/badge/Setup-x64-0550ae" alt="Setup x64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe"><img src="https://img.shields.io/badge/Setup-ARM64-0969da" alt="Setup ARM64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe"><img src="https://img.shields.io/badge/Setup-x86-218bff" alt="Setup x86"></a></td><td>Установщик</td></tr>
-<tr><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip"><img src="https://img.shields.io/badge/Portable-x64-0e7490" alt="Portable x64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip"><img src="https://img.shields.io/badge/Portable-ARM64-0891b2" alt="Portable ARM64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip"><img src="https://img.shields.io/badge/Portable-x86-06b6d4" alt="Portable x86"></a></td><td>Без установки, из любой папки</td></tr>
-<tr><td>macOS<br><sub>10.15+</sub></td><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg"><img src="https://img.shields.io/badge/DMG-Apple%20silicon-24292f?logo=apple&logoColor=white" alt="DMG Apple silicon"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg"><img src="https://img.shields.io/badge/DMG-Intel-57606a?logo=apple&logoColor=white" alt="DMG Intel"></a></td><td>Apple silicon (M1 и новее) или Intel</td></tr>
-<tr><td rowspan="3">Linux</td><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-amd64.deb"><img src="https://img.shields.io/badge/DEB-amd64-a80030?logo=debian&logoColor=white" alt="DEB amd64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-arm64.deb"><img src="https://img.shields.io/badge/DEB-ARM64-c4234d?logo=debian&logoColor=white" alt="DEB ARM64"></a></td><td>Debian · Ubuntu · Mint</td></tr>
-<tr><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.rpm"><img src="https://img.shields.io/badge/RPM-x86__64-294172?logo=fedora&logoColor=white" alt="RPM x86_64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.rpm"><img src="https://img.shields.io/badge/RPM-ARM64-3c6eb4?logo=fedora&logoColor=white" alt="RPM ARM64"></a></td><td>Fedora · openSUSE</td></tr>
-<tr><td><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.AppImage"><img src="https://img.shields.io/badge/AppImage-x86__64-e36209?logo=linux&logoColor=white" alt="AppImage x86_64"></a><br><a href="https://github.com/astatinestudio/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.AppImage"><img src="https://img.shields.io/badge/AppImage-ARM64-f0883e?logo=linux&logoColor=white" alt="AppImage ARM64"></a></td><td>Любой дистрибутив (Arch, Manjaro и др.), портативная</td></tr>
+<tr><td rowspan="2">Windows<br><sub>10 / 11</sub></td><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe"><img src="https://img.shields.io/badge/Setup-x64-0550ae" alt="Setup x64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe"><img src="https://img.shields.io/badge/Setup-ARM64-0969da" alt="Setup ARM64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe"><img src="https://img.shields.io/badge/Setup-x86-218bff" alt="Setup x86"></a></td><td>Установщик</td></tr>
+<tr><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip"><img src="https://img.shields.io/badge/Portable-x64-0e7490" alt="Portable x64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip"><img src="https://img.shields.io/badge/Portable-ARM64-0891b2" alt="Portable ARM64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip"><img src="https://img.shields.io/badge/Portable-x86-06b6d4" alt="Portable x86"></a></td><td>Без установки, из любой папки</td></tr>
+<tr><td>macOS<br><sub>10.15+</sub></td><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg"><img src="https://img.shields.io/badge/DMG-Apple%20silicon-24292f?logo=apple&logoColor=white" alt="DMG Apple silicon"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg"><img src="https://img.shields.io/badge/DMG-Intel-57606a?logo=apple&logoColor=white" alt="DMG Intel"></a></td><td>Apple silicon (M1 и новее) или Intel</td></tr>
+<tr><td rowspan="3">Linux</td><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-amd64.deb"><img src="https://img.shields.io/badge/DEB-amd64-a80030?logo=debian&logoColor=white" alt="DEB amd64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-arm64.deb"><img src="https://img.shields.io/badge/DEB-ARM64-c4234d?logo=debian&logoColor=white" alt="DEB ARM64"></a></td><td>Debian · Ubuntu · Mint</td></tr>
+<tr><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.rpm"><img src="https://img.shields.io/badge/RPM-x86__64-294172?logo=fedora&logoColor=white" alt="RPM x86_64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.rpm"><img src="https://img.shields.io/badge/RPM-ARM64-3c6eb4?logo=fedora&logoColor=white" alt="RPM ARM64"></a></td><td>Fedora · openSUSE</td></tr>
+<tr><td><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.AppImage"><img src="https://img.shields.io/badge/AppImage-x86__64-e36209?logo=linux&logoColor=white" alt="AppImage x86_64"></a><br><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.AppImage"><img src="https://img.shields.io/badge/AppImage-ARM64-f0883e?logo=linux&logoColor=white" alt="AppImage ARM64"></a></td><td>Любой дистрибутив (Arch, Manjaro и др.), портативная</td></tr>
 </tbody>
 </table>
 
@@ -130,12 +130,12 @@
 - **ARM64** — для Windows на ARM (ноутбуки на Snapdragon, Surface Pro X) и ARM Linux; **x86** — только для старой 32-битной Windows.
 - Пакеты **.deb** и **.rpm** включают фоновую службу и расширение панели GNOME. **AppImage** работает в любом дистрибутиве; сначала установите `smartmontools` через менеджер пакетов.
 
-Все файлы, контрольные суммы и примечания к выпускам — на [странице выпусков](https://github.com/astatinestudio/disk-guardian/releases).
+Все файлы, контрольные суммы и примечания к выпускам — на [странице выпусков](https://github.com/cyruspg/disk-guardian/releases).
 
 **Linux и macOS: установка или обновление одной командой**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/astatinestudio/disk-guardian/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash
 ```
 
 Скрипт скачивает последний выпуск для вашей системы, проверяет его по `SHA256SUMS.txt` этого выпуска и устанавливает.
@@ -232,7 +232,7 @@ HPE ssacli или Broadcom StorCLI / Dell PERCCLI.
 работающий как системный прокси, подходит и для обновлений.
 
 Если не работает ни один источник, сеть блокирует их все или VPN действует только в браузере. Включите системный
-прокси или режим TUN в VPN либо скачайте новую версию со [страницы выпусков](https://github.com/astatinestudio/disk-guardian/releases/latest)
+прокси или режим TUN в VPN либо скачайте новую версию со [страницы выпусков](https://github.com/cyruspg/disk-guardian/releases/latest)
 и установите её поверх старой. Настройки и история сохранятся.
 
 Версии 1.5.3 и старше не используют системный прокси. Если в них проверка не работает, один раз установите новую версию вручную.
@@ -330,11 +330,11 @@ Storage Spaces в Windows и LVM RAID в Linux (их диски видны, са
   диска в Windows (x64, x86, ARM64), macOS (Apple silicon, Intel) и Linux (deb, rpm, AppImage; x64 и ARM64), 19 языков,
   подписанные автоматические обновления.
 
-Полные заметки к каждой версии — на [странице выпусков](https://github.com/astatinestudio/disk-guardian/releases).
+Полные заметки к каждой версии — на [странице выпусков](https://github.com/cyruspg/disk-guardian/releases).
 
 ## Участие в разработке
 
-Сообщения об ошибках и идеи — в [Issues](https://github.com/astatinestudio/disk-guardian/issues). Pull request'ы тоже
+Сообщения об ошибках и идеи — в [Issues](https://github.com/cyruspg/disk-guardian/issues). Pull request'ы тоже
 приветствуются: о сборке, тестах и структуре проекта — в [документации для разработчиков](../DEVELOPMENT.md).
 
 **Переводы** находятся в [`extension/lib/locales/`](../../extension/lib/locales), по одному файлу на язык. Особенно ценны
