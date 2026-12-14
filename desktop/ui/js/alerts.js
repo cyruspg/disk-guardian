@@ -240,9 +240,15 @@ function events(list) {
         }
         st.tests[d.key] = now;
     }
-    // disks that came or went (a disk must be missing from two snapshots in a row)
+    // disks that came or went (a disk must be missing from two snapshots in a row). Until
+    // its first SMART read is done (the collector just started, e.g. after an update) a
+    // disk is listed by its device path, not by its serial number: it would look like one
+    // disk gone and another one added. Such disks are left out, and nothing counts as
+    // gone while any of them is there.
+    const settled = list.filter(d => !d.smart?.pending && !(d.smart?.standby && d.key === d.path));
+    const pending = settled.length !== list.length;
     if (st.known) {
-        for (const d of list) {
+        for (const d of settled) {
             if (!st.known.includes(d.key))
                 out.push({event: 'added', level: 'warning', title: _('{disk} was connected', {disk: displayName(settings, d)}),
                     body: [fmt.kindLabel(d), d.capacity ? fmt.bytes(d.capacity) : null].filter(Boolean).join(' · ')});
@@ -252,15 +258,17 @@ function events(list) {
                 gone.delete(k);
                 continue;
             }
+            if (pending)
+                continue;
             gone.set(k, (gone.get(k) ?? 0) + 1);
             if (gone.get(k) === 2)
                 out.push({event: 'removed', level: 'warning', title: _('{disk} was disconnected', {disk: st.names?.[k] ?? k}), body: ''});
         }
     }
-    const stillGone = st.known ? st.known.filter(k => !keys.has(k) && (gone.get(k) ?? 0) < 2) : [];
-    st.known = [...keys, ...stillGone];
+    const stillGone = st.known ? st.known.filter(k => !keys.has(k) && (pending || (gone.get(k) ?? 0) < 2)) : [];
+    st.known = [...new Set([...settled.map(d => d.key), ...stillGone])];
     st.names = Object.fromEntries([...Object.entries(st.names ?? {}).filter(([k]) => st.known.includes(k)),
-        ...list.map(d => [d.key, displayName(settings, d)])]);
+        ...settled.map(d => [d.key, displayName(settings, d)])]);
     return out;
 }
 
