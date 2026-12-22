@@ -62,6 +62,9 @@ fn wide(s: &str) -> Vec<u16> {
 
 struct Handle(HANDLE);
 
+// SAFETY: a Windows handle belongs to the process, not to a thread
+unsafe impl Send for Handle {}
+
 impl Drop for Handle {
     fn drop(&mut self) {
         unsafe { CloseHandle(self.0) };
@@ -247,34 +250,33 @@ fn open_with(path: &str, access: u32) -> Option<Handle> {
 }
 
 /// One NVMe protocol-specific query: identify (`value` = CNS) or log page (`value` = LID).
+/// None also when the answer is all zeros.
 fn nvme_query(h: &Handle, data_type: u32, value: u32, sub: u32, len: usize) -> Option<Vec<u8>> {
-    for prop in [STORAGE_DEVICE_PROTOCOL_SPECIFIC_PROPERTY, STORAGE_ADAPTER_PROTOCOL_SPECIFIC_PROPERTY] {
-        let mut buf = vec![0u8; PSD_AT + PSD_LEN + len];
-        buf[0..4].copy_from_slice(&prop.to_le_bytes());
-        let put = |b: &mut Vec<u8>, at: usize, v: u32| b[PSD_AT + at..PSD_AT + at + 4].copy_from_slice(&v.to_le_bytes());
-        put(&mut buf, 0, PROTOCOL_TYPE_NVME);
-        put(&mut buf, 4, data_type);
-        put(&mut buf, 8, value);
-        put(&mut buf, 12, sub);
-        put(&mut buf, 16, PSD_LEN as u32); // ProtocolDataOffset
-        put(&mut buf, 20, len as u32); // ProtocolDataLength
-        let input = buf.clone();
-        if ioctl(h, IOCTL_STORAGE_QUERY_PROPERTY, &input, &mut buf).is_none() {
-            continue;
-        }
-        // STORAGE_PROTOCOL_DATA_DESCRIPTOR: Version, Size, then the protocol data header
-        let off = u32_at(&buf, PSD_AT + 16).unwrap_or(0) as usize;
-        let take = (u32_at(&buf, PSD_AT + 20).unwrap_or(0) as usize).min(len);
-        let start = PSD_AT + off;
-        if off < PSD_LEN || take == 0 || start + take > buf.len() {
-            continue;
-        }
-        let data = buf[start..start + take].to_vec();
-        if data.iter().any(|&b| b != 0) {
-            return Some(data);
-        }
+    // Windows 10 answers every identify through the device property with the data of the
+    // namespace, whatever was asked: about the controller, only the adapter is right
+    let props: &[i32] = if data_type == NVME_DATA_TYPE_IDENTIFY && value != 0 {
+        &[STORAGE_ADAPTER_PROTOCOL_SPECIFIC_PROPERTY]
+    } else {
+        &[STORAGE_DEVICE_PROTOCOL_SPECIFIC_PROPERTY, STORAGE_ADAPTER_PROTOCOL_SPECIFIC_PROPERTY]
+    };
+    props.iter().filter_map(|p| nvme_ask(h, *p, data_type, value, sub, len)).find(|d| d.iter().any(|&b| b != 0))
+}
+
+/// The same through one of the two properties; also an answer of only zeros.
+fn nvme_ask(h: &Handle, prop: i32, data_type: u32, value: u32, sub: u32, len: usize) -> Option<Vec<u8>> {
+    let mut buf = vec![0u8; PSD_AT + PSD_LEN + len];
+    buf[0..4].copy_from_slice(&prop.to_le_bytes());
+    // protocol, data type, request value, request sub value, data offset, data length
+    for (k, v) in [PROTOCOL_TYPE_NVME, data_type, value, sub, PSD_LEN as u32, len as u32].into_iter().enumerate() {
+        buf[PSD_AT + k * 4..PSD_AT + k * 4 + 4].copy_from_slice(&v.to_le_bytes());
     }
-    None
+    let input = buf.clone();
+    ioctl(h, IOCTL_STORAGE_QUERY_PROPERTY, &input, &mut buf)?;
+    // STORAGE_PROTOCOL_DATA_DESCRIPTOR: Version, Size, then the protocol data header
+    let off = u32_at(&buf, PSD_AT + 16).unwrap_or(0) as usize;
+    let take = (u32_at(&buf, PSD_AT + 20).unwrap_or(0) as usize).min(len);
+    let start = PSD_AT + off;
+    (off >= PSD_LEN && take > 0 && start + take <= buf.len()).then(|| buf[start..start + take].to_vec())
 }
 
 fn le(b: &[u8], off: usize, n: usize) -> u64 {
@@ -562,6 +564,185 @@ pub fn lock_disk_volumes(n: u32) -> Result<VolumeLock, String> {
     Ok(VolumeLock { _handles: handles })
 }
 
+/// The disks a volume lies on; `name` without a backslash at the end.
+fn volume_disks(name: &str) -> Option<Vec<u32>> {
+    let h = open(name)?;
+    let mut e = vec![0u8; 8 + 24 * 32];
+    let got = ioctl(&h, IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS, &[], &mut e)?;
+    let v: Vec<u32> = (0..u32_at(&e, 0)? as usize).filter(|k| 8 + k * 24 + 24 <= got).filter_map(|k| u32_at(&e, 8 + k * 24)).collect();
+    (!v.is_empty()).then_some(v)
+}
+
+/// The disks this Windows needs to start: the one with its own volume and the one with
+/// the boot (EFI) partition, which has no drive letter and is often on another disk.
+/// None when that cannot be found out: then no disk may be erased.
+pub fn boot_disks() -> Option<Vec<u32>> {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ};
+    let mut text = [0u16; 260];
+    let mut len = std::mem::size_of_val(&text) as u32;
+    // "\Device\HarddiskVolume5"
+    let rc = unsafe {
+        RegGetValueW(HKEY_LOCAL_MACHINE, wide(r"SYSTEM\Setup").as_ptr(), wide("SystemPartition").as_ptr(), RRF_RT_REG_SZ,
+            null_mut(), text.as_mut_ptr() as *mut c_void, &mut len)
+    };
+    let part = String::from_utf16_lossy(&text[..text.iter().position(|&c| c == 0)?]);
+    if rc != 0 || !part.starts_with(r"\Device\") {
+        return None;
+    }
+    let sys = std::env::var("SystemDrive").unwrap_or_else(|_| "C:".into());
+    let mut v = volume_disks(&format!(r"\\.\{sys}"))?;
+    v.extend(volume_disks(&format!(r"\\.\GLOBALROOT{part}"))?);
+    v.sort_unstable();
+    v.dedup();
+    Some(v)
+}
+
+/// A partition of disk `n` belongs to a dynamic disk or a storage pool: its data is part
+/// of something larger that the volume list does not show.
+pub fn pooled(n: u32) -> bool {
+    const IOCTL_DISK_GET_DRIVE_LAYOUT_EX: u32 = 0x0007_0050;
+    // first 8 bytes of the partition type: LDM data, LDM metadata, Storage Spaces
+    const TYPES: [[u8; 8]; 3] = [[0xA0, 0x60, 0x9B, 0xAF, 0x31, 0x14, 0x62, 0x4F], [0xAA, 0xC8, 0x08, 0x58, 0x8F, 0x7E, 0xE0, 0x42],
+        [0x8F, 0xAF, 0x5C, 0xE7, 0x80, 0xF6, 0xEE, 0x4C]];
+    let Some(h) = open_with(&format!(r"\\.\PhysicalDrive{n}"), GENERIC_READ) else { return false };
+    // DRIVE_LAYOUT_INFORMATION_EX: PartitionStyle @0 (0 = MBR, 1 = GPT), PartitionCount @4,
+    // entries of 144 bytes from @48 with the partition type @32
+    let mut out = vec![0u8; 48 + 144 * 128];
+    if ioctl(&h, IOCTL_DISK_GET_DRIVE_LAYOUT_EX, &[], &mut out).is_none() {
+        return false; // no partition table
+    }
+    let (style, count) = (u32_at(&out, 0).unwrap_or(2), u32_at(&out, 4).unwrap_or(0) as usize);
+    out[48..].chunks_exact(144).take(count).any(|p| match style {
+        0 => p[32] == 0x42,
+        1 => TYPES.iter().any(|t| p[32..40] == t[..]),
+        _ => false,
+    })
+}
+
+/// Build number of Windows (18362: Windows 10 1903, 22000: the first Windows 11).
+pub fn windows_build() -> u32 {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ};
+    let mut text = [0u16; 32];
+    let mut len = std::mem::size_of_val(&text) as u32;
+    let rc = unsafe {
+        RegGetValueW(HKEY_LOCAL_MACHINE, wide(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion").as_ptr(), wide("CurrentBuildNumber").as_ptr(), RRF_RT_REG_SZ,
+            null_mut(), text.as_mut_ptr() as *mut c_void, &mut len)
+    };
+    if rc == 0 { String::from_utf16_lossy(&text).trim_end_matches('\0').parse().unwrap_or(0) } else { 0 }
+}
+
+/// An NVMe drive behind the Windows driver, opened for a secure erase (erase.rs).
+pub struct NvmeDisk(Handle);
+
+impl NvmeDisk {
+    pub fn open(n: u32) -> Option<NvmeDisk> {
+        let h = open_rw(&format!(r"\\.\PhysicalDrive{n}"))?;
+        // STORAGE_DEVICE_DESCRIPTOR: bus type @28; not a USB case or a RAID driver
+        let mut d = vec![0u8; 1024];
+        ioctl(&h, IOCTL_STORAGE_QUERY_PROPERTY, &query(STORAGE_DEVICE_PROPERTY), &mut d)?;
+        (bus_name(u32_at(&d, 28)? as i32) == "NVMe").then_some(NvmeDisk(h))
+    }
+
+    pub fn identify(&self, cns: u8) -> Option<Vec<u8>> {
+        // identify namespace wants the namespace: always 1, a drive with more is refused
+        nvme_query(&self.0, NVME_DATA_TYPE_IDENTIFY, cns.into(), u32::from(cns == 0), 4096)
+            .or_else(|| if cns == 2 { self.active_namespaces() } else { None })
+    }
+
+    /// The list of active namespaces, for Windows 10, which does not pass that question
+    /// on: every number the drive may use is asked for. None when one gave no answer.
+    fn active_namespaces(&self) -> Option<Vec<u8>> {
+        let max = le(&self.identify(1)?, 516, 4) as u32;
+        if !(1..=1024).contains(&max) {
+            return None;
+        }
+        let mut list = vec![0u8; 4096];
+        let mut n = 0;
+        for id in 1..=max {
+            // an inactive namespace is all zeros
+            let data = nvme_ask(&self.0, STORAGE_ADAPTER_PROTOCOL_SPECIFIC_PROPERTY, NVME_DATA_TYPE_IDENTIFY, 0, id, 4096)?;
+            if data.iter().any(|&b| b != 0) {
+                list[n * 4..n * 4 + 4].copy_from_slice(&id.to_le_bytes());
+                n += 1;
+                if n == 2 {
+                    break; // more than one is all that matters
+                }
+            }
+        }
+        (n > 0).then_some(list)
+    }
+
+    pub fn sanitize_log(&self) -> Option<Vec<u8>> {
+        nvme_query(&self.0, NVME_DATA_TYPE_LOG_PAGE, 0x81, 0, 512)
+    }
+
+    /// Sanitize the whole drive. Err: the Windows error code.
+    pub fn sanitize(&mut self, crypto: bool) -> Result<(), u32> {
+        const IOCTL_STORAGE_REINITIALIZE_MEDIA: u32 = 0x002D_9640;
+        // STORAGE_REINITIALIZE_MEDIA: Version, Size, TimeoutInSeconds, SanitizeOption
+        // (bits 0-3: 1 = block erase, 2 = crypto erase; bit 4: 0 = the drive may leave the failure state)
+        let input = [16u32, 16, 3 * 3600, if crypto { 2 } else { 1 }].map(u32::to_le_bytes).concat();
+        match ioctl(&self.0, IOCTL_STORAGE_REINITIALIZE_MEDIA, &input, &mut []) {
+            Some(_) => Ok(()),
+            None => Err(unsafe { GetLastError() }),
+        }
+    }
+
+    /// Format with secure erase on Windows 10, whose NVMe driver turns SCSI SANITIZE into
+    /// Format NVM (block erase: user data erase; keeps the sector size). Returns when the
+    /// drive is done. The _EX variant of this request is only let through in WinPE.
+    pub fn format(&mut self, crypto: bool) -> Result<(), String> {
+        const IOCTL_SCSI_PASS_THROUGH: u32 = 0x0004_D004;
+        const SENSE: usize = 32;
+        #[repr(C)]
+        struct ScsiPassThrough {
+            length: u16,
+            scsi_status: u8,
+            path_id: u8,
+            target_id: u8,
+            lun: u8,
+            cdb_length: u8,
+            sense_info_length: u8,
+            data_in: u8,
+            data_transfer_length: u32,
+            time_out_value: u32,
+            data_buffer_offset: usize,
+            sense_info_offset: u32,
+            cdb: [u8; 16],
+        }
+        const LEN: usize = std::mem::size_of::<ScsiPassThrough>();
+        const _: () = assert!(LEN == if cfg!(target_pointer_width = "64") { 56 } else { 44 });
+        let mut cdb = [0u8; 16];
+        // SANITIZE; service action 2 = block erase, 3 = cryptographic erase; the "return
+        // at once" bit must be 0
+        (cdb[0], cdb[1]) = (0x48, if crypto { 3 } else { 2 });
+        let p = ScsiPassThrough { length: LEN as u16, scsi_status: 0, path_id: 0, target_id: 0, lun: 0, cdb_length: 10, sense_info_length: SENSE as u8,
+            data_in: 2, data_transfer_length: 0, time_out_value: 2 * 3600, data_buffer_offset: 0, sense_info_offset: LEN as u32, cdb };
+        let mut buf = vec![0u8; LEN + SENSE];
+        // SAFETY: plain data of LEN bytes, copied to the start of a longer buffer
+        unsafe { std::ptr::copy_nonoverlapping(&p as *const ScsiPassThrough as *const u8, buf.as_mut_ptr(), LEN) };
+        let input = buf.clone();
+        if ioctl(&self.0, IOCTL_SCSI_PASS_THROUGH, &input, &mut buf).is_none() {
+            return Err(match unsafe { GetLastError() } {
+                5 => "locked".into(),
+                e => format!("refused {e:#x}"),
+            });
+        }
+        scsi_result(buf[2], &buf[LEN..])
+    }
+}
+
+/// SCSI status and sense data (fixed format) of a finished command.
+fn scsi_result(status: u8, sense: &[u8]) -> Result<(), String> {
+    match (status, sense[2] & 0xF, sense[12]) {
+        (0, ..) => Ok(()),
+        // data protect, or "unknown command" from a drive that lists it as supported:
+        // Windows 10 makes that out of "access denied"
+        (_, 7, _) | (_, 5, 0x20) => Err("locked".into()),
+        (s, key, asc) => Err(format!("refused {s:#04x}/{key:x}/{asc:02x}")),
+    }
+}
+
 /// Make Windows read the partition table of disk `n` again (after it was overwritten).
 pub fn update_properties(n: u32) {
     const IOCTL_DISK_UPDATE_PROPERTIES: u32 = 0x0007_0140;
@@ -592,6 +773,44 @@ pub fn owned_by_admins(path: &std::path::Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Only reads. Every system has at least the disk Windows itself is on.
+    #[test]
+    fn the_disks_windows_starts_from_are_known() {
+        let boot = boot_disks().expect("SystemPartition");
+        let sys = std::env::var("SystemDrive").unwrap();
+        let own = volumes().into_iter().find(|v| v.1["letter"] == sys.as_str()).unwrap().0;
+        println!("needed to start: {boot:?}, {sys} is on {own}; build {}", windows_build());
+        assert!(boot.contains(&own));
+        assert!(windows_build() > 10_000);
+        assert_eq!(volume_disks(r"\\.\GLOBALROOT\Device\HarddiskVolume9999"), None);
+    }
+
+    #[test]
+    fn result_of_a_scsi_command() {
+        let sense = |key: u8, asc: u8| { let mut s = [0u8; 32]; (s[0], s[2], s[12]) = (0x70, key, asc); s };
+        assert_eq!(scsi_result(2, &sense(5, 0x20)), Err("locked".into()));
+        assert_eq!(scsi_result(0, &[0; 32]), Ok(()));
+        assert_eq!(scsi_result(2, &sense(7, 0x20)), Err("locked".into()));
+        assert_eq!(scsi_result(2, &sense(5, 0x24)), Err("refused 0x02/5/24".into()));
+        assert!(scsi_result(8, &[0; 32]).is_err());
+    }
+
+    /// What the secure erase asks a drive before it starts. Only reads:
+    /// cargo test nvme_drives_answer -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn nvme_drives_answer() {
+        for n in 0..MAX_DISKS {
+            let Some(h) = open(&format!(r"\\.\PhysicalDrive{n}")) else { continue };
+            let d = NvmeDisk(h);
+            let Some(c) = d.identify(1) else { continue };
+            println!("one by one: {:?}", d.active_namespaces().map(|l| l[..8].to_vec()));
+            println!("disk {n}: {} methods={:?} namespaces={} active={:?} ns={:?} sanitize log={:02x?} needed to start={:?} pooled={}", ascii(&c, 24, 40),
+                crate::erase::methods(&c), le(&c, 516, 4), d.identify(2).map(|l| l[..8].to_vec()), d.identify(0).map(|x| le(&x, 0, 8)),
+                d.sanitize_log().map(|l| l[..32].to_vec()), boot_disks().map(|b| b.contains(&n)), pooled(n));
+        }
+    }
 
     /// Asks Windows itself: the clusters of a file must lead back to its name. Only reads,
     /// but needs an administrator's console:

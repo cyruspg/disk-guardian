@@ -21,6 +21,7 @@
 mod alerts;
 mod app;
 mod collector;
+mod erase;
 #[cfg(windows)]
 mod explorer;
 mod files;

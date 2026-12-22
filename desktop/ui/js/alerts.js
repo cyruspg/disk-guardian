@@ -6,6 +6,7 @@
 // after "alert-repeat" hours while it lasts; one-off events (new errors, a test finished, a
 // disk connected) alert each time. What already alerted is remembered across restarts.
 import {fixText} from './surface.js';
+import {eraseText} from './erase.js';
 import {_, fmt, invoke, displayName, esc} from './common.js';
 import {getLanguageTag} from '../lib/i18n.js';
 
@@ -228,7 +229,7 @@ function events(list) {
         st.base[d.key] = {...base, ...Object.fromEntries(ERROR_COUNTERS.filter(([k]) => typeof c[k] === 'number').map(([k]) => [k, c[k]]))};
         // a self-test or read test that was running and is not any more
         const was = st.tests[d.key] ?? {};
-        const now = {self: Boolean(d.self_test?.running), read: Boolean(d.read_test?.running), fix: Boolean(d.flash_tests?.quickfix?.running)};
+        const now = {self: Boolean(d.self_test?.running), read: Boolean(d.read_test?.running), fix: Boolean(d.flash_tests?.quickfix?.running), erase: Boolean(d.flash_tests?.erase?.running)};
         if (was.self && !now.self) {
             const last = d.self_tests?.[0];
             out.push({event: 'test', level: last?.passed === false ? 'critical' : 'warning', title: _('{disk}: self-test finished', {disk: name}),
@@ -243,6 +244,11 @@ function events(list) {
         if (was.fix && !now.fix && fix) {
             const [text, level] = fix.error || fix.aborted ? [fix.error ?? _('Stopped'), 'warning'] : fixText(fix);
             out.push({event: 'test', level: level === 'critical' ? 'critical' : 'warning', title: _('{disk}: Quick Fix finished', {disk: name}), body: text});
+        }
+        const er = d.flash_tests?.erase;
+        if (was.erase && !now.erase && er) {
+            const [text, level] = eraseText(er);
+            out.push({event: 'test', level: level === 'critical' ? 'critical' : 'warning', title: _('{disk}: secure erase finished', {disk: name}), body: text});
         }
         st.tests[d.key] = now;
     }

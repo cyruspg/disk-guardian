@@ -1498,7 +1498,7 @@ impl Collector {
         let due: Vec<(String, Option<String>)> = self.disks.values()
             // until the first SMART read is done (it brings the temperature too) a disk
             // may still need its -d type probed: a plain read could hang the main loop
-            .filter(|d| d.smart_updated.is_some() && !d.scanning && !d.external && !d.volume)
+            .filter(|d| d.smart_updated.is_some() && !d.scanning && !d.external && !d.volume && !self.erasing(&d.key))
             .filter(|d| !(d.temp_source == Some("hwmon") && d.temp_updated.is_some_and(|u| t.saturating_sub(u) < 60)))
             .filter(|d| {
                 let interval = if d.media == "hdd" { hdd_interval } else { temp_interval };
@@ -1636,6 +1636,14 @@ impl Collector {
             return;
         }
         let name = req["mode"].as_str().unwrap_or("");
+        if name == "secure_erase" {
+            // one drive per request, and only with an administrator's approval
+            match (admin, req["disks"].as_array().map(Vec::as_slice)) {
+                (true, Some([d])) => self.start_erase(d["key"].as_str().unwrap_or(""), d["size"].as_u64(), req["options"]["method"].as_str().unwrap_or("")),
+                _ => log("secure erase refused: needs an administrator and exactly one drive"),
+            }
+            return;
+        }
         for d in req["disks"].as_array().into_iter().flatten().take(64) {
             let (Some(key), Some(size)) = (d["key"].as_str(), d["size"].as_u64()) else { continue };
             // repair = read everything, then repair what was found
@@ -1679,7 +1687,8 @@ impl Collector {
                 self.start_flash_test(req.get("disk").and_then(Value::as_str).unwrap_or(""), kind);
             }
             "flashtest_abort" => {
-                if let Some((_, _, stop)) = self.jobs.get(req.get("disk").and_then(Value::as_str).unwrap_or("")) {
+                // a secure erase cannot be stopped: the drive goes on by itself
+                if let Some((_, _, stop)) = self.jobs.get(req.get("disk").and_then(Value::as_str).unwrap_or("")).filter(|j| j.0 != "erase") {
                     stop.store(true, Ordering::SeqCst);
                 }
             }
@@ -1695,7 +1704,7 @@ impl Collector {
                     return;
                 }
                 let Some(d) = self.disks.values().find(|d| d.key == key) else { return };
-                if t.saturating_sub(d.last_test_request) < 20 || d.external || d.volume {
+                if t.saturating_sub(d.last_test_request) < 20 || d.external || d.volume || self.erasing(key) {
                     return; // ssacli cannot start a self-test; a logical drive has none
                 }
                 let (path, dev_type) = (d.path.clone(), d.dev_type.clone());
@@ -1729,10 +1738,11 @@ impl Collector {
 
     /// The disk a write test was asked for: exactly one device has this key and it still
     /// has the size the user saw (cheap USB sticks share serial numbers).
-    fn write_target(&self, key: &str, size: Option<u64>) -> Result<(String, Option<u32>, u64), &'static str> {
+    /// `wipe`: everything on it is going to be deleted.
+    fn write_target(&self, key: &str, size: Option<u64>, wipe: bool) -> Result<(String, Option<u32>, u64), &'static str> {
         let mut found: Option<(String, Option<u32>, u64)> = None;
         for d in self.disks.values().filter(|d| d.key == key) {
-            if let Some(why) = self.repair_blocked(d) {
+            if let Some(why) = if wipe { self.wipe_blocked(d) } else { self.repair_blocked(d) } {
                 return Err(why);
             }
             let (dev, total) = self.read_test_target(d).ok_or("unsupported")?;
@@ -1747,6 +1757,10 @@ impl Collector {
             found = Some((dev, n, total));
         }
         let f = found.ok_or("not found")?;
+        #[cfg(windows)]
+        if wipe && f.1.is_some_and(crate::windisk::pooled) {
+            return Err("part of a storage pool or dynamic disk");
+        }
         if size.is_some_and(|s| s != f.2) {
             return Err("another disk than the one chosen");
         }
@@ -1775,7 +1789,7 @@ impl Collector {
         }
         let Some(d) = self.disks.values().find(|d| d.key == key) else { return };
         let target = if mode.writes() || fix {
-            self.write_target(key, size)
+            self.write_target(key, size, mode.destroys())
         } else {
             self.read_test_target(d).map(|(dev, total)| (dev, None, total)).ok_or("no readable device")
         };
@@ -1825,6 +1839,83 @@ impl Collector {
         if system { Some("system") } else { (d.block["ro"] == true).then_some("readonly") }
     }
 
+    /// Why this disk must not be emptied, or None: also a disk that only holds the boot
+    /// partition (often without a drive letter) is needed to start the computer.
+    fn wipe_blocked(&self, d: &Disk) -> Option<&'static str> {
+        if let Some(why) = self.repair_blocked(d) {
+            return Some(why);
+        }
+        #[cfg(windows)]
+        {
+            let n = self.windows_info(d)["number"].as_u64().and_then(|n| u32::try_from(n).ok());
+            let Some(n) = n else { return Some("unsupported") };
+            if crate::windisk::boot_disks().map_or(true, |b| b.contains(&n)) {
+                return Some("boot");
+            }
+        }
+        #[cfg(target_os = "linux")]
+        if crate::linux::boot_disk(&d.path) {
+            return Some("boot");
+        }
+        None
+    }
+
+    /// Whether the drive can erase itself, and how: {blocked, methods, size}. Null for
+    /// drives that are not NVMe SSDs of this computer.
+    fn erase_info(&self, d: &Disk) -> Value {
+        // a USB case or a RAID driver does not pass the commands on (or worse)
+        let nvme = if cfg!(windows) {
+            self.windows_info(d)["bus_type"] == "NVMe"
+        } else {
+            #[cfg(target_os = "linux")]
+            { crate::linux::pcie_nvme(&d.path) }
+            #[cfg(not(target_os = "linux"))]
+            { false }
+        };
+        if !nvme || d.member.is_some() || d.volume || d.synthetic {
+            return Value::Null;
+        }
+        let ctrl = d.identify.as_ref().and_then(|i| i["ctrl"].as_str()).map(crate::erase::from_hex).unwrap_or_default();
+        let methods: Vec<&str> = crate::erase::methods(&ctrl).into_iter().map(crate::erase::Method::name).collect();
+        let blocked = self.wipe_blocked(d)
+            .or(if crate::erase::system_too_old() { Some("windows") } else if methods.is_empty() { Some("unsupported") } else { None });
+        json!({"blocked": blocked, "methods": methods, "size": self.read_test_target(d).map(|t| t.1)})
+    }
+
+    /// Secure erase (erase.rs): the drive deletes everything it holds.
+    fn start_erase(&mut self, key: &str, size: Option<u64>, method: &str) {
+        if self.test_running(key) {
+            return log(&format!("secure erase refused on {key}: a test is running"));
+        }
+        let Some(d) = self.disks.values().find(|d| d.key == key) else { return log("secure erase refused: no such drive") };
+        let info = self.erase_info(d);
+        let method = crate::erase::Method::parse(method).filter(|m| info["methods"].as_array().is_some_and(|l| l.iter().any(|x| x == m.name())));
+        let (Some(method), Some(_), false, true) = (method, size, info.is_null(), info["blocked"].is_null()) else {
+            return log(&format!("secure erase refused on {key}: {}", info["blocked"]));
+        };
+        let (dev, disk, total) = match self.write_target(key, size, true) {
+            Ok(t) => t,
+            Err(why) => return log(&format!("secure erase refused on {key}: {why}")),
+        };
+        let serial = d.raw.as_ref().and_then(|r| r["serial_number"].as_str()).unwrap_or("").to_string();
+        let st = Arc::new(Mutex::new(json!({
+            "running": true, "started": now(), "progress": 0.0, "type": "erase", "method": method.name(), "total": total,
+        })));
+        let stop = Arc::new(AtomicBool::new(false));
+        log(&format!("secure erase ({}) started on {dev} ({key})", method.name()));
+        {
+            let (st, stop) = (st.clone(), stop.clone());
+            thread::spawn(move || crate::erase::secure_erase(&dev, disk, total, &serial, method, &st, &stop));
+        }
+        self.jobs.insert(key.to_string(), ("erase", st, stop));
+        self.dirty = true;
+    }
+
+    /// The drive is erasing itself: leave it alone.
+    fn erasing(&self, key: &str) -> bool {
+        self.jobs.get(key).is_some_and(|(kind, st, _)| *kind == "erase" && st.lock().unwrap()["running"] == true)
+    }
+
     /// The places known to be bad: areas of the last read test, and what the SMART logs name.
     fn repair_targets(&self, d: &Disk) -> crate::surface::Targets {
         let total = self.read_test_target(d).map_or(0, |t| t.1);
@@ -1841,7 +1932,7 @@ impl Collector {
 
     fn repair_info(&self, d: &Disk) -> Value {
         let t = self.repair_targets(d);
-        json!({"blocked": self.repair_blocked(d), "size": self.read_test_target(d).map(|t| t.1), "areas": t.bad.len(), "smart": t.near.len()})
+        json!({"blocked": self.repair_blocked(d), "wipe_blocked": self.wipe_blocked(d), "size": self.read_test_target(d).map(|t| t.1), "areas": t.bad.len(), "smart": t.near.len()})
     }
 
     /// Repair the known bad places. Every one is read again first; see surface.rs for
@@ -1851,7 +1942,7 @@ impl Collector {
             return;
         }
         let Some(d) = self.disks.values().find(|d| d.key == key) else { return };
-        let (dev, disk, total) = match self.write_target(key, size) {
+        let (dev, disk, total) = match self.write_target(key, size, false) {
             Ok(t) => t,
             Err(why) => return log(&format!("quick fix refused on {key}: {why}")),
         };
@@ -1879,6 +1970,7 @@ impl Collector {
         let mut done = false;
         let mut to_fix: Vec<String> = Vec::new();
         let mut fixed: Vec<(String, Value)> = Vec::new();
+        let mut rescan: Vec<String> = Vec::new();
         for (key, (st, _)) in &self.read_tests {
             let mut v = st.lock().unwrap();
             if v["running"] == true {
@@ -1934,6 +2026,7 @@ impl Collector {
                     "fix" => json!({"verdict": result["verdict"], "size": result["size"], "fs": result["fs"]}),
                     "quickfix" => json!({"verdict": result["verdict"], "blocks": result["blocks"], "recovered": result["recovered"],
                         "zeroed": result["zeroed"], "failed": result["failed"], "remaining_bytes": result["remaining_bytes"]}),
+                    "erase" => json!({"verdict": result["verdict"], "method": result["method"], "checked": result["checked"]}),
                     "capacity" => json!({"verdict": result["verdict"], "bad": result["bad"], "written": result["written"],
                         "real": result["real_estimate"], "write": result["write_mbps"], "read": result["read_mbps"],
                         "steady": result["steady_mbps"], "cache": result["cache_bytes"]}),
@@ -1946,6 +2039,9 @@ impl Collector {
                 }
                 self.history.log_test(key, entry);
             }
+            if *kind == "erase" {
+                rescan.push(key.clone());
+            }
             if *kind == "quickfix" {
                 fixed.push((key.clone(), result.clone()));
             }
@@ -1957,6 +2053,11 @@ impl Collector {
             self.history.dirty = true;
             self.dirty = true;
             done = true;
+        }
+        for key in rescan {
+            for d in self.disks.values_mut().filter(|d| d.key == key) {
+                d.next_scan = 0;
+            }
         }
         for (key, fix) in fixed {
             if let Some((st, _)) = self.read_tests.get(&key) {
@@ -2199,6 +2300,7 @@ impl Collector {
                     "identify": d.identify,
                     "read_test_supported": self.read_test_target(d).is_some(),
                     "repair": self.repair_info(d),
+                    "erase": self.erase_info(d),
                     "usage": self.history.usage(&d.key, poh, written),
                     "flash_tests": self.flash_tests_state(&d.key),
                     "test_log": self.history.test_log.get(&d.key).cloned().unwrap_or(json!([])),
@@ -2358,7 +2460,7 @@ pub fn run(stop: Arc<AtomicBool>) {
             }
         }
         while jobs.len() < PARALLEL_SCANS {
-            let due = c.disks.values().filter(|d| d.next_scan <= t && !d.scanning && !d.external && !d.volume).map(|d| d.path.clone()).min();
+            let due = c.disks.values().filter(|d| d.next_scan <= t && !d.scanning && !d.external && !d.volume && !c.erasing(&d.key)).map(|d| d.path.clone()).min();
             let Some(path) = due else { break };
             let wake = c.wake.remove(&path);
             let Some(req) = c.scan_req(&path, wake) else { break };

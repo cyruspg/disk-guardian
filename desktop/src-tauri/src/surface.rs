@@ -584,7 +584,7 @@ pub fn surface_test(dev: &str, disk: Option<u32>, total: u64, mode: Mode, o: &Op
 }
 
 /// The partition table was overwritten: the system still knows the old one.
-fn reread_partitions(dev: &str, disk: Option<u32>) {
+pub(crate) fn reread_partitions(dev: &str, disk: Option<u32>) {
     #[cfg(windows)]
     {
         let _ = dev;

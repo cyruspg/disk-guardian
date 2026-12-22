@@ -353,3 +353,11 @@ test('surface test: repaired sectors are a warning until the next clean test, on
     assert.equal(disk({running: true, errors: 2}).health.score, clean.health.score);
     assert.equal(bad.repair.areas, 1);
 });
+
+test('secure erase: only drives the collector offers it for have it', () => {
+    const disk = x => normalizeDisk({name: 'nvme0n1', path: '/dev/nvme0n1', key: 'K', smart: {}, temperature: {}, ...x});
+    assert.equal(disk({}).erase, null); // an older collector
+    assert.equal(disk({erase: null}).erase, null);
+    assert.equal(disk({erase: {blocked: null}}).erase, null);
+    assert.deepEqual(disk({erase: {blocked: 'boot', methods: ['block'], size: 1}}).erase.methods, ['block']);
+});

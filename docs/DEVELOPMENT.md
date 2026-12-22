@@ -159,7 +159,35 @@ Every local user can write to the collector's `requests/` folder, so it only tak
 that write (write, write + read, refresh, reinitialize, repair, Quick Fix) must come from an administrator: the app runs
 `disk-guardian --authorize <request>` through UAC / polkit, which puts the request in the admin-only `authorized/`
 folder. The collector checks the owner of that file, matches the drive by its key and size, and refuses the system
-drive, RAID members and read-only drives.
+drive, RAID members and read-only drives. Tests that delete all data are also refused on the drive with the boot (EFI)
+partition, which is often not the one with the system.
 
 The list of damaged files on Windows needs an administrator's console to test (it only reads):
 `cargo test clusters_lead_to_the_file -- --ignored --nocapture`
+
+### Secure erase (NVMe)
+
+`erase.rs` lets an NVMe SSD erase itself. What it can ask for depends on the system:
+
+| System | Command for the drive | How |
+| --- | --- | --- |
+| Linux | sanitize (block, crypto) or format | NVMe admin ioctl |
+| Windows 11, Server 2022 (build 20348) and later | sanitize (block, crypto) | `IOCTL_STORAGE_REINITIALIZE_MEDIA` |
+| Windows 10 1903 (build 18362) and later | format (data or crypto erase) | `IOCTL_SCSI_PASS_THROUGH` with SCSI SANITIZE, which the Windows 10 NVMe driver turns into Format NVM. The `_EX` request is blocked. |
+| Windows 10 before 1903 | nothing | the same request only works in WinPE |
+
+These commands ignore mounted volumes, so the collector only offers them for directly connected drives that the computer
+does not start from. Just before the command, the drive is identified again (serial number, size, a single namespace)
+through the handle that gets it. Afterwards, blocks read before the erase must not hold their old data any more.
+
+Never try this on a drive with data you need. What works without a spare SSD:
+
+- `cargo test nvme_drives_answer -- --ignored --nocapture` asks the real drives everything but the erase (Windows, only reads).
+- Windows and Linux in QEMU with `-device nvme`. It runs a real Format NVM; sanitize must be patched into
+  `hw/nvme/ctrl.c` (opcode 84h, log page 81h, and the "sanitize completed" event, which Windows 11 waits for).
+
+Two things that only showed up there: Windows 10 answers every identify request through the *device* property with the
+namespace data, so questions about the controller must use the *adapter* property. And Windows 11 does not come back when
+a sanitize fails, so the status page of the drive decides after a minute.
+
+Tried in such virtual machines (Windows 10 21H2, Windows 11 24H2, Linux), not yet on a real SSD.

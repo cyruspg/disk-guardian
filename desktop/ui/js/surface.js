@@ -65,7 +65,8 @@ function blockedText(d, mode) {
         return _('A test is already running on this drive.');
     if (mode === 'read')
         return null;
-    switch (d.repair?.blocked) {
+    switch (MODES[mode].impact === 'wipe' ? d.repair?.wipe_blocked ?? d.repair?.blocked : d.repair?.blocked) {
+    case 'boot': return _('The computer starts from this drive, so its data cannot be deleted.');
     case 'system': return _('The system runs from this drive, so only the read test can run on it.');
     case 'readonly': return _('The drive is write-protected.');
     case null: break;

@@ -3,6 +3,7 @@
 import {_, getLanguage, fmt, esc, icon, kv, lvl} from './common.js';
 import {finished, speedClasses, flashTrend, fakeInfo} from '../lib/normalize.js';
 import {fixText, modeName} from './surface.js';
+import {eraseText} from './erase.js';
 
 const pct = (v, digits = 0) => `${fmt.num(v, digits)}${getLanguage() === 'fa' ? '٪' : '%'}`;
 const mbs = v => (typeof v === 'number' ? _('{v} MB/s', {v: fmt.num(v, 1)}) : null);
@@ -80,6 +81,7 @@ function logText(e) {
             e.slow ? _('{n} slow areas', {n: fmt.num(e.slow)}) : null].filter(Boolean).join(' · '),
         surface: () => modeName(e.mode) + ' — ' + [mbs(e.avg), e.errors ? _('{n} unreadable areas', {n: fmt.num(e.errors)}) : _('No errors')].filter(Boolean).join(' · '),
         quickfix: () => _('Quick Fix') + ' — ' + fixText(e)[0],
+        erase: () => _('Secure erase') + ' — ' + eraseText(e)[0],
         quick: () => _('Quick check') + ' — ' + quickText({...e, points: e.points ?? '?', real_bytes: e.real})[0],
         fix: () => _('Repair') + ' — ' + (e.verdict === 'fixed' ? _('limited to {size} ({fs})', {size: fmt.bytes(e.size), fs: (e.fs ?? '').toUpperCase()}) : '—'),
         capacity: () => _('Capacity test') + ' — ' + capacityText({...e, real_estimate: e.real})[0],
@@ -97,6 +99,8 @@ function logLevel(e) {
         return e.verdict === 'fixed' ? 'good' : null;
     if (e.type === 'quickfix')
         return fixText(e)[1];
+    if (e.type === 'erase')
+        return eraseText(e)[1];
     if (e.type === 'read' || e.type === 'surface')
         return e.errors ? 'critical' : e.slow > 5 ? 'warning' : 'good';
     return null;

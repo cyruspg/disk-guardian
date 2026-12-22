@@ -10,6 +10,7 @@ import {initUpdates, updatesPage, bindUpdatesPage, refresh as refreshUpdates} fr
 import {startPerf, perfBody, perfId} from './perf.js';
 import {flashCards, flashTests, confirmAsk} from './flash.js';
 import {surfacePanel, openSurface, updateSurface, initSurface} from './surface.js';
+import {erasePanel, chooseMethod, startErase} from './erase.js';
 import {EVENTS, ACTIONS, alertOn, emailReady, checkAlerts, initAlerts, testAlert, sendTestMail} from './alerts.js';
 
 const SEVERITY_ICON = {critical: 'error', warning: 'warning', info: 'info'};
@@ -620,6 +621,7 @@ function testsView(d) {
         </section>` : ''}
       ${lr ? `<p class="pad ${lr.ok ? 'muted' : 't-warn'}">${esc(_('Last request: {r}', {r: `${lr.action}${lr.type ? ` (${lr.type})` : ''} — ${lr.ok ? _('accepted') : _('rejected')} · ${fmt.ago(lr.at)}`}))}</p>` : ''}
       ${surfacePanel(d)}
+      ${erasePanel(d)}
       <section class="card"><header class="chart-head"><h3>${esc(_('Self-tests'))}</h3></header>${tests.length ? `<div class="table-wrap"><table class="table">
           <thead><tr><th>${esc(_('Type'))}</th><th>${esc(_('Result'))}</th><th>${esc(_('At hour'))}</th></tr></thead><tbody>
           ${tests.map(t => `<tr><td>${esc(t.type ?? '—')}</td>
@@ -1163,7 +1165,8 @@ function renderAll() {
     $('#brand-mark').innerHTML = brandGlyph();
     renderStatus();
     renderBanner();
-    renderView();
+    if (!document.querySelector('#view select[data-erase-method]:focus')) // an open list stays open
+        renderView();
     updateSurface();
 }
 
@@ -1192,6 +1195,13 @@ async function testAll() {
 }
 
 function bind() {
+    $('#view').addEventListener('change', e => {
+        if (e.target.dataset.eraseMethod) {
+            chooseMethod(e.target);
+            e.target.blur();
+            renderView();
+        }
+    });
     $('#view').addEventListener('click', async e => {
         const t = e.target;
         const open = t.closest('[data-open]');
@@ -1234,6 +1244,9 @@ function bind() {
         const sf = t.closest('[data-surface]');
         if (sf)
             return openSurface(selected, sf.dataset.surface);
+        const er = t.closest('[data-erase]');
+        if (er)
+            return er.disabled ? undefined : startErase(settings, disks().find(d => d.key === er.dataset.erase), renderView);
         const r = t.closest('[data-req]');
         if (r && !r.disabled) {
             if (r.dataset.confirm && !await confirmAsk(r.dataset.confirm, r.dataset.confirmOk, Boolean(r.dataset.confirmDanger)))

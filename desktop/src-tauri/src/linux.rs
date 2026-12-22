@@ -49,6 +49,58 @@ pub fn load_config(cfg: &mut Config) {
     }
 }
 
+// ------------------------------------------------------------------ what a disk is needed for
+
+/// The disk `dev` holds a file system that fstab mounts for starting the computer, even
+/// if it is not mounted now (an EFI partition is often only mounted when needed).
+pub fn boot_disk(dev: &str) -> bool {
+    let name = dev.trim_start_matches("/dev/");
+    let Ok(text) = fs::read_to_string("/etc/fstab") else { return false };
+    boot_sources(&text).into_iter().any(|src| {
+        let Ok(real) = fs::canonicalize(&src) else { return false };
+        let part = real.file_name().unwrap_or_default().to_string_lossy().to_string();
+        // /sys/class/block/nvme0n1p1 -> .../nvme0n1/nvme0n1p1
+        part == name || fs::canonicalize(format!("/sys/class/block/{part}")).ok()
+            .and_then(|p| Some(p.parent()?.file_name()? == name)).unwrap_or(false)
+    })
+}
+
+/// Device paths of the boot file systems in an fstab.
+fn boot_sources(fstab: &str) -> Vec<String> {
+    fstab.lines().filter_map(|l| {
+        let mut f = l.trim().split_whitespace();
+        let (src, mount) = (f.next().filter(|s| !s.starts_with('#'))?, f.next()?);
+        if !matches!(mount, "/" | "/boot" | "/boot/efi" | "/efi" | "/usr" | "/var" | "/home") {
+            return None;
+        }
+        let by = |dir: &str, v: &str| format!("/dev/disk/by-{dir}/{}", v.trim_matches('"'));
+        Some(match src.split_once('=') {
+            Some(("UUID", v)) => by("uuid", v),
+            Some(("PARTUUID", v)) => by("partuuid", v),
+            Some(("LABEL", v)) => by("label", v),
+            Some(("PARTLABEL", v)) => by("partlabel", v),
+            _ => src.to_string(),
+        })
+    }).collect()
+}
+
+/// An NVMe SSD connected directly (not over a network), with this one namespace only.
+pub fn pcie_nvme(dev: &str) -> bool {
+    let name = dev.trim_start_matches("/dev/");
+    if !name.starts_with("nvme") || !name.contains('n') {
+        return false;
+    }
+    // a controller, or with native multipath the subsystem with its controllers
+    let Ok(parent) = fs::canonicalize(format!("/sys/class/block/{name}/device")) else { return false };
+    let ctrls: Vec<PathBuf> = if parent.join("transport").exists() {
+        vec![parent]
+    } else {
+        fs::read_dir(&parent).into_iter().flatten().flatten().filter_map(|e| fs::canonicalize(e.path()).ok())
+            .filter(|p| p.join("transport").exists()).collect()
+    };
+    ctrls.len() == 1 && fs::read_to_string(ctrls[0].join("transport")).is_ok_and(|t| t.trim() == "pcie")
+}
+
 // ------------------------------------------------------------------ requests directory
 
 fn group_gid(name: &str) -> Option<u32> {
@@ -373,4 +425,16 @@ pub fn btrfs_info(mount: &str, knames: &HashSet<String>) -> Value {
         }
     }
     info
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn boot_file_systems_of_fstab() {
+        let t = "# UUID=1 / ext4\nUUID=aa-bb / ext4 defaults 0 1\nPARTUUID=\"cc\" /boot/efi vfat umask=0077 0 1\n/dev/sdb1 /mnt/data ext4\n/dev/nvme0n1p2 /home ext4\n\nLABEL=x\n";
+        assert_eq!(boot_sources(t), ["/dev/disk/by-uuid/aa-bb", "/dev/disk/by-partuuid/cc", "/dev/nvme0n1p2"]);
+        assert!(!pcie_nvme("/dev/sda") && !pcie_nvme("/dev/nvme99n1"));
+    }
 }

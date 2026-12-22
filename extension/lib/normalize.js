@@ -604,6 +604,8 @@ export function normalizeDisk(rd) {
     d.read_test = rd.read_test ?? null;
     // what a sector repair could do: {blocked, size, areas, smart} (collector.rs repair_info)
     d.repair = rd.repair && typeof rd.repair === 'object' ? rd.repair : null;
+    // secure erase of an NVMe SSD: {blocked, methods, size} (collector.rs erase_info)
+    d.erase = rd.erase && Array.isArray(rd.erase.methods) ? rd.erase : null;
     d.flash_tests = rd.flash_tests && typeof rd.flash_tests === 'object' ? rd.flash_tests : {};
     d.test_log = Array.isArray(rd.test_log) ? rd.test_log : [];
     d.test_volume = rd.test_volume ?? null;
