@@ -202,6 +202,7 @@ const ISSUE_TEXT = {
     disk_io_errors: '{count} read/write errors in the Windows log (last 30 days)',
     fs_repair: 'The file system on {letter} needs repair (chkdsk)',
     readtest_errors: 'The read test found {count} unreadable areas — copy your data off this drive',
+    readtest_repaired: '{count} bad sectors were repaired — back up your data and run a new read test to see whether the drive holds',
     readtest_none: 'SMART is not available on this drive. Run a read test (Self-tests tab) for a full check.',
     flash_untested: 'Flash drives and memory cards have no SMART. Run the quick check and the capacity test (Tests tab) to check this drive.',
     write_protected: 'The drive is write-protected. On an SD card check the lock switch; a flash drive that locks itself is at the end of its life — copy your data off it.',

@@ -35,6 +35,52 @@ pub fn requests_dir() -> PathBuf {
     data_dir().join("requests")
 }
 
+/// Requests for tests that write to a drive. Only administrators can write here.
+pub fn authorized_dir() -> PathBuf {
+    data_dir().join("authorized")
+}
+
+/// The file was created by an administrator / root.
+pub fn owned_by_admin(file: &std::path::Path) -> bool {
+    #[cfg(windows)]
+    {
+        crate::windisk::owned_by_admins(file)
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        std::fs::symlink_metadata(file).is_ok_and(|m| m.uid() == 0)
+    }
+}
+
+/// An empty `authorized` folder with no access for normal users. One that is already
+/// there may have been prepared by somebody: it is not used again.
+fn ensure_authorized_dir() {
+    let dir = authorized_dir();
+    if let Ok(m) = std::fs::symlink_metadata(&dir) {
+        let _ = if m.is_dir() { std::fs::remove_dir_all(&dir) } else { std::fs::remove_file(&dir) };
+    }
+    if std::fs::create_dir(&dir).is_err() {
+        crate::collector::log("the folder for authorized requests cannot be created");
+        return;
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // SYSTEM and Administrators: full access, nobody else (no inherited rights)
+        let _ = std::process::Command::new("icacls")
+            .arg(&dir)
+            .args(["/inheritance:r", "/grant:r", "*S-1-5-18:(OI)(CI)F", "*S-1-5-32-544:(OI)(CI)F", "/Q"])
+            .creation_flags(crate::collector::CREATE_NO_WINDOW)
+            .status();
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700));
+    }
+}
+
 pub fn history_file() -> PathBuf {
     // Linux: /run is a tmpfs, the history must survive a reboot (systemd StateDirectory)
     #[cfg(all(unix, not(target_os = "macos")))]
@@ -85,6 +131,7 @@ pub fn ensure_dirs() {
         let _ = std::fs::create_dir_all(dir);
     }
     migrate_legacy_data();
+    ensure_authorized_dir();
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;

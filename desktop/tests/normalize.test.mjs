@@ -336,3 +336,20 @@ test('software RAID (md / ZFS) and MegaRAID media errors', () => {
     assert.equal(mr.health.level, 'warning');
     assert.ok(mr.health.issues.some(i => i.code === 'raid_media_errors' && i.params.count === 3));
 });
+
+test('surface test: repaired sectors are a warning until the next clean test, on every system', () => {
+    const load = f => JSON.parse(readFileSync(new URL(`./fixtures/${f}`, import.meta.url)));
+    const disk = rt => normalizeDisk({name: 'sda', path: '/dev/sda', key: 'K', smart: {}, smart_updated: 1, temperature: {}, raw: load('ata_ssd.json'), read_test: rt,
+        repair: {blocked: null, size: 1000, areas: 1, smart: 0}});
+    const clean = disk({running: false, errors: 0, finished: 2});
+    const bad = disk({running: false, errors: 2, finished: 2});
+    const repaired = disk({running: false, errors: 0, repaired: 3, finished: 2});
+    assert.equal(bad.health.issues[0].code, 'readtest_errors');
+    assert.equal(bad.health.level, 'critical');
+    const issue = repaired.health.issues.find(i => i.code === 'readtest_repaired');
+    assert.deepEqual([issue.severity, issue.params.count], ['warning', 3]);
+    assert.equal(repaired.health.score, clean.health.score - 10);
+    assert.ok(!clean.health.issues.some(i => i.code.startsWith('readtest')));
+    assert.equal(disk({running: true, errors: 2}).health.score, clean.health.score);
+    assert.equal(bad.repair.areas, 1);
+});

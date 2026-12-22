@@ -1344,3 +1344,61 @@ dialog.confirm-dlg[data-tone="crit"] { --tone: var(--crit-fill); --tone-soft: va
 .raid-name b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .raid-name small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .raid-score { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- surface test */
+.smap > i.fixed { background: #4C8DFF; }
+#surface-dlg { inline-size: min(760px, calc(100vw - 40px)); block-size: min(680px, calc(100vh - 40px)); }
+.sf { display: flex; flex-direction: column; block-size: 100%; }
+.sf-head { display: flex; align-items: center; gap: 12px; padding: 18px 24px 8px; }
+.sf-head h3 { flex: 1; font-size: 20px; font-weight: 500; }
+.sf-head .icon-btn { background: var(--surface); color: var(--text); }
+.sf > .tabs { flex: none; margin-inline: 24px; align-self: flex-start; }
+.sf-body { flex: 1; min-block-size: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 16px 24px; }
+.sf-body > * { flex: none; }
+.sf-body p { margin: 0; line-height: 1.75; }
+.sf-body .select, .sf-body .select select { max-inline-size: 100%; }
+.sf-field > .select, .sf-body > .select { display: flex; inline-size: 100%; }
+.sf-field > .select select, .sf-body > .select select { inline-size: 100%; text-overflow: ellipsis; background: var(--surface); }
+.sf-form { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 18px; align-items: center; }
+.sf-label { color: var(--muted); font-weight: 600; font-size: 13px; }
+.sf-field { display: flex; flex-direction: column; gap: 8px; min-inline-size: 0; }
+.sf-multi { align-self: flex-end; }
+.sf-disks { display: flex; flex-direction: column; max-block-size: 170px; overflow-y: auto; border-radius: 16px; background: var(--surface); }
+.sf-disks label { display: flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 13px; cursor: pointer; }
+.sf-disks label:hover { background: var(--hover); }
+.sf-disks bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-desc { display: flex; flex-direction: column; gap: 8px; min-block-size: 110px; padding: 14px 16px; border-radius: 16px; background: var(--surface); font-size: 13.5px; }
+#sf-notes { display: flex; flex-direction: column; gap: 6px; }
+#sf-notes:empty { display: none; }
+.sf-warning { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; }
+.sf-warning .ico { flex: none; color: var(--warn-fill); margin-block-start: 3px; }
+.sf-foot { display: flex; align-items: center; gap: 8px; padding: 14px 24px 18px; border-block-start: 1px solid var(--line); }
+.sf-gap { flex: 1; }
+.sf-foot .btn.on { background: var(--accent); color: var(--accent-ink); }
+.sf-num { inline-size: 84px; flex: none; }
+.sf-help { display: flex; flex-direction: column; gap: 5px; }
+.sf-help h4 { margin: 0; font-size: 14px; }
+/* the surface block by block: the slower, the darker */
+.bview, .bv-legend { --s0: #CBEF6A; --s1: #A3D13F; --s2: #74A324; --s3: #4B7014; --s4: #29400A; }
+.bview { display: grid; grid-template-columns: repeat(auto-fill, minmax(11px, 1fr)); gap: 2px; padding: 12px; border-radius: 16px; background: var(--surface); }
+.bview i { aspect-ratio: 1; border-radius: 3px; background: var(--hover); }
+.bv-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+.bv-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.bv-legend i { inline-size: 12px; block-size: 12px; border-radius: 3px; background: var(--hover); }
+:is(.bview, .bv-legend) i.s0 { background: var(--s0); }
+:is(.bview, .bv-legend) i.s1 { background: var(--s1); }
+:is(.bview, .bv-legend) i.s2 { background: var(--s2); }
+:is(.bview, .bv-legend) i.s3 { background: var(--s3); }
+:is(.bview, .bv-legend) i.s4 { background: var(--s4); box-shadow: inset 0 0 0 1px var(--warn-fill); }
+:is(.bview, .bv-legend) i.bad { background: var(--crit-fill); }
+:is(.bview, .bv-legend) i.fixed { background: #4C8DFF; }
+.cd-text p { white-space: pre-line; overflow-wrap: anywhere; }
+.cd-word { display: flex; flex-direction: column; gap: 6px; margin-block-start: 8px; font-size: 13px; font-weight: 600; }
+.cd-word .text-in { inline-size: 100%; }
+.sf-files { display: flex; flex-direction: column; gap: 6px; }
+.sf-files h4 { margin: 0; font-size: 14px; }
+.sf-files ul { margin: 0; padding: 0; list-style: none; max-block-size: 260px; overflow-y: auto; border-radius: 16px; background: var(--surface); }
+.sf-files li { display: flex; align-items: baseline; gap: 12px; padding: 8px 14px; font-size: 13px; }
+.sf-files li + li { border-block-start: 1px solid var(--line); }
+.sf-files bdi { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; text-align: start; }
+.sf-files li b { flex: none; font-size: 12px; }

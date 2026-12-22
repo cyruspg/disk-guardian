@@ -2,6 +2,7 @@
 // capacity test, speed test), the read test speed map and the test history.
 import {_, getLanguage, fmt, esc, icon, kv, lvl} from './common.js';
 import {finished, speedClasses, flashTrend, fakeInfo} from '../lib/normalize.js';
+import {fixText, modeName} from './surface.js';
 
 const pct = (v, digits = 0) => `${fmt.num(v, digits)}${getLanguage() === 'fa' ? '٪' : '%'}`;
 const mbs = v => (typeof v === 'number' ? _('{v} MB/s', {v: fmt.num(v, 1)}) : null);
@@ -11,7 +12,7 @@ const iso = s => `\u2068${s}\u2069`;
 const date = ts => new Date(ts * 1000).toLocaleDateString(getLanguage(), {dateStyle: 'medium'});
 
 /** 9100 -> "2 h 31 min", 300 -> "5 min", 40 -> "40 s" */
-function took(secs) {
+export function took(secs) {
     if (!(secs > 0))
         return null;
     if (secs < 60)
@@ -77,6 +78,8 @@ function logText(e) {
     const t = {
         read: () => _('Read test') + ' — ' + [mbs(e.avg), e.errors ? _('{n} unreadable areas', {n: fmt.num(e.errors)}) : null,
             e.slow ? _('{n} slow areas', {n: fmt.num(e.slow)}) : null].filter(Boolean).join(' · '),
+        surface: () => modeName(e.mode) + ' — ' + [mbs(e.avg), e.errors ? _('{n} unreadable areas', {n: fmt.num(e.errors)}) : _('No errors')].filter(Boolean).join(' · '),
+        quickfix: () => _('Quick Fix') + ' — ' + fixText(e)[0],
         quick: () => _('Quick check') + ' — ' + quickText({...e, points: e.points ?? '?', real_bytes: e.real})[0],
         fix: () => _('Repair') + ' — ' + (e.verdict === 'fixed' ? _('limited to {size} ({fs})', {size: fmt.bytes(e.size), fs: (e.fs ?? '').toUpperCase()}) : '—'),
         capacity: () => _('Capacity test') + ' — ' + capacityText({...e, real_estimate: e.real})[0],
@@ -92,7 +95,9 @@ function logLevel(e) {
         return capacityText(e)[1];
     if (e.type === 'fix')
         return e.verdict === 'fixed' ? 'good' : null;
-    if (e.type === 'read')
+    if (e.type === 'quickfix')
+        return fixText(e)[1];
+    if (e.type === 'read' || e.type === 'surface')
         return e.errors ? 'critical' : e.slow > 5 ? 'warning' : 'good';
     return null;
 }
@@ -188,6 +193,8 @@ export function speedMap(rt, label = _('Read speed along the drive'), count = 10
         const v = map[i];
         if (v === -1)
             return `<i class="bad" style="block-size:100%" title="${esc(_('Unreadable areas'))}"></i>`;
+        if (v === -2)
+            return `<i class="fixed" style="block-size:100%" title="${esc(_('Repaired'))}"></i>`;
         if (typeof v !== 'number')
             return '<i class="todo"></i>';
         const cls = med && v < med / 3 ? 'slow' : '';
@@ -347,8 +354,9 @@ export function flashTests(d, readTestPanel) {
 // ------------------------------------------------------------------ confirm dialog
 
 /** Ask before a request with data-confirm; resolves true to go ahead.
- *  The closing question of `text` becomes the title, the sentences before it the explanation. */
-export function confirmAsk(text, ok = _('Start'), danger = false) {
+ *  The closing question of `text` becomes the title, the sentences before it the explanation
+ *  (or give the `title`). With `word` the OK button works only after typing that word. */
+export function confirmAsk(text, ok = _('Start'), danger = false, {title: givenTitle = null, word = null} = {}) {
     let dlg = document.getElementById('confirm-dlg');
     if (!dlg) {
         dlg = document.createElement('dialog');
@@ -361,16 +369,20 @@ export function confirmAsk(text, ok = _('Start'), danger = false) {
         });
         document.body.append(dlg);
     }
-    const m = String(text).trim().match(/^([\s\S]*?[.!؛;:])?\s*([^.!؛;:]*[?؟])$/);
+    const m = givenTitle ? [null, text, givenTitle] : String(text).trim().match(/^([\s\S]*?[.!؛;:])?\s*([^.!؛;:]*[?؟])$/);
     const [title, body] = m ? [m[2].trim(), (m[1] ?? '').trim()] : ['', String(text)];
     const tone = danger ? 'crit' : 'warn';
     dlg.dataset.tone = tone;
     dlg.innerHTML = `<form method="dialog" class="cd">
         <div class="cd-top"><span class="cd-icon">${icon(danger ? 'error' : 'warning')}</span>
-          <div class="cd-text">${title ? `<h2>${esc(title)}</h2>` : ''}${body ? `<p>${esc(body)}</p>` : ''}</div></div>
+          <div class="cd-text">${title ? `<h2>${esc(title)}</h2>` : ''}${body ? `<p>${esc(body)}</p>` : ''}
+            ${word ? `<label class="cd-word"><span>${esc(_('Type {word} to continue', {word}))}</span><input class="text-in" dir="ltr" autocomplete="off" spellcheck="false" autofocus></label>` : ''}</div></div>
         <div class="cd-actions"><button class="btn btn-pill cd-cancel" value="no">${esc(_('Cancel'))}</button>
-          <button class="btn ${danger ? 'btn-danger' : 'btn-primary'} btn-pill cd-ok" value="yes" autofocus>${esc(ok)}<span class="btn-dot">${icon('play')}</span></button></div>
+          <button class="btn ${danger ? 'btn-danger' : 'btn-primary'} btn-pill cd-ok" value="yes" ${word ? 'disabled' : 'autofocus'}>${esc(ok)}<span class="btn-dot">${icon('play')}</span></button></div>
       </form>`;
+    dlg.querySelector('.cd-word input')?.addEventListener('input', e => {
+        dlg.querySelector('.cd-ok').disabled = e.target.value.trim().toUpperCase() !== word;
+    });
     return new Promise(resolve => {
         dlg.addEventListener('close', () => resolve(dlg.returnValue === 'yes'), {once: true});
         dlg.returnValue = '';

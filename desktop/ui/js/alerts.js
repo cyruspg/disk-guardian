@@ -5,6 +5,7 @@
 // A condition (too hot, health low, almost full…) alerts once when it starts and again only
 // after "alert-repeat" hours while it lasts; one-off events (new errors, a test finished, a
 // disk connected) alert each time. What already alerted is remembered across restarts.
+import {fixText} from './surface.js';
 import {_, fmt, invoke, displayName, esc} from './common.js';
 import {getLanguageTag} from '../lib/i18n.js';
 
@@ -227,7 +228,7 @@ function events(list) {
         st.base[d.key] = {...base, ...Object.fromEntries(ERROR_COUNTERS.filter(([k]) => typeof c[k] === 'number').map(([k]) => [k, c[k]]))};
         // a self-test or read test that was running and is not any more
         const was = st.tests[d.key] ?? {};
-        const now = {self: Boolean(d.self_test?.running), read: Boolean(d.read_test?.running)};
+        const now = {self: Boolean(d.self_test?.running), read: Boolean(d.read_test?.running), fix: Boolean(d.flash_tests?.quickfix?.running)};
         if (was.self && !now.self) {
             const last = d.self_tests?.[0];
             out.push({event: 'test', level: last?.passed === false ? 'critical' : 'warning', title: _('{disk}: self-test finished', {disk: name}),
@@ -235,8 +236,13 @@ function events(list) {
         }
         if (was.read && !now.read && d.read_test) {
             const rt = d.read_test;
-            out.push({event: 'test', level: rt.errors > 0 ? 'critical' : 'warning', title: _('{disk}: read test finished', {disk: name}),
+            out.push({event: 'test', level: rt.errors > 0 ? 'critical' : 'warning', title: _((rt.mode ?? 'read') === 'read' ? '{disk}: read test finished' : '{disk}: surface test finished', {disk: name}),
                 body: rt.errors > 0 ? _('{n} unreadable areas', {n: fmt.num(rt.errors)}) : rt.aborted ? _('Stopped at {p}%', {p: fmt.num(rt.progress ?? 0, 1)}) : _('No errors')});
+        }
+        const fix = d.flash_tests?.quickfix;
+        if (was.fix && !now.fix && fix) {
+            const [text, level] = fix.error || fix.aborted ? [fix.error ?? _('Stopped'), 'warning'] : fixText(fix);
+            out.push({event: 'test', level: level === 'critical' ? 'critical' : 'warning', title: _('{disk}: Quick Fix finished', {disk: name}), body: text});
         }
         st.tests[d.key] = now;
     }

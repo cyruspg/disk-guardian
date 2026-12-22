@@ -608,6 +608,27 @@ fn write_request(req: &Value) -> Result<(), String> {
 
 // ------------------------------------------------------------------ commands
 
+/// A surface test that writes to a drive: asks for administrator rights, then hands the
+/// request to the collector. Err("cancelled") when the prompt was refused.
+#[tauri::command]
+async fn start_write_test(req: Value) -> Result<(), String> {
+    let hex: String = req.to_string().bytes().map(|b| format!("{b:02x}")).collect();
+    // the command line of a program is limited to 32767 characters
+    if req["action"] != "surface" || hex.len() > 16_000 {
+        return Err("bad request".into());
+    }
+    if !paths::authorized_dir().is_dir() {
+        return Err("not-running".into()); // no service, or one of an older version
+    }
+    let mut args = vec!["--authorize".to_string(), hex];
+    // development: the administrator prompt drops the environment (see main.rs)
+    if let Some(dir) = std::env::var("DISKGUARDIAN_DATA_DIR").ok().filter(|d| cfg!(debug_assertions) && !d.is_empty()) {
+        args.push(dir.bytes().map(|b| format!("{b:02x}")).collect());
+    }
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    crate::service::run_elevated(&args).map_err(|_| "cancelled".into())
+}
+
 #[tauri::command]
 fn get_state() -> Value {
     read_state()
@@ -799,7 +820,7 @@ pub fn run(minimized: bool) {
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--minimized"])))
         .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
-            get_state, get_settings, set_settings, set_ui_language, send_request, install_service,
+            get_state, get_settings, set_settings, set_ui_language, send_request, start_write_test, install_service,
             service_running, show_main_window, platform_info, quit_app, taskbar_resize, taskbar_light,
             set_explorer_health, crate::updater::check_update, crate::updater::install_update, crate::updater::open_url,
             disk_io, alert_notify, alert_sound, send_email, set_email_password, email_password_set

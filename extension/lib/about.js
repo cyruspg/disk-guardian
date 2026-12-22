@@ -5,7 +5,7 @@ export const ABOUT = {
     name: 'Disk Guardian',
     author: 'Reza Ardi',
     created: '2026-11-15',
-    updated: '2026-12-15',
+    updated: '2026-12-22',
     repo: 'https://github.com/cyruspg/disk-guardian',
 };
 

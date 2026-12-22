@@ -235,9 +235,13 @@ const PSD_AT: usize = 8;
 const PSD_LEN: usize = 40;
 
 fn open_rw(path: &str) -> Option<Handle> {
+    open_with(path, GENERIC_READ | GENERIC_WRITE)
+}
+
+fn open_with(path: &str, access: u32) -> Option<Handle> {
     let p = wide(path);
     let h = unsafe {
-        CreateFileW(p.as_ptr(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, null(), OPEN_EXISTING, 0, null_mut())
+        CreateFileW(p.as_ptr(), access, FILE_SHARE_READ | FILE_SHARE_WRITE, null(), OPEN_EXISTING, 0, null_mut())
     };
     (h != INVALID_HANDLE_VALUE && !h.is_null()).then_some(Handle(h))
 }
@@ -431,15 +435,14 @@ pub struct VolumeLock {
     _handles: Vec<Handle>,
 }
 
-/// Lock and dismount every volume on disk `n` (with or without a drive letter).
-/// Err("busy") when a volume is in use (an open file, a window on it).
-pub fn lock_disk_volumes(n: u32) -> Result<VolumeLock, String> {
+/// "\\?\Volume{guid}" of every volume, with or without a drive letter.
+fn volume_names() -> Option<Vec<String>> {
     use windows_sys::Win32::Storage::FileSystem::{FindFirstVolumeW, FindNextVolumeW, FindVolumeClose};
     let mut names = Vec::new();
     let mut buf = [0u16; 260];
     let find = unsafe { FindFirstVolumeW(buf.as_mut_ptr(), buf.len() as u32) };
     if find == INVALID_HANDLE_VALUE || find.is_null() {
-        return Err("volumes cannot be listed".into());
+        return None;
     }
     loop {
         let name = String::from_utf16_lossy(&buf[..buf.iter().position(|&c| c == 0).unwrap_or(buf.len())]);
@@ -450,6 +453,97 @@ pub fn lock_disk_volumes(n: u32) -> Result<VolumeLock, String> {
         }
     }
     unsafe { FindVolumeClose(find) };
+    Some(names)
+}
+
+/// A volume on a disk, for questions about its files (see files.rs).
+pub struct DiskVolume {
+    handle: Handle,
+    /// "D:", or its GUID path when it has no drive letter
+    pub name: String,
+    /// where it lies on the disk (bytes)
+    pub start: u64,
+    pub len: u64,
+    /// bytes per cluster; None: not NTFS, or spread over several disks
+    pub cluster: Option<u64>,
+}
+
+const FSCTL_LOOKUP_STREAM_FROM_CLUSTER: u32 = 0x0009_01FC;
+
+/// The streams on these clusters: (cluster, "\path\file:stream:type"). None: no answer.
+fn streams_at(h: &Handle, clusters: &[u64]) -> Option<Vec<(u64, String)>> {
+    // LOOKUP_STREAM_FROM_CLUSTER_INPUT: Flags, NumberOfClusters, Cluster[]
+    let mut input = [0u32.to_le_bytes(), (clusters.len() as u32).to_le_bytes()].concat();
+    input.extend(clusters.iter().flat_map(|c| c.to_le_bytes()));
+    let mut size = 256 << 10;
+    loop {
+        let mut out = vec![0u8; size];
+        // BufferSizeRequired @8: more matches than fit
+        match ioctl(h, FSCTL_LOOKUP_STREAM_FROM_CLUSTER, &input, &mut out) {
+            Some(_) if u32_at(&out, 8).unwrap_or(0) as usize <= size => return Some(crate::files::parse_streams(&out)),
+            _ if size >= 16 << 20 => return None,
+            _ => size *= 8,
+        }
+    }
+}
+
+impl DiskVolume {
+    /// False only when the file system says that the cluster is free. (Windows refuses a
+    /// whole look-up when one of its clusters is free.)
+    pub fn in_use(&self, cluster: u64) -> bool {
+        const FSCTL_GET_VOLUME_BITMAP: u32 = 0x0009_006F;
+        const ERROR_MORE_DATA: u32 = 234;
+        // VOLUME_BITMAP_BUFFER: StartingLcn @0 (rounded down), BitmapSize @8, bits from @16
+        let (input, mut out, mut got) = (cluster.to_le_bytes(), [0u8; 32], 0u32);
+        let ok = unsafe {
+            DeviceIoControl(self.handle.0, FSCTL_GET_VOLUME_BITMAP, input.as_ptr() as *const c_void, 8,
+                out.as_mut_ptr() as *mut c_void, out.len() as u32, &mut got, null_mut()) != 0 || GetLastError() == ERROR_MORE_DATA
+        };
+        let Some(bit) = i64_at(&out, 0).and_then(|s| cluster.checked_sub(s as u64)).filter(|b| ok && b / 8 + 16 < u64::from(got)) else { return true };
+        out[16 + (bit / 8) as usize] >> (bit % 8) & 1 == 1
+    }
+
+    pub fn streams(&self, clusters: &[u64]) -> Option<Vec<(u64, String)>> {
+        streams_at(&self.handle, clusters)
+    }
+}
+
+/// The volumes on disk `n` (needs administrator rights).
+pub fn disk_volumes(n: u32) -> Vec<DiskVolume> {
+    use windows_sys::Win32::Storage::FileSystem::GetVolumePathNamesForVolumeNameW;
+    const FSCTL_GET_NTFS_VOLUME_DATA: u32 = 0x0009_0064;
+    let mut out = Vec::new();
+    for name in volume_names().unwrap_or_default() {
+        let Some(h) = open_with(&name, GENERIC_READ) else { continue };
+        let mut e = vec![0u8; 8 + 24 * 32];
+        let Some(got) = ioctl(&h, IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS, &[], &mut e) else { continue };
+        let count = u32_at(&e, 0).unwrap_or(0) as usize;
+        // BytesPerCluster @44 of NTFS_VOLUME_DATA_BUFFER
+        let mut data = [0u8; 256];
+        let cluster = ioctl(&h, FSCTL_GET_NTFS_VOLUME_DATA, &[], &mut data)
+            .and_then(|_| u32_at(&data, 44)).filter(|c| *c > 0 && count == 1).map(u64::from);
+        let mut paths = [0u16; 1024];
+        let mut len = 0u32;
+        let ok = unsafe { GetVolumePathNamesForVolumeNameW(wide(&format!(r"{name}\")).as_ptr(), paths.as_mut_ptr(), paths.len() as u32, &mut len) };
+        let path = String::from_utf16_lossy(&paths[..paths.iter().position(|&c| c == 0).unwrap_or(0)]);
+        let shown = if ok != 0 && !path.is_empty() { path.trim_end_matches('\\').to_string() } else { name.clone() };
+        for k in (0..count).map(|k| 8 + k * 24).filter(|k| k + 24 <= got) {
+            if let (Some(d), Some(start), Some(len)) = (u32_at(&e, k), i64_at(&e, k + 8), i64_at(&e, k + 16)) {
+                if d == n {
+                    if let Some(handle) = open_with(&name, GENERIC_READ) {
+                        out.push(DiskVolume { handle, name: shown.clone(), start: start as u64, len: len as u64, cluster });
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Lock and dismount every volume on disk `n` (with or without a drive letter).
+/// Err("busy") when a volume is in use (an open file, a window on it).
+pub fn lock_disk_volumes(n: u32) -> Result<VolumeLock, String> {
+    let names = volume_names().ok_or("volumes cannot be listed")?;
     let mut handles = Vec::new();
     for name in names {
         let Some(h) = open_rw(&name) else { continue };
@@ -466,4 +560,62 @@ pub fn lock_disk_volumes(n: u32) -> Result<VolumeLock, String> {
         handles.push(h);
     }
     Ok(VolumeLock { _handles: handles })
+}
+
+/// Make Windows read the partition table of disk `n` again (after it was overwritten).
+pub fn update_properties(n: u32) {
+    const IOCTL_DISK_UPDATE_PROPERTIES: u32 = 0x0007_0140;
+    if let Some(h) = open_rw(&format!(r"\\.\PhysicalDrive{n}")) {
+        let _ = ioctl(&h, IOCTL_DISK_UPDATE_PROPERTIES, &[], &mut []);
+    }
+}
+
+/// The file belongs to the administrators or the system: only an elevated program can
+/// have created it.
+pub fn owned_by_admins(path: &std::path::Path) -> bool {
+    use windows_sys::Win32::Foundation::LocalFree;
+    use windows_sys::Win32::Security::Authorization::{GetNamedSecurityInfoW, SE_FILE_OBJECT};
+    use windows_sys::Win32::Security::{IsWellKnownSid, WinBuiltinAdministratorsSid, WinLocalSystemSid, OWNER_SECURITY_INFORMATION};
+    let name = wide(&path.to_string_lossy());
+    let (mut owner, mut sd) = (null_mut(), null_mut());
+    unsafe {
+        let rc = GetNamedSecurityInfoW(name.as_ptr(), SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION, &mut owner, null_mut(), null_mut(), null_mut(), &mut sd);
+        let ok = rc == 0 && !owner.is_null()
+            && (IsWellKnownSid(owner, WinBuiltinAdministratorsSid) != 0 || IsWellKnownSid(owner, WinLocalSystemSid) != 0);
+        if !sd.is_null() {
+            LocalFree(sd);
+        }
+        ok
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Asks Windows itself: the clusters of a file must lead back to its name. Only reads,
+    /// but needs an administrator's console:
+    /// cargo test clusters_lead_to_the_file -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn clusters_lead_to_the_file() {
+        const FSCTL_GET_RETRIEVAL_POINTERS: u32 = 0x0009_0073;
+        let path = std::env::temp_dir().join(format!("dg-cluster-{}.bin", std::process::id()));
+        std::fs::write(&path, vec![7u8; 1 << 20]).unwrap();
+        let h = open_with(&path.to_string_lossy(), GENERIC_READ).unwrap();
+        // RETRIEVAL_POINTERS_BUFFER: ExtentCount @0, StartingVcn @8, then (NextVcn, Lcn)
+        let mut out = vec![0u8; 4096];
+        ioctl(&h, FSCTL_GET_RETRIEVAL_POINTERS, &0u64.to_le_bytes(), &mut out).unwrap();
+        let lcn = i64_at(&out, 24).unwrap() as u64;
+        drop(h);
+        let drive = path.to_string_lossy()[..2].to_uppercase();
+        let v = (0..MAX_DISKS).flat_map(disk_volumes).find(|v| v.name.to_uppercase() == drive).expect("the volume (run as administrator)");
+        let place = v.start + lcn * v.cluster.expect("NTFS");
+        let disk = volumes().iter().find(|x| x.1["letter"] == drive.as_str()).unwrap().0;
+        let found = crate::files::at("", Some(disk), &[place / 4096 * 4096]);
+        std::fs::remove_file(&path).unwrap();
+        println!("{:?} unknown={}", found.files, found.unknown);
+        let name = path.file_name().unwrap().to_string_lossy().to_string();
+        assert!(found.files.keys().any(|f| f.ends_with(&name)));
+    }
 }

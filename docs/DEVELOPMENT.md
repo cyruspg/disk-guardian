@@ -133,6 +133,8 @@ To pack a release by hand instead (for example from downloaded artifacts):
 ```
 desktop/                        the app and collector for Windows, macOS and Linux (Tauri 2, Rust)
   src-tauri/src/collector.rs    collector service: smartctl, temperatures, history, requests
+  src-tauri/src/surface.rs      surface tests (read, write, refresh, reinitialize) and bad sector repair
+  src-tauri/src/files.rs        which files lie on given sectors (NTFS on Windows, ext2/3/4 on Linux)
   src-tauri/src/linux.rs        Linux details: lsblk and partitions, hwmon, btrfs, collector.conf
   src-tauri/src/service.rs      installing / running the service (Windows service, launchd, systemd)
   src-tauri/src/updater.rs      automatic updates (updates.json, signature check, installers)
@@ -150,3 +152,14 @@ install.sh                      one-line installer / updater (Linux: deb, rpm, A
 release-notes/                  optional notes per release (read by the release workflow)
 updates.json                    update manifest read by the app
 ```
+
+### Tests that write to a drive
+
+Every local user can write to the collector's `requests/` folder, so it only takes surface tests that read. The tests
+that write (write, write + read, refresh, reinitialize, repair, Quick Fix) must come from an administrator: the app runs
+`disk-guardian --authorize <request>` through UAC / polkit, which puts the request in the admin-only `authorized/`
+folder. The collector checks the owner of that file, matches the drive by its key and size, and refuses the system
+drive, RAID members and read-only drives.
+
+The list of damaged files on Windows needs an administrator's console to test (it only reads):
+`cargo test clusters_lead_to_the_file -- --ignored --nocapture`

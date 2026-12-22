@@ -32,20 +32,20 @@ pub const TEST_DIR: &str = "DiskGuardian-test";
 // ------------------------------------------------------------------ helpers
 
 /// Sector aligned buffer (unbuffered I/O needs one).
-struct Buf {
+pub(crate) struct Buf {
     ptr: *mut u8,
     layout: std::alloc::Layout,
 }
 
 impl Buf {
-    fn new(size: usize) -> Option<Buf> {
+    pub(crate) fn new(size: usize) -> Option<Buf> {
         let layout = std::alloc::Layout::from_size_align(size, ALIGN).ok()?;
         // SAFETY: non-zero size; freed in Drop with the same layout
         let ptr = unsafe { std::alloc::alloc_zeroed(layout) };
         (!ptr.is_null()).then_some(Buf { ptr, layout })
     }
 
-    fn get(&mut self) -> &mut [u8] {
+    pub(crate) fn get(&mut self) -> &mut [u8] {
         // SAFETY: ptr points to layout.size() bytes owned by self
         unsafe { std::slice::from_raw_parts_mut(self.ptr, self.layout.size()) }
     }
@@ -58,6 +58,9 @@ impl Drop for Buf {
     }
 }
 
+// SAFETY: the memory belongs to this Buf alone
+unsafe impl Send for Buf {}
+
 fn splitmix(mut z: u64) -> u64 {
     z = z.wrapping_add(0x9E37_79B9_7F4A_7C15);
     z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -67,7 +70,7 @@ fn splitmix(mut z: u64) -> u64 {
 
 /// The test content at stream offset `pos`: every 8 bytes depend on the seed and on
 /// their own position, so data written to the wrong place never matches.
-fn fill(buf: &mut [u8], seed: u64, pos: u64) {
+pub(crate) fn fill(buf: &mut [u8], seed: u64, pos: u64) {
     for (i, w) in buf.chunks_exact_mut(8).enumerate() {
         w.copy_from_slice(&splitmix(seed ^ (pos / 8 + i as u64)).to_le_bytes());
     }
@@ -157,14 +160,14 @@ fn read_at(f: &mut fs::File, at: u64, buf: &mut [u8]) -> bool {
     f.seek(SeekFrom::Start(at)).is_ok() && f.read_exact(buf).is_ok()
 }
 
-fn update(st: &Mutex<Value>, v: Value) {
+pub(crate) fn update(st: &Mutex<Value>, v: Value) {
     let mut s = st.lock().unwrap();
     if let (Some(o), Value::Object(e)) = (s.as_object_mut(), v) {
         o.extend(e);
     }
 }
 
-fn finish(st: &Mutex<Value>, v: Value) {
+pub(crate) fn finish(st: &Mutex<Value>, v: Value) {
     update(st, v);
     let mut s = st.lock().unwrap();
     s["running"] = json!(false);
@@ -172,7 +175,7 @@ fn finish(st: &Mutex<Value>, v: Value) {
 }
 
 /// Raw device for reading, bypassing the cache (same as the surface read test).
-fn open_raw(dev: &str) -> std::io::Result<fs::File> {
+pub(crate) fn open_raw(dev: &str) -> std::io::Result<fs::File> {
     #[cfg(target_os = "linux")]
     {
         use std::os::unix::fs::OpenOptionsExt;
@@ -386,7 +389,7 @@ fn run_probe(dev: &str, total: u64, disk: Option<u32>, st: &Mutex<Value>, stop: 
     };
     #[cfg(not(windows))]
     let _ = disk;
-    let mut f = open_raw_rw(dev).map_err(|e| {
+    let mut f = open_raw_rw(dev, true).map_err(|e| {
         // Linux O_EXCL: a partition of the drive is mounted
         if e.raw_os_error() == Some(16) { "busy".to_string() } else { e.to_string() }
     })?;
@@ -394,7 +397,7 @@ fn run_probe(dev: &str, total: u64, disk: Option<u32>, st: &Mutex<Value>, stop: 
 }
 
 #[cfg(windows)]
-fn lock_with_retry(n: u32) -> Result<crate::windisk::VolumeLock, String> {
+pub(crate) fn lock_with_retry(n: u32) -> Result<crate::windisk::VolumeLock, String> {
     // an antivirus or the indexer may hold a volume for a moment
     let mut last = String::new();
     for _ in 0..10 {
@@ -408,10 +411,12 @@ fn lock_with_retry(n: u32) -> Result<crate::windisk::VolumeLock, String> {
 }
 
 /// Raw device for reading and writing, bypassing every cache; on Linux only when no
-/// partition of it is mounted (O_EXCL).
-fn open_raw_rw(dev: &str) -> std::io::Result<fs::File> {
+/// partition of it is mounted (O_EXCL, `alone`: for the first of several handles).
+pub(crate) fn open_raw_rw(dev: &str, alone: bool) -> std::io::Result<fs::File> {
     let mut o = fs::OpenOptions::new();
     o.read(true).write(true);
+    #[cfg(not(target_os = "linux"))]
+    let _ = alone;
     #[cfg(windows)]
     {
         use std::os::windows::fs::OpenOptionsExt;
@@ -424,7 +429,7 @@ fn open_raw_rw(dev: &str) -> std::io::Result<fs::File> {
         const O_SYNC: i32 = 0o4010000;
         const O_EXCL: i32 = 0o200;
         // O_EXCL only means "not mounted" on a block device (a test image is a file)
-        let excl = if dev.starts_with("/dev/") { O_EXCL } else { 0 };
+        let excl = if alone && dev.starts_with("/dev/") { O_EXCL } else { 0 };
         o.custom_flags(O_DIRECT | O_SYNC | excl);
     }
     o.open(dev)
@@ -589,7 +594,7 @@ fn repair_run(dev: &str, _disk: Option<u32>, mb: u64, fs_name: &str, st: &Mutex<
     use std::process::{Command, Stdio};
     use std::time::Duration;
     // not while a partition of it is mounted
-    drop(open_raw_rw(dev).map_err(|e| if e.raw_os_error() == Some(16) { "busy".to_string() } else { e.to_string() })?);
+    drop(open_raw_rw(dev, true).map_err(|e| if e.raw_os_error() == Some(16) { "busy".to_string() } else { e.to_string() })?);
     let run = |cmd: Command, what: &str| -> Result<(), String> {
         let (rc, out) = crate::collector::run_capture(cmd, Duration::from_secs(600));
         if rc == 0 { Ok(()) } else { Err(format!("{what} {rc}: {}", tail_lines(&out))) }

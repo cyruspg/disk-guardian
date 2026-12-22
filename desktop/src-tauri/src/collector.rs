@@ -706,6 +706,30 @@ impl History {
     }
 }
 
+/// Read and delete a request file.
+fn take_request(p: &Path) -> Option<Value> {
+    let req = fs::symlink_metadata(p).ok()
+        .filter(|m| m.is_file() && m.len() <= 16 << 10)
+        .and_then(|_| fs::read_to_string(p).ok())
+        .and_then(|s| serde_json::from_str::<Value>(&s).ok());
+    let _ = fs::remove_file(p);
+    req
+}
+
+/// `disk-guardian --authorize <hex>`: started by the app through the administrator prompt
+/// (UAC / polkit), hands a request that writes to a drive to the collector.
+pub fn authorize(hex: &str) -> Result<(), String> {
+    let bytes: Vec<u8> = (0..hex.len() / 2).filter_map(|i| u8::from_str_radix(hex.get(i * 2..i * 2 + 2)?, 16).ok()).collect();
+    let req: Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+    if req["action"] != "surface" {
+        return Err("not a surface test".into());
+    }
+    let dir = paths::authorized_dir();
+    // under another name first: the collector must not see half a file
+    let (tmp, file) = (dir.join(format!("req-{}.part", std::process::id())), dir.join(format!("req-{}.json", std::process::id())));
+    fs::write(&tmp, req.to_string()).and_then(|()| fs::rename(&tmp, &file)).map_err(|e| e.to_string())
+}
+
 fn atomic_write(path: &Path, text: &str) -> std::io::Result<()> {
     let tmp = path.with_extension("tmp");
     fs::write(&tmp, text)?;
@@ -1043,7 +1067,7 @@ pub struct Collector {
     raid_last: u64,
     /// running / just finished read tests: disk key -> (live state, stop flag)
     read_tests: HashMap<String, (Arc<Mutex<Value>>, Arc<AtomicBool>)>,
-    /// running / just finished flash tests: disk key -> (type, live state, stop flag)
+    /// running / just finished flash tests and quick fixes: disk key -> (type, live state, stop flag)
     jobs: HashMap<String, (&'static str, Arc<Mutex<Value>>, Arc<AtomicBool>)>,
     /// keys of the drives without SMART counters seen at the last usage sample
     present: HashSet<String>,
@@ -1588,13 +1612,40 @@ impl Collector {
         let Ok(rd) = fs::read_dir(paths::requests_dir()) else { return };
         let files: Vec<PathBuf> = rd.flatten().map(|e| e.path()).take(32).collect();
         for p in files {
-            let req = fs::symlink_metadata(&p).ok()
-                .filter(|m| m.is_file() && m.len() <= 4096)
-                .and_then(|_| fs::read_to_string(&p).ok())
-                .and_then(|s| serde_json::from_str::<Value>(&s).ok());
-            let _ = fs::remove_file(&p);
-            if let Some(req) = req {
+            if let Some(req) = take_request(&p) {
                 self.handle_request(&req);
+            }
+        }
+        // tests that write to a drive: only from an administrator (see authorize)
+        let Ok(rd) = fs::read_dir(paths::authorized_dir()) else { return };
+        for p in rd.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).take(32).collect::<Vec<_>>() {
+            let trusted = paths::owned_by_admin(&p);
+            let Some(req) = take_request(&p) else { continue };
+            if trusted {
+                self.surface_request(&req, true);
+            } else {
+                log("a write test request that does not come from an administrator was ignored");
+            }
+        }
+    }
+
+    /// {"action": "surface", "mode", "disks": [{"key", "size"}], "options": {..}}. Without
+    /// `admin` only the read test runs: every local user can write to the requests folder.
+    fn surface_request(&mut self, req: &Value, admin: bool) {
+        if req["action"] != "surface" {
+            return;
+        }
+        let name = req["mode"].as_str().unwrap_or("");
+        for d in req["disks"].as_array().into_iter().flatten().take(64) {
+            let (Some(key), Some(size)) = (d["key"].as_str(), d["size"].as_u64()) else { continue };
+            // repair = read everything, then repair what was found
+            let mode = if name == "repair" { Some(crate::surface::Mode::Read) } else { crate::surface::Mode::parse(name) };
+            let fix = name == "repair";
+            match mode {
+                Some(m) if !admin && (m.writes() || fix) => log(&format!("{name} test on {key} refused: needs an administrator")),
+                Some(m) => self.start_surface(key, Some(size), m, &req["options"], fix),
+                None if name == "quickfix" && admin => self.start_quick_fix(key, Some(size)),
+                None => log(&format!("unknown test: {name}")),
             }
         }
     }
@@ -1615,7 +1666,8 @@ impl Collector {
                 }
                 self.temp_tick(true);
             }
-            "readtest" => self.start_read_test(req.get("disk").and_then(Value::as_str).unwrap_or("")),
+            "readtest" => self.start_surface(req.get("disk").and_then(Value::as_str).unwrap_or(""), None, crate::surface::Mode::Read, &Value::Null, false),
+            "surface" => self.surface_request(req, false),
             "flashtest" => {
                 let kind = match req.get("type").and_then(Value::as_str) {
                     Some("quick") => "quick",
@@ -1668,8 +1720,6 @@ impl Collector {
 
     // ---------------------------------------------------------- read test
 
-    /// Surface read test: reads the whole disk (read only) and counts unreadable
-    /// regions. The health check for disks without SMART (USB flash drives).
     /// A read test or flash test is running on this disk (one at a time: they would
     /// slow each other down and spoil the speeds).
     fn test_running(&self, key: &str) -> bool {
@@ -1677,32 +1727,158 @@ impl Collector {
             || self.jobs.get(key).is_some_and(|(_, st, _)| st.lock().unwrap()["running"] == true)
     }
 
-    fn start_read_test(&mut self, key: &str) {
+    /// The disk a write test was asked for: exactly one device has this key and it still
+    /// has the size the user saw (cheap USB sticks share serial numbers).
+    fn write_target(&self, key: &str, size: Option<u64>) -> Result<(String, Option<u32>, u64), &'static str> {
+        let mut found: Option<(String, Option<u32>, u64)> = None;
+        for d in self.disks.values().filter(|d| d.key == key) {
+            if let Some(why) = self.repair_blocked(d) {
+                return Err(why);
+            }
+            let (dev, total) = self.read_test_target(d).ok_or("unsupported")?;
+            let n = self.windows_info(d)["number"].as_u64().and_then(|n| u32::try_from(n).ok());
+            if cfg!(windows) && n.is_none() {
+                return Err("unsupported");
+            }
+            // the same disk can be listed twice (/dev/sda and /dev/csmi0,0)
+            if found.as_ref().is_some_and(|f| f.0 != dev) {
+                return Err("two disks with this serial number");
+            }
+            found = Some((dev, n, total));
+        }
+        let f = found.ok_or("not found")?;
+        if size.is_some_and(|s| s != f.2) {
+            return Err("another disk than the one chosen");
+        }
+        Ok(f)
+    }
+
+    /// The service ends: a test must not be cut off in the middle of a block.
+    fn stop_tests(&mut self) {
+        let all: Vec<_> = self.read_tests.values().map(|(st, stop)| (st.clone(), stop.clone()))
+            .chain(self.jobs.values().map(|(_, st, stop)| (st.clone(), stop.clone()))).collect();
+        for (_, stop) in &all {
+            stop.store(true, Ordering::SeqCst);
+        }
+        let end = Instant::now() + Duration::from_secs(20);
+        while Instant::now() < end && all.iter().any(|(st, _)| st.lock().unwrap()["running"] == true) {
+            thread::sleep(Duration::from_millis(50));
+        }
+        self.sync_read_tests();
+    }
+
+    /// Surface test of the whole disk or a part of it (surface.rs). With `fix` a quick
+    /// fix follows when a read test found bad sectors.
+    fn start_surface(&mut self, key: &str, size: Option<u64>, mode: crate::surface::Mode, options: &Value, fix: bool) {
         if self.test_running(key) {
             return;
         }
         let Some(d) = self.disks.values().find(|d| d.key == key) else { return };
-        let Some((dev, total)) = self.read_test_target(d) else {
-            log(&format!("read test: no readable device for {key}"));
-            return;
+        let target = if mode.writes() || fix {
+            self.write_target(key, size)
+        } else {
+            self.read_test_target(d).map(|(dev, total)| (dev, None, total)).ok_or("no readable device")
         };
+        let (dev, disk, total) = match target {
+            Ok(t) => t,
+            Err(why) => return log(&format!("{} test refused on {key}: {why}", mode.name())),
+        };
+        let usb = d.block["tran"] == "usb" || matches!(self.windows_info(d)["bus_type"].as_str(), Some("USB" | "SD" | "MMC"));
+        let workers = crate::surface::workers_for(d.media, usb);
+        let o = crate::surface::Options::parse(options, total);
         let st = Arc::new(Mutex::new(json!({
-            "running": true, "started": now(), "total": total, "done": 0, "progress": 0.0,
+            "running": true, "started": now(), "total": total, "from": o.from, "to": o.to, "done": 0, "progress": 0.0,
             "errors": 0, "bad_bytes": 0, "avg_mbps": null, "min_mbps": null, "map": [], "slow": 0,
+            "mode": mode.name(), "fix": fix, "order": options["order"], "pattern": options["pattern"],
         })));
         let stop = Arc::new(AtomicBool::new(false));
-        log(&format!("read test started on {dev} ({key})"));
+        log(&format!("{} test started on {dev} ({key})", mode.name()));
         {
             let (st, stop) = (st.clone(), stop.clone());
-            thread::spawn(move || read_test_worker(&dev, total, &st, &stop));
+            thread::spawn(move || crate::surface::surface_test(&dev, disk, total, mode, &o, workers, &st, &stop));
         }
         self.read_tests.insert(key.to_string(), (st, stop));
+        self.dirty = true;
+    }
+
+    /// Why bad sectors of this disk cannot be repaired, or None.
+    fn repair_blocked(&self, d: &Disk) -> Option<&'static str> {
+        if d.member.is_some() || d.volume || d.synthetic {
+            return Some("raid"); // the controller does it, from its copy of the data
+        }
+        if !cfg!(any(windows, target_os = "linux")) || self.read_test_target(d).is_none() {
+            return Some("unsupported");
+        }
+        if cfg!(windows) {
+            let w = self.windows_info(d);
+            // Windows cannot take its own volume offline
+            let sys = std::env::var("SystemDrive").unwrap_or_else(|_| "C:".into()).to_uppercase();
+            if w["volumes"].as_array().into_iter().flatten().any(|v| v["letter"].as_str().is_some_and(|l| l.to_uppercase() == sys)) {
+                return Some("system");
+            }
+            return (w["writable"] == false).then_some("readonly");
+        }
+        // other mounted volumes: the repair reports "busy" (O_EXCL)
+        let system = d.filesystems.as_array().into_iter().flatten()
+            .flat_map(|f| f["mounts"].as_array().into_iter().flatten().filter_map(Value::as_str))
+            .any(|m| matches!(m, "/" | "/boot" | "/boot/efi" | "/efi" | "/usr" | "/var" | "/home"));
+        if system { Some("system") } else { (d.block["ro"] == true).then_some("readonly") }
+    }
+
+    /// The places known to be bad: areas of the last read test, and what the SMART logs name.
+    fn repair_targets(&self, d: &Disk) -> crate::surface::Targets {
+        let total = self.read_test_target(d).map_or(0, |t| t.1);
+        let rt = self.read_test_state(&d.key);
+        // another size: another drive with the same serial number (cheap USB sticks)
+        let same = rt["running"] != true && rt["total"].as_u64() == Some(total);
+        let last = &self.history.tests.get(&d.key).map(|t| t["quickfix"].clone()).unwrap_or(Value::Null);
+        let since = last["poh"].as_u64().filter(|_| matches!(last["verdict"].as_str(), Some("fixed" | "clean")));
+        crate::surface::Targets {
+            bad: if same { crate::surface::ranges_of(&rt["bad"]) } else { Vec::new() },
+            near: d.raw.as_ref().map(|r| crate::surface::smart_places(r, total, since)).unwrap_or_default(),
+        }
+    }
+
+    fn repair_info(&self, d: &Disk) -> Value {
+        let t = self.repair_targets(d);
+        json!({"blocked": self.repair_blocked(d), "size": self.read_test_target(d).map(|t| t.1), "areas": t.bad.len(), "smart": t.near.len()})
+    }
+
+    /// Repair the known bad places. Every one is read again first; see surface.rs for
+    /// what may be written.
+    fn start_quick_fix(&mut self, key: &str, size: Option<u64>) {
+        if self.test_running(key) {
+            return;
+        }
+        let Some(d) = self.disks.values().find(|d| d.key == key) else { return };
+        let (dev, disk, total) = match self.write_target(key, size) {
+            Ok(t) => t,
+            Err(why) => return log(&format!("quick fix refused on {key}: {why}")),
+        };
+        let targets = self.repair_targets(d);
+        if targets.bad.is_empty() && targets.near.is_empty() {
+            log(&format!("quick fix on {key}: no known bad places"));
+            return;
+        }
+        let poh = d.raw.as_ref().and_then(|r| poh_written(r).0);
+        let st = Arc::new(Mutex::new(json!({
+            "running": true, "started": now(), "progress": 0.0, "type": "quickfix", "total": total, "poh": poh,
+        })));
+        let stop = Arc::new(AtomicBool::new(false));
+        log(&format!("quick fix started on {dev} ({key}): {} areas, {} places from SMART", targets.bad.len(), targets.near.len()));
+        {
+            let (st, stop) = (st.clone(), stop.clone());
+            thread::spawn(move || crate::surface::quick_fix(&dev, disk, total, &targets, &st, &stop));
+        }
+        self.jobs.insert(key.to_string(), ("quickfix", st, stop));
         self.dirty = true;
     }
 
     /// Progress goes out with every state write; finished results go to the history.
     fn sync_read_tests(&mut self) {
         let mut done = false;
+        let mut to_fix: Vec<String> = Vec::new();
+        let mut fixed: Vec<(String, Value)> = Vec::new();
         for (key, (st, _)) in &self.read_tests {
             let mut v = st.lock().unwrap();
             if v["running"] == true {
@@ -1715,14 +1891,24 @@ impl Collector {
                 }
                 if result["aborted"] != true && result["error"].is_null() {
                     self.history.log_test(key, json!({
-                        "type": "read", "at": result["finished"], "avg": result["avg_mbps"], "min": result["min_mbps"],
+                        // the speeds of other modes are not comparable with a read test
+                        "type": if result["mode"] == "read" { "read" } else { "surface" }, "mode": result["mode"], "at": result["finished"], "avg": result["avg_mbps"], "min": result["min_mbps"],
                         "slow": result["slow"], "errors": result["errors"],
                     }));
+                    if result["fix"] == true && result["errors"].as_u64().unwrap_or(0) > 0 {
+                        to_fix.push(key.clone());
+                    }
                 }
                 self.history.read_tests.insert(key.clone(), result);
                 self.history.dirty = true;
                 self.dirty = true;
                 done = true;
+                // rewritten sectors change the pending / reallocated counters
+                if v["mode"] != "read" {
+                    if let Some(d) = self.disks.values_mut().find(|d| d.key == *key) {
+                        d.next_scan = 0;
+                    }
+                }
             }
         }
         for (key, (kind, st, _)) in &self.jobs {
@@ -1746,6 +1932,8 @@ impl Collector {
                     "quick" => json!({"verdict": result["verdict"], "wrap_at": result["wrap_at"], "failed": result["failed"],
                         "real": result["real_bytes"], "probe": result["probe"]}),
                     "fix" => json!({"verdict": result["verdict"], "size": result["size"], "fs": result["fs"]}),
+                    "quickfix" => json!({"verdict": result["verdict"], "blocks": result["blocks"], "recovered": result["recovered"],
+                        "zeroed": result["zeroed"], "failed": result["failed"], "remaining_bytes": result["remaining_bytes"]}),
                     "capacity" => json!({"verdict": result["verdict"], "bad": result["bad"], "written": result["written"],
                         "real": result["real_estimate"], "write": result["write_mbps"], "read": result["read_mbps"],
                         "steady": result["steady_mbps"], "cache": result["cache_bytes"]}),
@@ -1758,6 +1946,9 @@ impl Collector {
                 }
                 self.history.log_test(key, entry);
             }
+            if *kind == "quickfix" {
+                fixed.push((key.clone(), result.clone()));
+            }
             let e = self.history.tests.entry(key.clone()).or_insert_with(|| json!({}));
             if !e.is_object() {
                 *e = json!({});
@@ -1766,6 +1957,21 @@ impl Collector {
             self.history.dirty = true;
             self.dirty = true;
             done = true;
+        }
+        for (key, fix) in fixed {
+            if let Some((st, _)) = self.read_tests.get(&key) {
+                crate::surface::apply_fix(&mut st.lock().unwrap(), &fix);
+            }
+            if let Some(rt) = self.history.read_tests.get_mut(&key) {
+                crate::surface::apply_fix(rt, &fix);
+            }
+            // the pending / reallocated sector counters changed
+            if let Some(d) = self.disks.values_mut().find(|d| d.key == key) {
+                d.next_scan = 0;
+            }
+        }
+        for key in to_fix {
+            self.start_quick_fix(&key, None);
         }
         // a test result can be hours of work: write it now, not at the next 10-minute save
         if done {
@@ -1992,6 +2198,7 @@ impl Collector {
                     "raw": d.raw,
                     "identify": d.identify,
                     "read_test_supported": self.read_test_target(d).is_some(),
+                    "repair": self.repair_info(d),
                     "usage": self.history.usage(&d.key, poh, written),
                     "flash_tests": self.flash_tests_state(&d.key),
                     "test_log": self.history.test_log.get(&d.key).cloned().unwrap_or(json!([])),
@@ -2065,132 +2272,6 @@ impl Collector {
             Ok(()) => self.dirty = false,
             Err(e) => log(&format!("cannot write state: {e}")),
         }
-    }
-}
-
-/// Cells of the read test speed map.
-const MAP_CELLS: usize = 100;
-
-/// Reads the whole device (\\.\PhysicalDriveN / /dev/sdX) in 4 MiB blocks, bypassing
-/// the cache; a failing block is retried in 64 KiB pieces so the unreadable size is
-/// known. Never writes.
-fn read_test_worker(dev: &str, total: u64, st: &Mutex<Value>, stop: &AtomicBool) {
-    let started = Instant::now();
-    let finish = |extra: Value| {
-        let mut v = st.lock().unwrap();
-        v["running"] = json!(false);
-        v["finished"] = json!(now());
-        if let (Some(o), Value::Object(e)) = (v.as_object_mut(), extra) {
-            o.extend(e);
-        }
-    };
-    #[cfg(not(any(windows, target_os = "linux")))]
-    {
-        let _ = (dev, total, stop, started);
-        finish(json!({"error": "not supported on this system"}));
-    }
-    #[cfg(any(windows, target_os = "linux"))]
-    {
-        use std::alloc::{alloc, dealloc, Layout};
-        use std::io::{Seek, SeekFrom};
-        const CHUNK: usize = 4 << 20;
-        const SUB: usize = 64 << 10;
-        #[cfg(windows)]
-        let opened = fs::File::open(dev);
-        #[cfg(target_os = "linux")]
-        let opened = {
-            use std::os::unix::fs::OpenOptionsExt;
-            // O_DIRECT: read the disk itself, not the page cache
-            const O_DIRECT: i32 = if cfg!(any(target_arch = "aarch64", target_arch = "arm")) { 0o200000 } else { 0o40000 };
-            fs::OpenOptions::new().read(true).custom_flags(O_DIRECT).open(dev)
-        };
-        let mut f = match opened {
-            Ok(f) => f,
-            Err(e) => return finish(json!({"error": e.to_string()})),
-        };
-        // raw disk reads need sector aligned buffers
-        let layout = Layout::from_size_align(CHUNK, 4096).expect("layout");
-        // SAFETY: non-zero size; freed with the same layout below
-        let ptr = unsafe { alloc(layout) };
-        if ptr.is_null() {
-            return finish(json!({"error": "out of memory"}));
-        }
-        // SAFETY: ptr points to CHUNK bytes owned by this function
-        let buf = unsafe { std::slice::from_raw_parts_mut(ptr, CHUNK) };
-        let total = total - total % 4096;
-        let (mut pos, mut errors, mut bad) = (0u64, 0u64, 0u64);
-        let mut min_mbps: Option<f64> = None;
-        // speed map: MAP_CELLS parts of the drive, average MB/s each (-1 = unreadable
-        // areas there); and every full chunk's speed, for the slow areas at the end
-        let mut cell_bytes = [0f64; MAP_CELLS];
-        let mut cell_secs = [0f64; MAP_CELLS];
-        let mut cell_bad = [false; MAP_CELLS];
-        let mut speeds: Vec<f32> = Vec::new();
-        let cell_of = |p: u64| ((p as f64 / total.max(1) as f64 * MAP_CELLS as f64) as usize).min(MAP_CELLS - 1);
-        let map = |b: &[f64; MAP_CELLS], s: &[f64; MAP_CELLS], bad: &[bool; MAP_CELLS], upto: usize| -> Value {
-            Value::Array((0..upto).map(|i| if bad[i] { json!(-1) } else if s[i] > 0.0 { json!((b[i] / 1e6 / s[i] * 10.0).round() / 10.0) } else { Value::Null }).collect())
-        };
-        let mut chunks = 0u64;
-        let mut read_at = |f: &mut fs::File, at: u64, len: usize| -> bool {
-            f.seek(SeekFrom::Start(at)).is_ok() && std::io::Read::read_exact(f, &mut buf[..len]).is_ok()
-        };
-        while pos < total && !stop.load(Ordering::SeqCst) {
-            let n = (total - pos).min(CHUNK as u64) as usize;
-            let t0 = Instant::now();
-            let cell = cell_of(pos);
-            if read_at(&mut f, pos, n) {
-                let secs = t0.elapsed().as_secs_f64();
-                cell_bytes[cell] += n as f64;
-                cell_secs[cell] += secs;
-                if n == CHUNK && secs > 0.0 {
-                    let mbps = n as f64 / 1e6 / secs;
-                    min_mbps = Some(min_mbps.map_or(mbps, |m| m.min(mbps)));
-                    speeds.push(mbps as f32);
-                }
-            } else {
-                cell_bad[cell] = true;
-                let mut off = 0;
-                while off < n && !stop.load(Ordering::SeqCst) {
-                    let m = SUB.min(n - off);
-                    if !read_at(&mut f, pos + off as u64, m) {
-                        errors += 1;
-                        bad += m as u64;
-                    }
-                    off += m;
-                }
-            }
-            pos += n as u64;
-            let secs = started.elapsed().as_secs_f64().max(0.001);
-            let mut v = st.lock().unwrap();
-            v["done"] = json!(pos);
-            v["progress"] = json!((pos as f64 / total as f64 * 1000.0).round() / 10.0);
-            v["errors"] = json!(errors);
-            v["bad_bytes"] = json!(bad);
-            v["avg_mbps"] = json!((pos as f64 / 1e6 / secs * 10.0).round() / 10.0);
-            v["min_mbps"] = json!(min_mbps.map(|m| (m * 10.0).round() / 10.0));
-            chunks += 1;
-            if chunks % 16 == 0 {
-                v["map"] = map(&cell_bytes, &cell_secs, &cell_bad, cell_of(pos.min(total - 1)) + 1);
-            }
-        }
-        // slow areas: chunks read at less than a third of the typical (median) speed,
-        // the first sign of weak flash cells (the controller retries / corrects them)
-        let mut sorted = speeds.clone();
-        sorted.sort_by(f32::total_cmp);
-        let median = sorted.get(sorted.len() / 2).copied().unwrap_or(0.0);
-        let slow = speeds.iter().filter(|&&x| median > 0.0 && x < median / 3.0).count();
-        {
-            let mut v = st.lock().unwrap();
-            v["map"] = map(&cell_bytes, &cell_secs, &cell_bad, if pos >= total { MAP_CELLS } else { cell_of(pos) + 1 });
-            v["slow"] = json!(slow);
-            v["chunks"] = json!(speeds.len());
-            v["median_mbps"] = json!((f64::from(median) * 10.0).round() / 10.0);
-        }
-        // SAFETY: allocated above with the same layout; buf is not used after this
-        unsafe { dealloc(ptr, layout) };
-        let aborted = stop.load(Ordering::SeqCst);
-        log(&format!("read test {dev}: {errors} errors, aborted={aborted}"));
-        finish(json!({"aborted": aborted, "seconds": started.elapsed().as_secs()}));
     }
 }
 
@@ -2307,6 +2388,7 @@ pub fn run(stop: Arc<AtomicBool>) {
             thread::sleep(rest);
         }
     }
+    c.stop_tests();
     c.history.dirty = true;
     c.history.save();
     log("collector stopped");

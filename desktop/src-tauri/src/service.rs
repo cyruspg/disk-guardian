@@ -280,12 +280,18 @@ pub fn is_running() -> bool {
 /// Install / start the collector with an administrator prompt (UAC, macOS password
 /// dialog, polkit). Blocks until the user answered.
 pub fn install_elevated() -> Result<(), String> {
+    run_elevated(&["--install-service"])
+}
+
+/// Run this program again as administrator with `args` (plain words, no quoting done).
+pub fn run_elevated(args: &[&str]) -> Result<(), String> {
+    let args_line = args.join(" ");
     #[cfg(windows)]
     {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let script = format!(
-            "$p = Start-Process -FilePath '{}' -ArgumentList '--install-service' -Verb RunAs -Wait -PassThru -WindowStyle Hidden; exit $p.ExitCode",
-            exe.display().to_string().replace('\'', "''")
+            "$p = Start-Process -FilePath '{}' -ArgumentList '{}' -Verb RunAs -Wait -PassThru -WindowStyle Hidden; exit $p.ExitCode",
+            exe.display().to_string().replace('\'', "''"), args_line
         );
         let mut cmd = Command::new("powershell.exe");
         cmd.args(["-NoProfile", "-NonInteractive", "-Command", &script]);
@@ -295,7 +301,7 @@ pub fn install_elevated() -> Result<(), String> {
     {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         // shell-quote for `do shell script`, then escape for the AppleScript string
-        let shell = format!("'{}' --install-service", exe.display().to_string().replace('\'', r"'\''"));
+        let shell = format!("'{}' {args_line}", exe.display().to_string().replace('\'', r"'\''"));
         let apple = format!(
             "do shell script \"{}\" with administrator privileges",
             shell.replace('\\', "\\\\").replace('"', "\\\"")
@@ -304,12 +310,13 @@ pub fn install_elevated() -> Result<(), String> {
     }
     #[cfg(target_os = "linux")]
     {
+        let _ = args_line;
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let mut cmd = Command::new("pkexec");
         match std::env::var("APPIMAGE").ok().filter(|p| !p.is_empty()) {
             // pkexec clears the environment: tell the AppImage to run extracted and where it is
-            Some(img) => cmd.args(["env", "APPIMAGE_EXTRACT_AND_RUN=1", &format!("APPIMAGE={img}"), &img, "--install-service"]),
-            None => cmd.arg(exe).arg("--install-service"),
+            Some(img) => cmd.args(["env", "APPIMAGE_EXTRACT_AND_RUN=1", &format!("APPIMAGE={img}"), &img]).args(args),
+            None => cmd.arg(exe).args(args),
         };
         if status_ok(&mut cmd) {
             Ok(())

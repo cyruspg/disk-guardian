@@ -70,7 +70,7 @@ Temperature of one or every disk in the tray or menu bar, a floating widget for 
 <td valign="top">
 
 **Private and lightweight**<br>
-Read-only access to your disks, no accounts, no ads and no telemetry. The app itself needs no admin rights.
+Only reads your disks unless you start a test that writes, no accounts, no ads and no telemetry. The app itself needs no admin rights.
 
 </td>
 </tr>
@@ -86,6 +86,7 @@ Read-only access to your disks, no accounts, no ads and no telemetry. The app it
 | **Alerts** | Notification, sound and / or e-mail per event: failure expected · health below a limit · warning or critical temperature · new disk errors · low free space · self-test finished · disk connected or disconnected · repeat while it lasts |
 | **E-mail** | Any SMTP server (STARTTLS, SSL or none) · several recipients, CC and BCC · test e-mail · daily status e-mail · the password stays encrypted on your computer |
 | **Usage** | Total power-on time · today's usage · 14-day daily history |
+| **Surface tests** | Read, write, write + read, refresh, reinitialize, disk repair and Quick Fix of bad sectors · live block view with speed · list of the files on bad sectors · several drives at once (Windows and Linux) |
 | **Self-tests** | Short and extended SMART tests with progress and result history |
 | **Desktop** | Tray / menu-bar temperature of the hottest, the default or every disk · always-on-top floating widget with one or several disks · start at login · custom disk names |
 | **Windows** | Temperatures inside the taskbar · health badges and disk-type pictures on drives in File Explorer |
@@ -167,8 +168,9 @@ Reading SMART data requires administrator rights, but a desktop app shouldn't ru
 
 ## Privacy and safety
 
-- **Read-only.** Disk Guardian only reads information from your disks. The only thing it ever asks a drive to do
-  is run a SMART self-test, and only when you start one. The test runs inside the drive.
+- **Read-only until you decide otherwise.** Monitoring only reads information from your disks. Something is written only
+  when you start a test or repair that says so: the flash drive tests and the surface tests that write. Surface tests
+  that write need administrator approval every time.
 - **No telemetry.** There are no accounts, analytics or ads. The only network request is the update check,
   which downloads [`updates.json`](updates.json) from this repository. You can turn it off in **Settings → Updates**.
 - **Verified updates.** Every release ships a `SHA256SUMS.txt` signed with the project's Ed25519 key. The app
@@ -251,6 +253,27 @@ The GNOME panel extension needs GNOME 45 or newer; other desktops use the tray i
 </details>
 
 ## Changelog
+
+### 1.7.0
+
+- **Surface test** for hard disks, SSDs and USB drives (Windows and Linux), in its own window with seven tests:
+  - *Read test*: checks that every sector can be read and measures the speed of every block.
+  - *Write* and *Write + read*: overwrite the drive with a pattern, the second one also reads it back and compares.
+  - *Read + write + read*: refreshes weak areas and old data and keeps your files. The optional extensive refresh writes
+    every block twice; a power failure during it destroys data.
+  - *Reinitialize the disk surface*: overwrites everything 1 to 10 times and leaves an empty drive.
+  - *Disk repair* and *Quick Fix*: read bad sectors again to save their data, then rewrite them so the drive replaces
+    them. Sectors that stay unreadable are overwritten with zeros. Quick Fix repairs only the known bad sectors, their
+    surroundings and the partition table area, in seconds to minutes instead of hours.
+- After a repair, the files on the bad sectors are listed as damaged or saved (NTFS on Windows, ext2/3/4 on Linux). Every
+  user of the computer can see this list.
+- Live view of the surface, block by block: fast, slow, unreadable, repaired. With position and first sector of each bad area.
+- Options: part of the drive, order of the blocks (forward, backward, random, from both ends), test pattern, overwrite
+  cycles, stop after a number of bad areas. Several drives can be tested at once.
+- Faster reading of SSDs: two requests at a time instead of one.
+- Safety: tests that write need administrator approval, tests that delete all data also ask to type DELETE. The system
+  drive, RAID members and write-protected drives can only be read. Back up important files before any test that writes.
+- Repaired sectors lower the health score a little until the next clean read test.
 
 ### 1.6.2
 

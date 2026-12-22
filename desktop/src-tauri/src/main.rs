@@ -23,6 +23,7 @@ mod app;
 mod collector;
 #[cfg(windows)]
 mod explorer;
+mod files;
 mod flashtest;
 #[cfg(target_os = "linux")]
 mod linux;
@@ -30,6 +31,7 @@ mod paths;
 mod perf;
 mod raid;
 mod service;
+mod surface;
 #[cfg(windows)]
 mod taskbar;
 mod tray_icon;
@@ -51,6 +53,15 @@ fn main() {
         std::process::exit(if r.is_ok() { 0 } else { 1 });
     } else if has("--uninstall-service") {
         std::process::exit(if service::uninstall().is_ok() { 0 } else { 1 });
+    } else if let Some(i) = args.iter().position(|a| a == "--authorize") {
+        // from the app, through the administrator prompt: a test that writes to a drive
+        #[cfg(debug_assertions)] // development: the private data folder, see start_write_test
+        if let Some(dir) = args.get(i + 2) {
+            let bytes = (0..dir.len() / 2).filter_map(|k| u8::from_str_radix(dir.get(k * 2..k * 2 + 2)?, 16).ok()).collect();
+            std::env::set_var("DISKGUARDIAN_DATA_DIR", String::from_utf8(bytes).unwrap_or_default());
+        }
+        let r = collector::authorize(args.get(i + 1).map(String::as_str).unwrap_or(""));
+        std::process::exit(if r.is_ok() { 0 } else { 1 });
     } else if has("--clear-explorer") {
         #[cfg(windows)]
         explorer::clear_all();

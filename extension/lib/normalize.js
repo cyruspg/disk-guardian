@@ -602,6 +602,8 @@ export function normalizeDisk(rd) {
         d.kind = 'raid';
     }
     d.read_test = rd.read_test ?? null;
+    // what a sector repair could do: {blocked, size, areas, smart} (collector.rs repair_info)
+    d.repair = rd.repair && typeof rd.repair === 'object' ? rd.repair : null;
     d.flash_tests = rd.flash_tests && typeof rd.flash_tests === 'object' ? rd.flash_tests : {};
     d.test_log = Array.isArray(rd.test_log) ? rd.test_log : [];
     d.test_volume = rd.test_volume ?? null;
@@ -660,6 +662,10 @@ export function windowsChecks(d, all = false) {
     if (rt && !rt.running && !rt.error && rt.errors > 0) {
         add('critical', 'readtest_errors', {count: rt.errors});
         ded += 50;
+    } else if (rt && !rt.running && !rt.error && rt.repaired > 0) {
+        // until the next test shows the drive clean
+        add('warning', 'readtest_repaired', {count: rt.repaired});
+        ded += 10;
     }
     return {issues, ded};
 }
@@ -684,7 +690,7 @@ function bySeverity(a, b) {
 
 /** SMART health plus the Windows checks. */
 export function withWindowsChecks(h, d) {
-    if (!d.windows)
+    if (!d.windows && !d.read_test) // the surface test counts on every system
         return h;
     const extra = windowsChecks(d);
     if (!extra.issues.length)

@@ -8,7 +8,8 @@ import {getLanguageTag} from '../lib/i18n.js';
 import {ABOUT, ABOUT_DESCRIPTION, aboutDate} from '../lib/about.js';
 import {initUpdates, updatesPage, bindUpdatesPage, refresh as refreshUpdates} from './updates.js';
 import {startPerf, perfBody, perfId} from './perf.js';
-import {flashCards, flashTests, speedMap, confirmAsk} from './flash.js';
+import {flashCards, flashTests, confirmAsk} from './flash.js';
+import {surfacePanel, openSurface, updateSurface, initSurface} from './surface.js';
 import {EVENTS, ACTIONS, alertOn, emailReady, checkAlerts, initAlerts, testAlert, sendTestMail} from './alerts.js';
 
 const SEVERITY_ICON = {critical: 'error', warning: 'warning', info: 'info'};
@@ -593,33 +594,9 @@ function smartView(d) {
 
 // ------------------------------------------------------------------ one disk: self-tests
 
-function readTestPanel(d) {
-    if (!d.read_test_supported)
-        return '';
-    const rt = d.read_test;
-    const busy = Object.values(d.flash_tests ?? {}).some(x => x?.running);
-    return `<section class="card">
-        <header class="chart-head"><h3>${esc(_('Read test'))}</h3></header>
-        <p class="muted">${esc(_('Reads the whole drive and finds unreadable areas. Read only: your files are not changed. Takes a few minutes per 10 GB.'))}</p>
-        ${rt?.running ? `<div class="running"><b>${esc(_('Reading… {p}%', {p: fmt.num(rt.progress ?? 0, 1)}))}${rt.errors ? ` — ${esc(_('{n} unreadable areas', {n: fmt.num(rt.errors)}))}` : ''}</b>
-          <span class="bar"><i class="fill-${rt.errors ? 'crit' : 'good'}" style="inline-size:${Number(rt.progress) || 0}%"></i></span>
-          <span class="muted bidi-auto">${esc(fmt.bytes(rt.done))} / ${esc(fmt.bytes(rt.total))}${rt.avg_mbps ? ` · ${esc(_('{v} MB/s', {v: fmt.num(rt.avg_mbps, 1)}))}` : ''}</span></div>` : ''}
-        <div class="btn-row">${rt?.running
-            ? `<button class="btn btn-pill" data-req='${esc(JSON.stringify({action: 'readtest_abort', disk: d.key}))}'>${icon('stop')}${esc(_('Stop'))}</button>`
-            : `<button class="btn btn-primary btn-pill" ${busy ? 'disabled' : ''} data-req='${esc(JSON.stringify({action: 'readtest', disk: d.key}))}'>${esc(_('Start read test'))}<span class="btn-dot">${icon('play')}</span></button>`}</div>
-        ${speedMap(rt)}
-        ${rt && !rt.running ? `<div class="kv-grid">
-            ${kv(_('Last run'), readTestSummary(d)[0], readTestSummary(d)[2])}
-            ${kv(_('Average speed'), rt.avg_mbps ? _('{v} MB/s', {v: fmt.num(rt.avg_mbps, 1)}) : null)}
-            ${kv(_('Slowest'), rt.min_mbps ? _('{v} MB/s', {v: fmt.num(rt.min_mbps, 1)}) : null)}
-            ${typeof rt.slow === 'number' ? kv(_('Slow areas'), fmt.num(rt.slow), rt.slow > 5 ? 'warning' : null) : ''}
-            ${kv(_('Last update'), fmt.ago(rt.finished))}</div>` : ''}
-      </section>`;
-}
-
 function testsView(d) {
     if (d.kind === 'flash')
-        return `${diskHead(d)}${flashTests(d, readTestPanel)}`;
+        return `${diskHead(d)}${flashTests(d, surfacePanel)}`;
     const st = d.self_test ?? {};
     // ssacli (Windows RAID) cannot start a self-test; a RAID logical drive has none
     const canTest = d.smart?.available && !d.smart?.standby && !st.running && d.raid_member?.source !== 'ssacli' && !d.raid;
@@ -642,7 +619,7 @@ function testsView(d) {
           <div class="dots" aria-hidden="true">${Array.from({length: 40}, (_x, i) => `<i class="${i < Math.round(done / 2.5) ? 'on' : ''}"></i>`).join('')}</div>
         </section>` : ''}
       ${lr ? `<p class="pad ${lr.ok ? 'muted' : 't-warn'}">${esc(_('Last request: {r}', {r: `${lr.action}${lr.type ? ` (${lr.type})` : ''} — ${lr.ok ? _('accepted') : _('rejected')} · ${fmt.ago(lr.at)}`}))}</p>` : ''}
-      ${readTestPanel(d)}
+      ${surfacePanel(d)}
       <section class="card"><header class="chart-head"><h3>${esc(_('Self-tests'))}</h3></header>${tests.length ? `<div class="table-wrap"><table class="table">
           <thead><tr><th>${esc(_('Type'))}</th><th>${esc(_('Result'))}</th><th>${esc(_('At hour'))}</th></tr></thead><tbody>
           ${tests.map(t => `<tr><td>${esc(t.type ?? '—')}</td>
@@ -1187,6 +1164,7 @@ function renderAll() {
     renderStatus();
     renderBanner();
     renderView();
+    updateSurface();
 }
 
 async function refreshState() {
@@ -1253,6 +1231,9 @@ function bind() {
             return openSettings('disks');
         if (t.closest('[data-testall]'))
             return testAll();
+        const sf = t.closest('[data-surface]');
+        if (sf)
+            return openSurface(selected, sf.dataset.surface);
         const r = t.closest('[data-req]');
         if (r && !r.disabled) {
             if (r.dataset.confirm && !await confirmAsk(r.dataset.confirm, r.dataset.confirmOk, Boolean(r.dataset.confirmDanger)))
@@ -1309,6 +1290,7 @@ async function init() {
     if (v && VIEWS.includes(v[1]))
         view = v[1];
     bind();
+    initSurface({settings, disks});
     initUpdates({settings, platform, openUpdates});
     initAlerts({settings, platform, disks});
     startPerf(() => shownDisks().map(perfId), perfTick);
