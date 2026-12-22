@@ -274,7 +274,7 @@
   "platforms": {
     "linux": {
       "version": "1.8.0",
-      "mandatory": false,
+      "mandatory": true,
       "downloads": {
         "appimage-aarch64": {
           "file": "Disk-Guardian-Linux-aarch64.AppImage"
@@ -298,7 +298,7 @@
     },
     "macos": {
       "version": "1.8.0",
-      "mandatory": false,
+      "mandatory": true,
       "downloads": {
         "dmg-aarch64": {
           "file": "Disk-Guardian-macOS-aarch64.dmg"
@@ -316,7 +316,7 @@
     },
     "windows": {
       "version": "1.8.0",
-      "mandatory": false,
+      "mandatory": true,
       "downloads": {
         "installer-arm64": {
           "file": "Disk-Guardian-Windows-Setup-arm64.exe"
