@@ -32,6 +32,8 @@ const SMART_INTERVAL_TESTING: u64 = 45;
 const SMART_TEMP_INTERVAL: u64 = if cfg!(target_os = "linux") { 30 } else { 15 };
 /// daily power-on hours / bytes written kept for the usage chart
 const DAILY_KEEP_DAYS: usize = 31;
+/// temperature reads of a disk that is being benchmarked: is it getting too hot?
+const BENCH_TEMP_INTERVAL: u64 = 5;
 const DISCOVER_INTERVAL: u64 = 60;
 const HISTORY_SAMPLE: u64 = 60;
 const HISTORY_KEEP: u64 = 24 * 3600;
@@ -314,6 +316,9 @@ struct ScanReq {
     wake_first: bool,
     /// also read NVMe identify data (once per disk)
     identify: bool,
+    /// ask a self-encrypting drive for its state (unlock.rs), once per disk; Windows
+    /// disk number
+    tcg: Option<Option<u32>>,
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     btrfs_mounts: Vec<String>,
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
@@ -349,6 +354,8 @@ struct ScanResult {
     woke: bool,
     /// Some(..) when identify was attempted
     identify: Option<Option<Value>>,
+    /// Some(..) when it was asked
+    tcg: Option<Value>,
     btrfs: Option<Value>,
     secs: u64,
     /// the data came from the Windows storage driver, not smartctl
@@ -366,7 +373,7 @@ fn scan_io(sc: &Smartctl, r: ScanReq) -> ScanResult {
     let dt = r.dev_type.as_deref();
     let native_result = |js: Value, id: Option<Value>, tried: Vec<String>| ScanResult {
         path: r.path.clone(), rc: 0, js, tried, found: None, woke: false,
-        identify: r.identify.then_some(id), btrfs: None, secs: started.elapsed().as_secs(), native: true,
+        identify: r.identify.then_some(id), tcg: r.tcg.map(|n| crate::unlock::check(path, n, true)), btrfs: None, secs: started.elapsed().as_secs(), native: true,
     };
     if r.native_first {
         if let Some((js, id)) = native_nvme(&r) {
@@ -405,6 +412,9 @@ fn scan_io(sc: &Smartctl, r: ScanReq) -> ScanResult {
     }
     let nvme = js.pointer("/device/protocol").and_then(Value::as_str) == Some("NVMe");
     let identify = (ok && r.identify && nvme).then(|| sc.nvme_identify(path, found.as_deref().or(dt)));
+    // smartctl reached the drive as what it is: a USB case that only guesses is left alone
+    let ata = js.pointer("/device/protocol").and_then(Value::as_str) == Some("ATA");
+    let tcg = r.tcg.filter(|_| ok && (nvme && !r.usb || ata)).map(|n| crate::unlock::check(path, n, nvme));
     #[cfg(target_os = "linux")]
     let btrfs = ok.then(|| {
         Value::Array(if crate::linux::has_btrfs() {
@@ -415,7 +425,7 @@ fn scan_io(sc: &Smartctl, r: ScanReq) -> ScanResult {
     });
     #[cfg(not(target_os = "linux"))]
     let btrfs = None;
-    ScanResult { path: r.path.clone(), rc, js, tried, found, woke, identify, btrfs, secs: started.elapsed().as_secs(), native: false }
+    ScanResult { path: r.path.clone(), rc, js, tried, found, woke, identify, tcg, btrfs, secs: started.elapsed().as_secs(), native: false }
 }
 
 fn messages(js: &Value) -> String {
@@ -720,9 +730,16 @@ fn take_request(p: &Path) -> Option<Value> {
 /// (UAC / polkit), hands a request that writes to a drive to the collector.
 pub fn authorize(hex: &str) -> Result<(), String> {
     let bytes: Vec<u8> = (0..hex.len() / 2).filter_map(|i| u8::from_str_radix(hex.get(i * 2..i * 2 + 2)?, 16).ok()).collect();
-    let req: Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+    let mut req: Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
     if req["action"] != "surface" {
         return Err("not a surface test".into());
+    }
+    // a drive password must not be in the command line, which other programs can read
+    if let Some(file) = req["secret_file"].as_str().map(PathBuf::from) {
+        let ok = fs::symlink_metadata(&file).is_ok_and(|m| m.is_file() && m.len() <= 1024);
+        let secret = if ok { fs::read_to_string(&file).map_err(|e| e.to_string())? } else { return Err("no secret".into()) };
+        req["options"]["secret"] = json!(secret);
+        req["secret_file"] = Value::Null;
     }
     let dir = paths::authorized_dir();
     // under another name first: the collector must not see half a file
@@ -737,6 +754,14 @@ fn atomic_write(path: &Path, text: &str) -> std::io::Result<()> {
 }
 
 // ------------------------------------------------------------------ disks
+
+/// What a request is going to do to a disk.
+#[derive(Clone, Copy, PartialEq)]
+enum Change {
+    Repair,
+    Wipe,
+    Unlock,
+}
 
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 struct Disk {
@@ -762,6 +787,8 @@ struct Disk {
     /// NVMe identify data (static, read once)
     identify: Option<Value>,
     identify_tried: bool,
+    /// a self-encrypting drive: {kind, enabled, locked, psid}; null for others
+    tcg: Option<Value>,
     // Linux (lsblk / sysfs): block info, file systems, partition layout, btrfs
     block: Value,
     filesystems: Value,
@@ -793,7 +820,7 @@ impl Disk {
             smart_updated: None, smart_checked: None, next_scan: 0, error: None, error_detail: None,
             standby: false, temp: None, temp_source: None, temp_updated: None, last_temp_read: 0,
             last_request: None, last_test_request: 0, wake_failed: 0,
-            identify: None, identify_tried: false,
+            identify: None, identify_tried: false, tcg: None,
             block: Value::Null, filesystems: json!([]), partitions: Value::Null, btrfs: json!([]),
             knames: HashSet::new(), btrfs_mounts: Vec::new(), hwmon: None, last_hwmon: 0,
             scanning: false, native: false, member: None, external: false, volume: false, synthetic: false,
@@ -1023,10 +1050,14 @@ fn native_disks() -> Option<Vec<Value>> {
 
 /// Max SMART reads at the same time (each on a different disk).
 const PARALLEL_SCANS: usize = 4;
+/// Max temperature reads at the same time; a disk that is being benchmarked never waits.
+const PARALLEL_TEMPS: usize = 8;
 /// Windows: how often the native disk list is checked for added / removed disks.
 const NATIVE_POLL: u64 = 3;
 /// Windows: how often the PowerShell query (health, event log) runs again.
 const PS_INTERVAL: u64 = 60;
+/// ... while a disk does not answer: every query waits for it, and keeps it busy.
+const PS_INTERVAL_STUCK: u64 = 600;
 
 /// How often the RAID controllers are asked again (disks behind them, ssacli data).
 const RAID_INTERVAL: u64 = 300;
@@ -1045,12 +1076,24 @@ fn sd_letters(mut n: i64) -> String {
     String::from_utf8(s).unwrap_or_default()
 }
 
+/// The mount points in a /proc/<pid>/mountinfo (blanks are written as \040 there).
+fn mount_points(text: &str) -> HashSet<String> {
+    text.lines().filter_map(|l| l.split(' ').nth(4))
+        .map(|m| m.replace("\\040", " ").replace("\\011", "\t").replace("\\012", "\n").replace("\\134", "\\"))
+        .collect()
+}
+
 pub struct Collector {
     cfg: Config,
     smartctl: Smartctl,
     /// merged Windows disk list (native + PowerShell)
     win_disks: Vec<Value>,
     win_native: Vec<Value>,
+    /// Windows: the running `smartctl --scan`, and what the last one found
+    scan_job: Option<thread::JoinHandle<Vec<(String, Option<String>)>>>,
+    /// temperature reads that are running: path -> worker
+    temp_jobs: HashMap<String, thread::JoinHandle<Value>>,
+    scan_found: Vec<(String, Option<String>)>,
     win_ps: Vec<Value>,
     win_ps_last: u64,
     win_hw: Vec<Value>,
@@ -1073,6 +1116,7 @@ pub struct Collector {
     present: HashSet<String>,
     disks: HashMap<String, Disk>,
     history: History,
+    smart_log: crate::smartlog::SmartLog,
     wake: HashSet<String>,
     last_refresh: u64,
     started: u64,
@@ -1090,6 +1134,9 @@ impl Collector {
             smartctl: Smartctl { exe },
             win_disks: Vec::new(),
             win_native: Vec::new(),
+            scan_job: None,
+            temp_jobs: HashMap::new(),
+            scan_found: Vec::new(),
             win_ps: Vec::new(),
             win_ps_last: 0,
             win_hw: Vec::new(),
@@ -1104,6 +1151,7 @@ impl Collector {
             present: HashSet::new(),
             disks: HashMap::new(),
             history: History::load(),
+            smart_log: crate::smartlog::SmartLog::new(paths::smart_log_dir()),
             wake: HashSet::new(),
             last_refresh: 0,
             started: now(),
@@ -1141,7 +1189,7 @@ impl Collector {
         #[allow(unreachable_code)]
         self.refresh_native();
         self.poll_windows(false);
-        let mut found = self.smartctl.scan();
+        let mut found = self.scan_disks();
         // Windows: disks smartctl --scan does not list (some USB bridges, RAID / RST
         // setups) are still physical drives Windows knows: /dev/sdX = PhysicalDriveN,
         // and the SMART read probes the -d type. Devices smartctl names otherwise
@@ -1177,6 +1225,39 @@ impl Collector {
         }
     }
 
+    /// `smartctl --scan`. On Windows it asks every drive: one that does not answer holds it
+    /// up for a minute, so it runs on its own thread. Until it is done, the last result
+    /// counts, and `discover` adds the disks Windows knows.
+    fn scan_disks(&mut self) -> Vec<(String, Option<String>)> {
+        if !cfg!(windows) {
+            return self.smartctl.scan();
+        }
+        // with a drive that is known not to answer, waiting is no use
+        let limit = if self.win_native.iter().any(|d| d["stuck"] == true) { 0 } else { 5 };
+        for (last, wait) in [(false, 0u64), (true, limit)] {
+            let sc = self.smartctl.clone();
+            let job = self.scan_job.get_or_insert_with(|| thread::spawn(move || sc.scan()));
+            let started = Instant::now();
+            while !job.is_finished() && started.elapsed().as_secs() < wait {
+                thread::sleep(Duration::from_millis(20));
+            }
+            if !job.is_finished() {
+                continue;
+            }
+            // empty: a failed scan
+            let found = self.scan_job.take().and_then(|h| h.join().ok()).unwrap_or_default();
+            if !found.is_empty() {
+                self.scan_found = found;
+                if last {
+                    return self.scan_found.clone();
+                }
+            }
+        }
+        // an old result: without the disks that are gone
+        let here: HashSet<i64> = self.win_native.iter().filter_map(|x| x["number"].as_i64()).collect();
+        self.scan_found.iter().filter(|f| here.is_empty() || sd_index(&f.0).map_or(true, |n| here.contains(&n))).cloned().collect()
+    }
+
     /// Windows disk numbers / drive letters / event log come from PowerShell, which can
     /// take a long time on some systems: it runs on its own thread and the result is
     /// picked up later. `wait`: block until it is done (`--once`).
@@ -1201,6 +1282,10 @@ impl Collector {
     }
 
     fn poll_windows(&mut self, wait: bool) {
+        // the query asks every disk: a drive that is being unlocked is not disturbed
+        if self.win_job.is_none() && self.jobs.values().any(|(kind, st, _)| *kind == "unlock" && st.lock().unwrap()["running"] == true) {
+            return;
+        }
         if !cfg!(windows) {
             return;
         }
@@ -1218,7 +1303,7 @@ impl Collector {
             }
             return;
         }
-        if self.win_job.is_some() || (!wait && now().saturating_sub(self.win_ps_last) < PS_INTERVAL) {
+        if self.win_job.is_some() || (!wait && now().saturating_sub(self.win_ps_last) < if self.win_native.iter().any(|d| d["stuck"] == true) { PS_INTERVAL_STUCK } else { PS_INTERVAL }) {
             return;
         }
         self.win_ps_last = now();
@@ -1388,6 +1473,13 @@ impl Collector {
             wake_failed: d.wake_failed,
             wake_first: self.cfg.wake_for_first_scan,
             identify: !d.identify_tried,
+            tcg: if d.tcg.is_some() || d.member.is_some() || d.volume || d.synthetic {
+                None
+            } else if cfg!(windows) {
+                self.windows_info(d)["number"].as_u64().and_then(|n| u32::try_from(n).ok()).map(Some)
+            } else {
+                Some(None)
+            },
             btrfs_mounts: d.btrfs_mounts.clone(),
             knames: d.knames.clone(),
             // only NVMe is read through the driver: never ask a (maybe sleeping) hard disk
@@ -1411,7 +1503,7 @@ impl Collector {
 
     /// Store the result of a SMART read (worker thread -> main loop).
     fn apply_scan(&mut self, r: ScanResult) {
-        let ScanResult { path, rc, js, tried, found, woke, identify, btrfs, secs, native } = r;
+        let ScanResult { path, rc, js, tried, found, woke, identify, tcg, btrfs, secs, native } = r;
         let path = path.as_str();
         if secs >= 20 {
             log(&format!("{path}: SMART read took {secs} s"));
@@ -1459,6 +1551,7 @@ impl Collector {
         }
         let (poh, written) = poh_written(&js);
         d.raw = Some(js);
+        let old_key = d.key.clone();
         d.classify();
         if let Some(b) = btrfs {
             d.btrfs = b;
@@ -1470,8 +1563,28 @@ impl Collector {
             }
             d.identify = id.or(d.identify.take());
         }
+        d.tcg = tcg.or(d.tcg.take());
         let key = d.key.clone();
         self.history.note_daily(&key, poh, written);
+        // a disk without a serial number is only known by its place: another one may take it
+        if let Some(js) = d.raw.as_ref().filter(|_| key != d.path) {
+            self.smart_log.note(&key, js, t, &day_of(t), (poh, written), self.history.minmax(&key));
+        }
+        self.move_tests(&old_key, &key);
+    }
+
+    /// The first SMART read gave a disk its serial number as key (or fix_keys did): a test
+    /// that was started before goes on under the new one.
+    fn move_tests(&mut self, old: &str, new: &str) {
+        if old == new {
+            return;
+        }
+        if let Some(t) = self.jobs.remove(old) {
+            self.jobs.insert(new.to_string(), t);
+        }
+        if let Some(t) = self.read_tests.remove(old) {
+            self.read_tests.insert(new.to_string(), t);
+        }
     }
 
     fn temp_tick(&mut self, force: bool) {
@@ -1494,30 +1607,46 @@ impl Collector {
                 d.standby = false;
             }
         }
+        self.take_temps();
         let (hdd_interval, temp_interval) = (self.cfg.hdd_temp_interval, SMART_TEMP_INTERVAL);
-        let due: Vec<(String, Option<String>)> = self.disks.values()
+        let mut due: Vec<(String, Option<String>, bool)> = self.disks.values()
             // until the first SMART read is done (it brings the temperature too) a disk
-            // may still need its -d type probed: a plain read could hang the main loop
-            .filter(|d| d.smart_updated.is_some() && !d.scanning && !d.external && !d.volume && !self.erasing(&d.key))
+            // may still need its -d type probed: a plain read could take long
+            .filter(|d| d.smart_updated.is_some() && !d.scanning && !self.temp_jobs.contains_key(&d.path) && !d.external && !d.volume && !self.erasing(&d.key))
             .filter(|d| !(d.temp_source == Some("hwmon") && d.temp_updated.is_some_and(|u| t.saturating_sub(u) < 60)))
             .filter(|d| {
-                let interval = if d.media == "hdd" { hdd_interval } else { temp_interval };
+                let interval = if self.benchmarking(&d.key) { BENCH_TEMP_INTERVAL } else if d.media == "hdd" { hdd_interval } else { temp_interval };
                 force || t.saturating_sub(d.last_temp_read) >= interval
             })
-            .map(|d| (d.path.clone(), d.dev_type.clone()))
+            .map(|d| (d.path.clone(), d.dev_type.clone(), self.benchmarking(&d.key)))
             .collect();
-        for (path, dev_type) in due {
+        due.sort_by_key(|x| !x.2);
+        // one worker per disk: a disk that takes long to answer holds up neither the others
+        // nor the main loop (requests, the live numbers of a benchmark, the state file)
+        for (path, dev_type, bench) in due {
+            if self.temp_jobs.len() >= PARALLEL_TEMPS && !bench {
+                break;
+            }
             #[cfg(windows)]
             let native = self.disks.get(&path).filter(|d| d.native).map(|d| self.windows_info(d)["number"].as_i64());
             #[cfg(not(windows))]
             let native: Option<Option<i64>> = None;
-            let js = match native {
+            let (sc, dev) = (self.smartctl.clone(), path.clone());
+            self.temp_jobs.insert(path, thread::spawn(move || match native {
                 #[cfg(windows)]
-                Some(n) => n.and_then(|n| crate::windisk::nvme_read(n, &path)).map(|r| r.0).unwrap_or(Value::Null),
+                Some(n) => n.and_then(|n| crate::windisk::nvme_read(n, &dev)).map(|r| r.0).unwrap_or(Value::Null),
                 #[cfg(not(windows))]
                 Some(_) => Value::Null,
-                None => self.smartctl.run(&["-A", "-n", "standby"], dev_type.as_deref(), crate::raid::smart_dev(&path), 30).1,
-            };
+                None => sc.run(&["-A", "-n", "standby"], dev_type.as_deref(), crate::raid::smart_dev(&dev), 30).1,
+            }));
+        }
+    }
+
+    /// Stores the temperatures that the workers of temp_tick have read by now.
+    fn take_temps(&mut self) {
+        let done: Vec<String> = self.temp_jobs.iter().filter(|(_, h)| h.is_finished()).map(|(p, _)| p.clone()).collect();
+        for path in done {
+            let Some(js) = self.temp_jobs.remove(&path).and_then(|h| h.join().ok()) else { continue };
             let standby = is_standby(&messages(&js));
             let temp = temp_from(&js);
             let Some(d) = self.disks.get_mut(&path) else { continue };
@@ -1600,8 +1729,9 @@ impl Collector {
                 continue;
             }
             if let Some(d) = self.disks.get_mut(&path) {
-                d.key = serial;
+                let old = std::mem::replace(&mut d.key, serial.clone());
                 self.dirty = true;
+                self.move_tests(&old, &serial);
             }
         }
     }
@@ -1641,6 +1771,13 @@ impl Collector {
             match (admin, req["disks"].as_array().map(Vec::as_slice)) {
                 (true, Some([d])) => self.start_erase(d["key"].as_str().unwrap_or(""), d["size"].as_u64(), req["options"]["method"].as_str().unwrap_or("")),
                 _ => log("secure erase refused: needs an administrator and exactly one drive"),
+            }
+            return;
+        }
+        if name == "unlock" {
+            match (admin, req["disks"].as_array().map(Vec::as_slice)) {
+                (true, Some([d])) => self.start_unlock(d["key"].as_str().unwrap_or(""), d["size"].as_u64(), &req["options"]),
+                _ => log("unlocking refused: needs an administrator and exactly one drive"),
             }
             return;
         }
@@ -1686,9 +1823,13 @@ impl Collector {
                 };
                 self.start_flash_test(req.get("disk").and_then(Value::as_str).unwrap_or(""), kind);
             }
+            "bench" => {
+                let kind = if req["type"] == "sustain" { "sustain" } else { "bench" };
+                self.start_bench(req["disk"].as_str().unwrap_or(""), kind, req["runs"].as_u64().unwrap_or(3).clamp(1, 5));
+            }
             "flashtest_abort" => {
                 // a secure erase cannot be stopped: the drive goes on by itself
-                if let Some((_, _, stop)) = self.jobs.get(req.get("disk").and_then(Value::as_str).unwrap_or("")).filter(|j| j.0 != "erase") {
+                if let Some((_, _, stop)) = self.jobs.get(req.get("disk").and_then(Value::as_str).unwrap_or("")).filter(|j| !matches!(j.0, "erase" | "unlock")) {
                     stop.store(true, Ordering::SeqCst);
                 }
             }
@@ -1739,10 +1880,15 @@ impl Collector {
     /// The disk a write test was asked for: exactly one device has this key and it still
     /// has the size the user saw (cheap USB sticks share serial numbers).
     /// `wipe`: everything on it is going to be deleted.
-    fn write_target(&self, key: &str, size: Option<u64>, wipe: bool) -> Result<(String, Option<u32>, u64), &'static str> {
+    fn write_target(&self, key: &str, size: Option<u64>, what: Change) -> Result<(String, Option<u32>, u64), &'static str> {
         let mut found: Option<(String, Option<u32>, u64)> = None;
         for d in self.disks.values().filter(|d| d.key == key) {
-            if let Some(why) = if wipe { self.wipe_blocked(d) } else { self.repair_blocked(d) } {
+            let blocked = match what {
+                Change::Repair => self.repair_blocked(d),
+                Change::Wipe => self.wipe_blocked(d),
+                Change::Unlock => self.unlock_blocked(d),
+            };
+            if let Some(why) = blocked {
                 return Err(why);
             }
             let (dev, total) = self.read_test_target(d).ok_or("unsupported")?;
@@ -1758,7 +1904,7 @@ impl Collector {
         }
         let f = found.ok_or("not found")?;
         #[cfg(windows)]
-        if wipe && f.1.is_some_and(crate::windisk::pooled) {
+        if what != Change::Repair && f.1.is_some_and(crate::windisk::pooled) {
             return Err("part of a storage pool or dynamic disk");
         }
         if size.is_some_and(|s| s != f.2) {
@@ -1789,7 +1935,7 @@ impl Collector {
         }
         let Some(d) = self.disks.values().find(|d| d.key == key) else { return };
         let target = if mode.writes() || fix {
-            self.write_target(key, size, mode.destroys())
+            self.write_target(key, size, if mode.destroys() { Change::Wipe } else { Change::Repair })
         } else {
             self.read_test_target(d).map(|(dev, total)| (dev, None, total)).ok_or("no readable device")
         };
@@ -1817,6 +1963,17 @@ impl Collector {
 
     /// Why bad sectors of this disk cannot be repaired, or None.
     fn repair_blocked(&self, d: &Disk) -> Option<&'static str> {
+        self.system_blocked(d).or_else(|| {
+            if self.read_test_target(d).is_none() {
+                return Some("unsupported"); // its size is not known
+            }
+            let ro = if cfg!(windows) { self.windows_info(d)["writable"] == false } else { d.block["ro"] == true };
+            ro.then_some("readonly")
+        })
+    }
+
+    /// Why nothing at all may be written to this disk, or None.
+    fn system_blocked(&self, d: &Disk) -> Option<&'static str> {
         if d.member.is_some() || d.volume || d.synthetic {
             return Some("raid"); // the controller does it, from its copy of the data
         }
@@ -1830,21 +1987,27 @@ impl Collector {
             if w["volumes"].as_array().into_iter().flatten().any(|v| v["letter"].as_str().is_some_and(|l| l.to_uppercase() == sys)) {
                 return Some("system");
             }
-            return (w["writable"] == false).then_some("readonly");
+            return None;
         }
         // other mounted volumes: the repair reports "busy" (O_EXCL)
         let system = d.filesystems.as_array().into_iter().flatten()
             .flat_map(|f| f["mounts"].as_array().into_iter().flatten().filter_map(Value::as_str))
             .any(|m| matches!(m, "/" | "/boot" | "/boot/efi" | "/efi" | "/usr" | "/var" | "/home"));
-        if system { Some("system") } else { (d.block["ro"] == true).then_some("readonly") }
+        system.then_some("system")
     }
 
     /// Why this disk must not be emptied, or None: also a disk that only holds the boot
     /// partition (often without a drive letter) is needed to start the computer.
     fn wipe_blocked(&self, d: &Disk) -> Option<&'static str> {
-        if let Some(why) = self.repair_blocked(d) {
-            return Some(why);
-        }
+        self.repair_blocked(d).or_else(|| self.boot_blocked(d))
+    }
+
+    /// The same, for a disk that is write-protected or locked itself.
+    fn unlock_blocked(&self, d: &Disk) -> Option<&'static str> {
+        self.system_blocked(d).or_else(|| self.boot_blocked(d))
+    }
+
+    fn boot_blocked(&self, d: &Disk) -> Option<&'static str> {
         #[cfg(windows)]
         {
             let n = self.windows_info(d)["number"].as_u64().and_then(|n| u32::try_from(n).ok());
@@ -1893,7 +2056,7 @@ impl Collector {
         let (Some(method), Some(_), false, true) = (method, size, info.is_null(), info["blocked"].is_null()) else {
             return log(&format!("secure erase refused on {key}: {}", info["blocked"]));
         };
-        let (dev, disk, total) = match self.write_target(key, size, true) {
+        let (dev, disk, total) = match self.write_target(key, size, Change::Wipe) {
             Ok(t) => t,
             Err(why) => return log(&format!("secure erase refused on {key}: {why}")),
         };
@@ -1911,9 +2074,59 @@ impl Collector {
         self.dirty = true;
     }
 
+    /// The locks found on the drive (unlock.rs): {locks, blocked, size, fs, tcg}. Null
+    /// where the app could not remove any.
+    fn lock_info(&self, d: &Disk) -> Value {
+        if !cfg!(any(windows, target_os = "linux")) || d.member.is_some() || d.volume || d.synthetic {
+            return Value::Null;
+        }
+        let Some((_, size)) = self.read_test_target(d) else { return Value::Null };
+        let w = self.windows_info(d);
+        let tcg = d.tcg.clone().unwrap_or(Value::Null);
+        let readonly = if cfg!(windows) { w["writable"] == false } else { d.block["ro"] == true };
+        let bitlocker = w["volumes"].as_array().into_iter().flatten().any(|v| v["locked"] == true)
+            || d.filesystems.as_array().into_iter().flatten().any(|f| f["fstype"] == "BitLocker");
+        let locks: Vec<&str> = [("psid", tcg["enabled"] == true && tcg["psid"] == true), ("readonly", readonly), ("bitlocker", bitlocker)]
+            .into_iter().filter(|l| l.1).map(|l| l.0).collect();
+        json!({
+            "locks": locks, "blocked": if locks.is_empty() { None } else { self.unlock_blocked(d) }, "size": size, "fs": crate::unlock::file_systems(),
+            "tcg": tcg,
+        })
+    }
+
+    /// Remove a lock, and with keep = false format the drive (unlock.rs).
+    fn start_unlock(&mut self, key: &str, size: Option<u64>, o: &Value) {
+        if self.test_running(key) {
+            return log(&format!("unlocking refused on {key}: a test is running"));
+        }
+        let Some(d) = self.disks.values().find(|d| d.key == key) else { return log("unlocking refused: no such drive") };
+        let info = self.lock_info(d);
+        let lock = crate::unlock::Lock::parse(o["lock"].as_str().unwrap_or("")).filter(|l| info["locks"].as_array().is_some_and(|a| a.iter().any(|x| x == l.name())));
+        let (Some(lock), Some(_)) = (lock, size) else { return log(&format!("unlocking refused on {key}: no such lock")) };
+        let (dev, disk, total) = match self.write_target(key, size, Change::Unlock) {
+            Ok(t) => t,
+            Err(why) => return log(&format!("unlocking refused on {key}: {why}")),
+        };
+        let removable = if cfg!(windows) { self.windows_info(d)["removable"] == true } else { d.block["removable"] == true || d.path.contains("mmcblk") };
+        let job = crate::unlock::Job {
+            dev, disk, total, lock, removable,
+            keep: o["keep"] != false, // deleting has to be asked for
+            secret: o["secret"].as_str().unwrap_or("").to_string(),
+            fs: o["fs"].as_str().unwrap_or("").to_string(),
+        };
+        let st = Arc::new(Mutex::new(json!({"running": true, "started": now(), "type": "unlock", "lock": lock.name(), "keep": job.keep, "total": total})));
+        log(&format!("unlocking ({}, {}) started on {} ({key})", lock.name(), if job.keep { "keep the data" } else { "format" }, job.dev));
+        {
+            let st = st.clone();
+            thread::spawn(move || crate::unlock::unlock(&job, &st));
+        }
+        self.jobs.insert(key.to_string(), ("unlock", st, Arc::new(AtomicBool::new(false))));
+        self.dirty = true;
+    }
+
     /// The drive is erasing itself: leave it alone.
     fn erasing(&self, key: &str) -> bool {
-        self.jobs.get(key).is_some_and(|(kind, st, _)| *kind == "erase" && st.lock().unwrap()["running"] == true)
+        self.jobs.get(key).is_some_and(|(kind, st, _)| matches!(*kind, "erase" | "unlock") && st.lock().unwrap()["running"] == true)
     }
 
     /// The places known to be bad: areas of the last read test, and what the SMART logs name.
@@ -1942,7 +2155,7 @@ impl Collector {
             return;
         }
         let Some(d) = self.disks.values().find(|d| d.key == key) else { return };
-        let (dev, disk, total) = match self.write_target(key, size, false) {
+        let (dev, disk, total) = match self.write_target(key, size, Change::Repair) {
             Ok(t) => t,
             Err(why) => return log(&format!("quick fix refused on {key}: {why}")),
         };
@@ -2007,6 +2220,12 @@ impl Collector {
             let mut v = st.lock().unwrap();
             if v["running"] == true {
                 self.dirty = true;
+                if let (true, Some(temp)) = (matches!(*kind, "bench" | "sustain"), self.disks.values().find(|d| d.key == *key).and_then(|d| d.temp)) {
+                    if v["temp_start"].is_null() {
+                        v["temp_start"] = json!(temp);
+                    }
+                    v["temp_max"] = json!(v["temp_max"].as_i64().unwrap_or(temp).max(temp));
+                }
                 continue;
             }
             if v["saved"] == true {
@@ -2027,6 +2246,14 @@ impl Collector {
                     "quickfix" => json!({"verdict": result["verdict"], "blocks": result["blocks"], "recovered": result["recovered"],
                         "zeroed": result["zeroed"], "failed": result["failed"], "remaining_bytes": result["remaining_bytes"]}),
                     "erase" => json!({"verdict": result["verdict"], "method": result["method"], "checked": result["checked"]}),
+                    "unlock" => json!({"verdict": result["verdict"], "lock": result["lock"], "fs": result["fs"], "format_error": result["format_error"]}),
+                    "bench" => {
+                        let pair = |id: &str| json!([result["results"][id]["read"]["mbps"], result["results"][id]["write"]["mbps"]]);
+                        json!({"runs": result["runs"], "seq_q8": pair("seq_q8"), "seq_q1": pair("seq_q1"),
+                            "rnd_q32": pair("rnd_q32"), "rnd_q1": pair("rnd_q1"), "temp": result["temp_max"]})
+                    }
+                    "sustain" => json!({"fast": result["fast"], "steady": result["steady"], "cache": result["cache_bytes"],
+                        "written": result["written"], "temp": result["temp_max"]}),
                     "capacity" => json!({"verdict": result["verdict"], "bad": result["bad"], "written": result["written"],
                         "real": result["real_estimate"], "write": result["write_mbps"], "read": result["read_mbps"],
                         "steady": result["steady_mbps"], "cache": result["cache_bytes"]}),
@@ -2039,7 +2266,7 @@ impl Collector {
                 }
                 self.history.log_test(key, entry);
             }
-            if *kind == "erase" {
+            if matches!(*kind, "erase" | "unlock") {
                 rescan.push(key.clone());
             }
             if *kind == "quickfix" {
@@ -2057,6 +2284,7 @@ impl Collector {
         for key in rescan {
             for d in self.disks.values_mut().filter(|d| d.key == key) {
                 d.next_scan = 0;
+                d.tcg = None;
             }
         }
         for (key, fix) in fixed {
@@ -2098,17 +2326,84 @@ impl Collector {
                 consider(PathBuf::from(format!("{letter}\\")), v["free"].as_u64(), v["size"].as_u64());
             }
         } else {
-            const SYSTEM: &[&str] = &["/", "/boot", "/boot/efi", "/efi", "/home", "/usr", "/var", "/opt", "/srv", "/tmp"];
-            for f in d.filesystems.as_array().into_iter().flatten() {
-                let (size, used) = (f["size"].as_u64(), f["used"].as_u64());
-                for m in f["mounts"].as_array().into_iter().flatten().filter_map(Value::as_str) {
-                    if m.starts_with('/') && !SYSTEM.contains(&m) {
-                        consider(PathBuf::from(m), size.zip(used).map(|(s, u)| s.saturating_sub(u)), size);
-                    }
+            const SYSTEM: &[&str] = &["/", "/home", "/usr", "/var", "/opt", "/srv", "/tmp"];
+            for (m, free, size) in self.unix_volumes(d) {
+                if !SYSTEM.contains(&m.as_str()) {
+                    consider(PathBuf::from(m), Some(free), Some(size));
                 }
             }
         }
         best
+    }
+
+    /// Where the file systems of this disk are mounted. (folder, free, size)
+    fn unix_volumes(&self, d: &Disk) -> Vec<(String, u64, u64)> {
+        // systemd gives the service mounts of its own (/var/tmp, its data folder): the tests
+        // run outside, so only the mounts of the whole system count
+        let system = fs::read_to_string("/proc/1/mountinfo").map(|t| mount_points(&t)).unwrap_or_default();
+        let mut out = Vec::new();
+        for f in d.filesystems.as_array().into_iter().flatten() {
+            let (Some(size), Some(used)) = (f["size"].as_u64(), f["used"].as_u64()) else { continue };
+            for m in f["mounts"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+                if m.starts_with('/') && !m.starts_with("/boot") && m != "/efi" && m != "/etc" && (system.is_empty() || system.contains(m)) {
+                    out.push((m.to_string(), size.saturating_sub(used), size));
+                }
+            }
+        }
+        out
+    }
+
+    /// The volumes of this disk that a benchmark can use, the one with the most free space
+    /// first; also the system drive, whose files it never touches. (root, free, size)
+    fn bench_volumes(&self, d: &Disk) -> Vec<(String, u64, u64)> {
+        let mut out: Vec<(String, u64, u64)> = Vec::new();
+        if cfg!(windows) {
+            for v in self.windows_info(d)["volumes"].as_array().into_iter().flatten() {
+                if let (Some(l), Some(free), Some(size)) = (v["letter"].as_str(), v["free"].as_u64(), v["size"].as_u64()) {
+                    out.push((format!("{l}\\"), free, size));
+                }
+            }
+        } else if cfg!(target_os = "linux") {
+            out = self.unix_volumes(d);
+        }
+        // the same file system in several places: the shortest path is the clearest
+        out.sort_by_key(|v| (std::cmp::Reverse(v.1), v.0.len()));
+        out
+    }
+
+    fn benchmarking(&self, key: &str) -> bool {
+        self.jobs.get(key).is_some_and(|(kind, st, _)| matches!(*kind, "bench" | "sustain") && st.lock().unwrap()["running"] == true)
+    }
+
+    fn start_bench(&mut self, key: &str, kind: &'static str, runs: u64) {
+        if self.test_running(key) {
+            return;
+        }
+        let Some(d) = self.disks.values().find(|d| d.key == key) else { return };
+        let volumes = self.bench_volumes(d);
+        let max = volumes.first().map_or(0, |v| crate::bench::sustain_bytes(v.1, v.2));
+        let mut state = json!({"running": true, "started": now(), "progress": 0.0, "type": kind});
+        let stop = Arc::new(AtomicBool::new(false));
+        let error = match volumes.first() {
+            None => Some("no_volume"),
+            Some(v) if v.1 < crate::bench::NEEDS_FREE || (kind == "sustain" && max == 0) => Some("not enough free space"),
+            Some(_) => None,
+        };
+        if let Some(e) = error {
+            log(&format!("{kind} on {key}: {e}"));
+            state = json!({"running": false, "finished": now(), "type": kind, "error": e});
+        }
+        let st = Arc::new(Mutex::new(state));
+        if error.is_none() {
+            // the first one that takes a file is used (Linux: "/" can be read-only)
+            let roots: Vec<&String> = volumes.iter().filter(|v| v.1 >= crate::bench::NEEDS_FREE).map(|v| &v.0).collect();
+            let req = json!({"kind": kind, "roots": roots, "runs": runs, "secs": if runs == 1 { 2.0 } else { 3.0 }, "max": max});
+            log(&format!("{kind} started on {key}: {req}"));
+            let (st2, stop2) = (st.clone(), stop.clone());
+            thread::spawn(move || crate::bench::spawn(&req, &st2, &stop2));
+        }
+        self.jobs.insert(key.to_string(), (kind, st, stop));
+        self.dirty = true;
     }
 
     /// Start a flash test (`quick` = read only on the raw device, `capacity` / `speed`
@@ -2166,12 +2461,8 @@ impl Collector {
             };
             log(&format!("{kind} test started on {} ({key})", root.display()));
             st.lock().unwrap()["volume"] = json!(root.to_string_lossy());
-            if kind == "capacity" {
-                let used = size.saturating_sub(free);
-                thread::spawn(move || crate::flashtest::capacity_test(&root, free, used, &st2, &stop2));
-            } else {
-                thread::spawn(move || crate::flashtest::speed_test(&root, free, &st2, &stop2));
-            }
+            let req = json!({"kind": kind, "root": root.to_string_lossy(), "free": free, "used": size.saturating_sub(free)});
+            thread::spawn(move || crate::bench::spawn(&req, &st2, &stop2));
         }
         self.jobs.insert(key.to_string(), (kind, st, stop));
         self.dirty = true;
@@ -2301,10 +2592,14 @@ impl Collector {
                     "read_test_supported": self.read_test_target(d).is_some(),
                     "repair": self.repair_info(d),
                     "erase": self.erase_info(d),
+                    "lock": self.lock_info(d),
                     "usage": self.history.usage(&d.key, poh, written),
                     "flash_tests": self.flash_tests_state(&d.key),
                     "test_log": self.history.test_log.get(&d.key).cloned().unwrap_or(json!([])),
                     "test_volume": self.test_volume(d).map(|v| json!({"root": v.0.to_string_lossy(), "free": v.1, "size": v.2})),
+                    "bench_volume": self.bench_volumes(d).first().map(|v| json!({"root": v.0, "free": v.1, "size": v.2,
+                        "enough": v.1 >= crate::bench::NEEDS_FREE, "sustain": crate::bench::sustain_bytes(v.1, v.2)})),
+                    "smart_since": self.smart_log.since(&d.key),
                     "flash_usage": self.history.usage.get(&d.key).map(|u| json!({
                         "first_seen": u["first_seen"], "last_seen": u["last_seen"], "connections": u["connections"],
                         "written": u["written"], "read": u["read"], "counted_since": u["counted_since"],
@@ -2460,7 +2755,7 @@ pub fn run(stop: Arc<AtomicBool>) {
             }
         }
         while jobs.len() < PARALLEL_SCANS {
-            let due = c.disks.values().filter(|d| d.next_scan <= t && !d.scanning && !d.external && !d.volume && !c.erasing(&d.key)).map(|d| d.path.clone()).min();
+            let due = c.disks.values().filter(|d| d.next_scan <= t && !d.scanning && !c.temp_jobs.contains_key(&d.path) && !d.external && !d.volume && !c.erasing(&d.key)).map(|d| d.path.clone()).min();
             let Some(path) = due else { break };
             let wake = c.wake.remove(&path);
             let Some(req) = c.scan_req(&path, wake) else { break };
@@ -2517,6 +2812,54 @@ pub fn once() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A drive that answers late must not hold up the main loop nor the other drives.
+    #[test]
+    fn a_slow_temperature_read_blocks_nothing() {
+        let dir = std::env::temp_dir().join(format!("dg-slowtemp-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let answer = r#"{"temperature":{"current":41}}"#;
+        #[cfg(windows)]
+        let (name, text) = ("fake.cmd", format!("@echo off\r\necho %* | findstr sdb >nul && ping -n 4 127.0.0.1 >nul\r\necho {answer}\r\n"));
+        #[cfg(not(windows))]
+        let (name, text) = ("fake.sh", format!("#!/bin/sh\ncase \"$*\" in *sdb*) sleep 3;; esac\necho '{answer}'\n"));
+        let exe = dir.join(name);
+        fs::write(&exe, text).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&exe, fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let mut c = Collector::new(exe);
+        for p in ["/dev/sda", "/dev/sdb"] {
+            let mut d = Disk::new(p.to_string(), None);
+            d.smart_updated = Some(1);
+            c.disks.insert(p.to_string(), d);
+        }
+        // (seconds until both have a temperature, longest single call)
+        let (start, mut longest, mut fast) = (Instant::now(), Duration::ZERO, None);
+        while c.disks["/dev/sdb"].temp.is_none() && start.elapsed().as_secs() < 20 {
+            let call = Instant::now();
+            c.temp_tick(false);
+            longest = longest.max(call.elapsed());
+            if fast.is_none() && c.disks["/dev/sda"].temp == Some(41) {
+                fast = Some(start.elapsed());
+                assert!(c.disks["/dev/sdb"].temp.is_none());
+            }
+            thread::sleep(Duration::from_millis(20));
+        }
+        let _ = fs::remove_dir_all(&dir);
+        assert_eq!(c.disks["/dev/sdb"].temp, Some(41));
+        assert!(fast.is_some_and(|t| t < Duration::from_secs(2)), "{fast:?}");
+        assert!(longest < Duration::from_millis(500), "{longest:?}");
+        assert!(c.temp_jobs.is_empty());
+    }
+
+    #[test]
+    fn mount_points_of_the_system() {
+        let m = mount_points("22 1 8:2 / / rw,relatime shared:1 - ext4 /dev/sda2 rw\n90 22 8:17 / /media/me/My\\040Disk rw - exfat /dev/sdb1 rw\n");
+        assert!(m.len() == 2 && m.contains("/") && m.contains("/media/me/My Disk"), "{m:?}");
+    }
 
     #[test]
     fn removable_events_count_only_this_connection_since_boot() {

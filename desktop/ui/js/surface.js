@@ -1,8 +1,9 @@
 // Surface test: the dialog (drive, kind of test, configuration, block view, help), its
-// card on the Tests tab, and the start of a test. Tests that write to a drive go through
+// card on the disk's page, and the start of a test. Tests that write to a drive go through
 // the administrator prompt (start_write_test in app.rs).
 import {_, getLanguage, fmt, esc, icon, kv, lvl, invoke, toast, sendRequest, displayName, deviceId} from './common.js';
 import {confirmAsk, speedMap, took} from './flash.js';
+import {surfaceScene, sceneCard} from './art.js';
 import {finished} from '../lib/normalize.js';
 
 const pct = (v, digits = 0) => `${fmt.num(v, digits)}${getLanguage() === 'fa' ? '٪' : '%'}`;
@@ -180,7 +181,7 @@ function fileList(x) {
         ${x.unknown ? `<p class="t-warn small">${esc(_('For some sectors the file could not be determined.'))}</p>` : rows ? '' : `<p class="muted small">${esc(_('No files are on these sectors.'))}</p>`}</div>`;
 }
 
-// ------------------------------------------------------------------ card on the Tests tab
+// ------------------------------------------------------------------ card on the disk's page
 
 export function surfacePanel(d) {
     if (!d.read_test_supported)
@@ -188,17 +189,15 @@ export function surfacePanel(d) {
     const run = runningTest(d);
     const bad = knownBad(d);
     const open = (mode, label, cls, ico) => `<button class="btn ${cls} btn-pill" data-surface="${mode}">${esc(label)}<span class="btn-dot">${icon(ico)}</span></button>`;
-    return `<section class="card">
+    return `${sceneCard(surfaceScene(d), `
         <header class="chart-head"><h3>${esc(_('Surface test'))}</h3>${bad ? `<small class="t-warn">${esc(_('{n} known bad areas', {n: fmt.num(bad)}))}</small>` : ''}</header>
         <p class="muted">${esc(MODES.read.desc())}</p>
         ${progress(d)}
         <div class="btn-row">${run ? stopButton(d)
             : `<button class="btn btn-primary btn-pill" ${isBusy(d) ? 'disabled' : ''} data-req='${esc(JSON.stringify({action: 'readtest', disk: d.key}))}'>${esc(_('Start read test'))}<span class="btn-dot">${icon('play')}</span></button>`}
           ${!run && bad && !d.repair?.blocked ? open('quickfix', _('Quick Fix'), 'btn-primary', 'shield') : ''}
-          ${open('', _('All surface tests'), '', 'next')}</div>
-        ${speedMap(d.read_test)}
-        ${result(d)}
-      </section>`;
+          ${open('', _('All surface tests'), '', 'next')}</div>`)}
+      ${d.read_test?.map?.length || (d.read_test && !run) || d.flash_tests?.quickfix ? `<section class="card">${speedMap(d.read_test)}${result(d)}</section>` : ''}`;
 }
 
 // ------------------------------------------------------------------ dialog pages

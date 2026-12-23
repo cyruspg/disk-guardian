@@ -1,7 +1,8 @@
-// Secure erase of NVMe SSDs: the card on the Tests tab. The erase itself is in erase.rs,
-// started through the administrator prompt (start_write_test in app.rs).
+// The Erase page: secure erase of NVMe SSDs, overwriting for every other drive (the surface
+// test "reinit", surface.js). The secure erase itself is in erase.rs, started through the administrator prompt (start_write_test in app.rs).
 import {_, getLanguage, fmt, esc, icon, kv, lvl, invoke, toast, displayName, deviceId} from './common.js';
 import {confirmAsk, took} from './flash.js';
+import {eraseScene, sceneCard} from './art.js';
 
 const METHODS = {
     block: {label: () => _('Erase all memory blocks (sanitize)'),
@@ -20,8 +21,10 @@ const methodOf = d => (d.erase.methods.includes(chosen.get(d.key)) ? chosen.get(
 
 function blockedText(why) {
     switch (why) {
-    case 'system':
-    case 'boot': return _('The computer starts from this drive, so it cannot be erased from here. Use the secure erase function in the BIOS/UEFI setup.');
+    case 'system': return document.documentElement.dataset.os === 'windows'
+        ? _('Windows is on this drive. To protect it, erasing is turned off here.')
+        : _('The operating system uses this drive. To protect it, erasing is turned off here.');
+    case 'boot': return _('The computer needs this drive to start. To protect it, erasing is turned off here.');
     case 'readonly': return _('The drive is write-protected.');
     case 'windows': return _('Secure erase needs Windows 10 version 1903 or later.');
     default: return _('This SSD offers no secure erase that the app can start.');
@@ -71,6 +74,10 @@ function body(d) {
     const done = e?.finished ? eraseText(e) : null;
     const last = done ? `<div class="issue issue-${lvl(done[1])}">${icon(done[1] === 'good' ? 'ok' : done[1] === 'critical' ? 'error' : 'warning')}<span>${esc(done[0])}</span></div>
         <div class="kv-grid">${kv(_('Erase method'), METHODS[e.method]?.label())}${kv(_('Last run'), fmt.ago(e.finished))}${kv(_('Duration'), took(e.finished - e.started))}</div>` : '';
+    // the drive the computer runs from: nothing is wrong with it, so no warning
+    if (['system', 'boot'].includes(d.erase.blocked))
+        return `<div class="issue issue-unknown">${icon('shield')}<span><b>${esc(blockedText(d.erase.blocked))}</b><br>
+            <span class="muted">${esc(_('To erase the whole SSD, use Secure Erase in the BIOS/UEFI setup (if it has one), or install the SSD in another computer.'))}</span></span></div>${last}`;
     if (d.erase.blocked)
         return `<div class="issue issue-${lvl('warning')}">${icon('warning')}<span>${esc(blockedText(d.erase.blocked))}</span></div>${last}`;
     const m = methodOf(d);
@@ -84,12 +91,34 @@ function body(d) {
         <div class="btn-row"><button type="button" class="btn btn-danger btn-pill" data-erase="${esc(d.key)}" ${busy ? 'disabled' : ''}>${esc(starting.has(d.key) ? _('Waiting…') : _('Erase this SSD'))}<span class="btn-dot">${icon('play')}</span></button></div>${last}`;
 }
 
-export function erasePanel(d) {
+/** Why everything on this drive cannot be deleted, or null. */
+export const eraseBlocked = d => (d.erase && !['unsupported', 'windows'].includes(d.erase.blocked) ? d.erase.blocked : d.repair?.wipe_blocked) ?? null;
+
+export const canErase = d => Boolean(d.erase || d.flash_tests?.erase || (d.read_test_supported && d.repair && eraseBlocked(d) !== 'unsupported'));
+
+const protectedNote = why => `<div class="issue issue-unknown">${icon('shield')}<span><b>${esc(blockedText(why))}</b></span></div>`;
+
+/** Every drive that cannot erase itself: the whole surface is overwritten. */
+function overwritePanel(d) {
+    const why = eraseBlocked(d);
+    const busy = d.read_test?.running || Object.values(d.flash_tests ?? {}).some(t => t?.running);
+    return sceneCard(eraseScene(d, why), `<header class="chart-head"><h3>${esc(_('Erase the whole drive'))}</h3></header>
+        <p class="muted">${esc(_('Overwrites everything on the drive, the last time with zeros. Afterwards it is empty and unpartitioned. This can take hours, and it cannot be undone.'))}</p>
+        ${why ? protectedNote(why) : `<div class="btn-row"><button type="button" class="btn btn-danger btn-pill" data-surface="reinit" ${busy ? 'disabled' : ''}>${esc(_('Continue'))}<span class="btn-dot">${icon('next')}</span></button></div>`}`);
+}
+
+/** Overwriting wears an SSD, so it is offered only where the drive cannot erase itself. */
+export function erasePage(d) {
+    const own = d.erase && !['unsupported', 'windows'].includes(d.erase.blocked);
+    return `${erasePanel(d)}${own || !d.read_test_supported || !d.repair || eraseBlocked(d) === 'unsupported' ? '' : overwritePanel(d)}`;
+}
+
+function erasePanel(d) {
     if (!d.erase)
         return '';
-    return `<section class="card"><header class="chart-head"><h3>${esc(_('Secure erase'))}</h3></header>
+    return sceneCard(eraseScene(d, d.erase.blocked), `<header class="chart-head"><h3>${esc(_('Secure erase'))}</h3></header>
         <p class="muted">${esc(_('The SSD erases its own memory. This is usually much faster than overwriting it and wears it less. All data is lost, and it cannot be undone.'))}</p>
-        ${body(d)}</section>`;
+        ${body(d)}`);
 }
 
 export function chooseMethod(select) {

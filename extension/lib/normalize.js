@@ -606,9 +606,15 @@ export function normalizeDisk(rd) {
     d.repair = rd.repair && typeof rd.repair === 'object' ? rd.repair : null;
     // secure erase of an NVMe SSD: {blocked, methods, size} (collector.rs erase_info)
     d.erase = rd.erase && Array.isArray(rd.erase.methods) ? rd.erase : null;
+    // locks found on the drive: {locks, blocked, size, fs, ata, tcg} (collector.rs lock_info)
+    d.lock = rd.lock && Array.isArray(rd.lock.locks) ? rd.lock : null;
     d.flash_tests = rd.flash_tests && typeof rd.flash_tests === 'object' ? rd.flash_tests : {};
     d.test_log = Array.isArray(rd.test_log) ? rd.test_log : [];
     d.test_volume = rd.test_volume ?? null;
+    // where a benchmark would run: {root, free, size, enough, sustain} (collector.rs bench_volumes)
+    d.bench_volume = rd.bench_volume ?? null;
+    // start of the long-term SMART history (unix time, smartlog.rs)
+    d.smart_since = rd.smart_since ?? null;
     d.flash_usage = rd.flash_usage ?? null;
     d.write_protected = win.writable === false || blk.ro === true;
     d.usb = usbInfo(rd);
@@ -775,6 +781,58 @@ export function brandCheck(d) {
 /** A finished test result (not running, stopped or failed), else null. */
 export function finished(t) {
     return t && !t.running && !t.error && !t.aborted ? t : null;
+}
+
+/** How much slower (percent) the last benchmark is than the best earlier one, or null. Only
+ *  the numbers that hardly vary from run to run, and the one that dropped the most. */
+export function benchTrend(log) {
+    const runs = (log ?? []).filter(e => e.type === 'bench').sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
+    if (runs.length < 2)
+        return null;
+    const last = runs.pop();
+    let drop = null;
+    for (const [id, i] of [['seq_q8', 0], ['seq_q8', 1], ['rnd_q1', 0]]) {
+        const v = last[id]?.[i], best = Math.max(0, ...runs.map(e => e[id]?.[i] ?? 0));
+        if (typeof v === 'number' && best > 0)
+            drop = Math.max(drop ?? 0, Math.round((best - v) / best * 100));
+    }
+    return drop;
+}
+
+const PCIE_GEN = {1: '1.0', 2: '2.0', 3: '3.0', 4: '4.0', 5: '5.0', 6: '6.0'};
+
+/**
+ * What the last benchmark says: {everyday, large, hints: [{code, params}]}, or null.
+ * everyday (4 KiB reads, one at a time) and large (sequential, the slower direction) are
+ * excellent | good | fair | slow: roughly NVMe SSD, SATA SSD, hard disk / good USB stick, less.
+ */
+export function benchVerdict(d) {
+    const t = finished(d.flash_tests?.bench);
+    if (!t?.results)
+        return null;
+    const rate = (v, steps) => (typeof v !== 'number' ? null : v >= steps[0] ? 'excellent' : v >= steps[1] ? 'good' : v >= steps[2] ? 'fair' : 'slow');
+    const {seq_q8: seq, rnd_q1: rnd} = t.results;
+    const slower = typeof seq?.read?.mbps === 'number' && typeof seq?.write?.mbps === 'number' ? Math.min(seq.read.mbps, seq.write.mbps) : null;
+    const hints = [];
+    const hw = d.windows?.hw ?? {};
+    const lanes = (s, w) => PCIE_GEN[s] * w;
+    if (d.kind === 'nvme' && lanes(hw.link_speed, hw.link_width) < lanes(hw.max_link_speed, hw.max_link_width))
+        hints.push({code: 'pcie', params: {now: `PCIe ${PCIE_GEN[hw.link_speed]} x${hw.link_width}`, max: `PCIe ${PCIE_GEN[hw.max_link_speed]} x${hw.max_link_width}`}});
+    const gbps = s => parseFloat(s);
+    if (d.bus !== 'usb' && gbps(d.link_speed) < gbps(d.max_link_speed) && gbps(d.link_speed) < 6)
+        hints.push({code: 'sata', params: {now: d.link_speed, max: d.max_link_speed}});
+    if (d.usb?.speed === 480)
+        hints.push({code: 'usb2', params: {}});
+    const limit = d.temperature?.warn_limit;
+    if (limit > 0 && t.temp_max >= limit)
+        hints.push({code: 'hot', params: {temp: t.temp_max}});
+    const vol = d.bench_volume;
+    if (d.media === 'ssd' && vol?.size > 0 && vol.free / vol.size < 0.1)
+        hints.push({code: 'full', params: {}});
+    const drop = benchTrend(d.test_log);
+    if (drop >= 25)
+        hints.push({code: 'slower', params: {drop}});
+    return {everyday: rate(rnd?.read?.mbps, [50, 20, 5]), large: rate(slower, [2500, 400, 100]), hints};
 }
 
 /** How much slower the last test is than the best earlier one of the same kind (percent), or null. */

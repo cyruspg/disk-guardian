@@ -361,3 +361,53 @@ test('secure erase: only drives the collector offers it for have it', () => {
     assert.equal(disk({erase: {blocked: null}}).erase, null);
     assert.deepEqual(disk({erase: {blocked: 'boot', methods: ['block'], size: 1}}).erase.methods, ['block']);
 });
+
+// ------------------------------------------------------------------ benchmark
+
+const benchRun = (at, r, w, rnd) => ({type: 'bench', at, seq_q8: [r, w], seq_q1: [r, w], rnd_q32: [500, 500], rnd_q1: [rnd, 100]});
+const benchDisk = (r, w, rnd, extra = {}) => {
+    const v = mbps => ({mbps, iops: 1, us: 1, p99: 1});
+    return {kind: 'nvme', media: 'ssd', bus: 'nvme', flash_tests: {bench: {running: false, finished: 9, results: {
+        seq_q8: {read: v(r), write: v(w)}, rnd_q1: {read: v(rnd), write: v(100)}}, ...extra.bench}}, ...extra};
+};
+
+test('benchmark: what the numbers mean', async () => {
+    const {benchVerdict} = await import('../../extension/lib/normalize.js');
+    const rates = (...a) => {
+        const {everyday, large, hints} = benchVerdict(benchDisk(...a));
+        assert.deepEqual(hints, []);
+        return [everyday, large];
+    };
+    assert.deepEqual(rates(7000, 6000, 80), ['excellent', 'excellent']); // NVMe
+    assert.deepEqual(rates(560, 520, 35), ['good', 'good']);             // SATA SSD
+    assert.deepEqual(rates(220, 210, 0.7), ['slow', 'fair']);            // hard disk
+    assert.deepEqual(rates(300, 40, 6), ['fair', 'slow']);               // USB stick
+    assert.equal(benchVerdict({flash_tests: {}}), null);
+    assert.equal(benchVerdict({flash_tests: {bench: {running: false, aborted: true, results: {}}}}), null);
+});
+
+test('benchmark: hints about what holds the drive back', async () => {
+    const {benchVerdict} = await import('../../extension/lib/normalize.js');
+    const codes = extra => benchVerdict(benchDisk(3500, 3000, 60, extra)).hints.map(h => h.code);
+    const hw = (link_speed, link_width) => ({windows: {hw: {link_speed, link_width, max_link_speed: 4, max_link_width: 4}}});
+    assert.deepEqual(codes(hw(3, 4)), ['pcie']);
+    assert.deepEqual(codes(hw(4, 2)), ['pcie']);
+    assert.deepEqual(codes(hw(4, 4)), []);
+    assert.deepEqual(benchVerdict(benchDisk(3500, 3000, 60, hw(3, 4))).hints[0].params, {now: 'PCIe 3.0 x4', max: 'PCIe 4.0 x4'});
+    assert.deepEqual(codes({link_speed: '3.0 Gb/s', max_link_speed: '6.0 Gb/s'}), ['sata']);
+    assert.deepEqual(codes({link_speed: '6.0 Gb/s', max_link_speed: '6.0 Gb/s'}), []);
+    assert.deepEqual(codes({usb: {speed: 480}}), ['usb2']);
+    assert.deepEqual(codes({temperature: {warn_limit: 80}, bench: {temp_max: 81}}), ['hot']);
+    assert.deepEqual(codes({temperature: {warn_limit: 80}, bench: {temp_max: 60}}), []);
+    assert.deepEqual(codes({bench_volume: {free: 5, size: 100}}), ['full']);
+    assert.deepEqual(codes({test_log: [benchRun(1, 7000, 6000, 80), benchRun(2, 3500, 3000, 60)]}), ['slower']);
+});
+
+test('benchmark: compared with the best earlier run', async () => {
+    const {benchTrend} = await import('../../extension/lib/normalize.js');
+    assert.equal(benchTrend([]), null);
+    assert.equal(benchTrend([benchRun(1, 7000, 6000, 80)]), null);
+    assert.equal(benchTrend([benchRun(1, 7000, 6000, 80), benchRun(2, 7100, 6100, 81)]), 0);
+    // in any order; other tests do not count
+    assert.equal(benchTrend([benchRun(3, 7000, 3000, 80), {type: 'speed', at: 4, read: 1}, benchRun(1, 7000, 6000, 80), benchRun(2, 6900, 4000, 79)]), 50);
+});

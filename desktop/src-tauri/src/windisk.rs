@@ -10,6 +10,8 @@
 use serde_json::{json, Value};
 use std::ffi::c_void;
 use std::ptr::{null, null_mut};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, HANDLE, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::Storage::FileSystem::{
@@ -123,6 +125,63 @@ fn query(prop: i32) -> [u8; 12] {
     q
 }
 
+/// Drives that did not answer how large they are for a long time (a defect, or a locked
+/// drive behind a USB adapter). Every question blocks for a minute, and with it the list
+/// of all other disks: they are left alone for a while.
+static STUCK: Mutex<Vec<(String, Instant)>> = Mutex::new(Vec::new());
+const STUCK_PAUSE: Duration = Duration::from_secs(600);
+/// Drives that have told their size: these may take their time (a hard disk that spins up).
+static ANSWERED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+/// How long the list waits for a drive that has not (below the limit in collector.rs).
+const FIRST_ANSWER: Duration = Duration::from_secs(3);
+
+fn set_stuck(id: &str, stuck: bool) {
+    let mut s = STUCK.lock().unwrap();
+    s.retain(|x| x.0 != id);
+    if stuck {
+        s.push((id.to_string(), Instant::now()));
+    }
+}
+
+/// The size of disk `n`. Err: it does not answer, or only after a long time. A late answer
+/// still counts, the next list has it.
+fn disk_size(n: u32, id: &str) -> Result<Option<i64>, ()> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let name = id.to_string();
+    std::thread::spawn(move || {
+        let asked = Instant::now();
+        // DISK_GEOMETRY_EX: DiskSize @24 (no media in a card reader -> fails)
+        let mut g = [0u8; 256];
+        let size = open(&format!(r"\\.\PhysicalDrive{n}"))
+            .and_then(|h| ioctl(&h, IOCTL_DISK_GET_DRIVE_GEOMETRY_EX, &[], &mut g))
+            .and_then(|_| i64_at(&g, 24))
+            .filter(|&s| s > 0);
+        let stuck = size.is_none() && asked.elapsed() >= FIRST_ANSWER;
+        set_stuck(&name, stuck);
+        if size.is_some() {
+            let mut a = ANSWERED.lock().unwrap();
+            if !a.contains(&name) {
+                a.push(name);
+            }
+        }
+        let _ = tx.send(if stuck { Err(()) } else { Ok(size) });
+    });
+    if ANSWERED.lock().unwrap().iter().any(|x| x == id) {
+        return rx.recv().unwrap_or(Err(()));
+    }
+    match rx.recv_timeout(FIRST_ANSWER) {
+        Ok(r) => r,
+        Err(_) => {
+            set_stuck(id, true);
+            // it may have answered in this very moment
+            match rx.try_recv() {
+                Ok(r) => { set_stuck(id, r.is_err()); r }
+                Err(_) => Err(()),
+            }
+        }
+    }
+}
+
 fn disk_info(n: u32) -> Option<Value> {
     let h = open(&format!(r"\\.\PhysicalDrive{n}"))?;
     // STORAGE_DEVICE_DESCRIPTOR: removable @10, vendor / product / serial offsets @12/16/24, bus type @28
@@ -145,11 +204,14 @@ fn disk_info(n: u32) -> Option<Value> {
     let media = ioctl(&h, IOCTL_STORAGE_QUERY_PROPERTY, &query(STORAGE_DEVICE_SEEK_PENALTY_PROPERTY), &mut sp)
         .filter(|&g| g >= 9)
         .map(|_| if sp[8] != 0 { "hdd" } else { "ssd" });
-    // DISK_GEOMETRY_EX: DiskSize @24 (no media in a card reader -> fails)
-    let mut g = [0u8; 256];
-    let size = ioctl(&h, IOCTL_DISK_GET_DRIVE_GEOMETRY_EX, &[], &mut g)
-        .and_then(|_| i64_at(&g, 24))
-        .filter(|&s| s > 0);
+    let id = format!("{n}|{model}|{serial}");
+    let paused = STUCK.lock().unwrap().iter().any(|x| x.0 == id && x.1.elapsed() < STUCK_PAUSE);
+    let Some(size) = (if paused { None } else { disk_size(n, &id).ok() }) else {
+        return Some(json!({
+            "number": n, "serial": serial, "model": model, "size": null, "bus_type": bus_name(bus),
+            "media": media, "removable": removable, "writable": null, "volumes": [], "source": "native", "stuck": true,
+        }));
+    };
     // write protected: an SD card with its lock switch on, or a flash drive that locked
     // itself at the end of its life (no media / other errors: unknown)
     let writable = match ioctl(&h, IOCTL_DISK_IS_WRITABLE, &[], &mut []) {
@@ -197,6 +259,8 @@ fn volumes() -> Vec<(u32, Value)> {
         let has_info = unsafe {
             GetVolumeInformationW(root.as_ptr(), label.as_mut_ptr(), 261, null_mut(), null_mut(), null_mut(), fs.as_mut_ptr(), 261)
         } != 0;
+        // FVE_E_LOCKED_VOLUME: BitLocker, and nobody gave the key
+        let locked = !has_info && unsafe { GetLastError() } == 0x8031_0000;
         let text = |b: &[u16]| String::from_utf16_lossy(&b[..b.iter().position(|&c| c == 0).unwrap_or(b.len())]);
         let (mut free, mut total) = (0u64, 0u64);
         let has_space = unsafe { GetDiskFreeSpaceExW(root.as_ptr(), null_mut(), &mut total, &mut free) } != 0;
@@ -207,6 +271,7 @@ fn volumes() -> Vec<(u32, Value)> {
             "size": if has_space { json!(total) } else { Value::Null },
             "free": if has_space { json!(free) } else { Value::Null },
             "health": Value::Null,
+            "locked": locked,
         });
         for (n, end) in extents {
             let mut v = v.clone();
@@ -692,44 +757,157 @@ impl NvmeDisk {
     /// Format NVM (block erase: user data erase; keeps the sector size). Returns when the
     /// drive is done. The _EX variant of this request is only let through in WinPE.
     pub fn format(&mut self, crypto: bool) -> Result<(), String> {
-        const IOCTL_SCSI_PASS_THROUGH: u32 = 0x0004_D004;
-        const SENSE: usize = 32;
+        // SANITIZE; service action 2 = block erase, 3 = cryptographic erase; the "return
+        // at once" bit must be 0
+        let cdb = [0x48, if crypto { 3 } else { 2 }, 0, 0, 0, 0, 0, 0, 0, 0];
+        let (status, sense) = scsi_pass_through(&self.0, &cdb, false, &mut [], 2 * 3600).map_err(|e| match e {
+            5 => "locked".into(),
+            e => format!("refused {e:#x}"),
+        })?;
+        scsi_result(status, &sense)
+    }
+}
+
+const SENSE: usize = 32;
+
+/// One SCSI command: its status and sense data. Without `write`, a buffer is read into.
+/// Err: the Windows error code.
+fn scsi_pass_through(h: &Handle, cdb: &[u8], write: bool, data: &mut [u8], secs: u32) -> Result<(u8, [u8; SENSE]), u32> {
+    const IOCTL_SCSI_PASS_THROUGH: u32 = 0x0004_D004;
+    #[repr(C)]
+    struct ScsiPassThrough {
+        length: u16,
+        scsi_status: u8,
+        path_id: u8,
+        target_id: u8,
+        lun: u8,
+        cdb_length: u8,
+        sense_info_length: u8,
+        data_in: u8,
+        data_transfer_length: u32,
+        time_out_value: u32,
+        data_buffer_offset: usize,
+        sense_info_offset: u32,
+        cdb: [u8; 16],
+    }
+    const LEN: usize = std::mem::size_of::<ScsiPassThrough>();
+    const _: () = assert!(LEN == if cfg!(target_pointer_width = "64") { 56 } else { 44 });
+    // header, sense data, then the data on a multiple of 16
+    const DATA: usize = (LEN + SENSE).next_multiple_of(16);
+    let mut c = [0u8; 16];
+    c[..cdb.len()].copy_from_slice(cdb);
+    let p = ScsiPassThrough { length: LEN as u16, scsi_status: 0, path_id: 0, target_id: 0, lun: 0, cdb_length: cdb.len() as u8, sense_info_length: SENSE as u8,
+        // 0 = out, 1 = in, 2 = no data
+        data_in: if data.is_empty() { 2 } else { u8::from(!write) }, data_transfer_length: data.len() as u32, time_out_value: secs,
+        data_buffer_offset: if data.is_empty() { 0 } else { DATA }, sense_info_offset: LEN as u32, cdb: c };
+    let mut buf = vec![0u8; if data.is_empty() { LEN + SENSE } else { DATA + data.len() }];
+    // SAFETY: plain data of LEN bytes, copied to the start of a longer buffer
+    unsafe { std::ptr::copy_nonoverlapping(&p as *const ScsiPassThrough as *const u8, buf.as_mut_ptr(), LEN) };
+    if write && !data.is_empty() {
+        buf[DATA..].copy_from_slice(data);
+    }
+    let input = buf.clone();
+    if ioctl(h, IOCTL_SCSI_PASS_THROUGH, &input, &mut buf).is_none() {
+        return Err(unsafe { GetLastError() });
+    }
+    if !write && !data.is_empty() {
+        data.copy_from_slice(&buf[DATA..]);
+    }
+    Ok((buf[2], buf[LEN..LEN + SENSE].try_into().unwrap()))
+}
+
+/// Any drive, opened for commands of unlock.rs.
+pub struct RawDisk {
+    handle: Handle,
+    pub bus: String,
+}
+
+impl RawDisk {
+    pub fn open(n: u32) -> Option<RawDisk> {
+        let h = open_rw(&format!(r"\\.\PhysicalDrive{n}"))?;
+        let mut d = vec![0u8; 1024];
+        ioctl(&h, IOCTL_STORAGE_QUERY_PROPERTY, &query(STORAGE_DEVICE_PROPERTY), &mut d)?;
+        Some(RawDisk { bus: bus_name(u32_at(&d, 28)? as i32).to_string(), handle: h })
+    }
+
+    pub fn scsi(&self, cdb: &[u8], dir: crate::unlock::Dir, data: &mut [u8], secs: u32) -> Result<(u8, [u8; SENSE]), u32> {
+        scsi_pass_through(&self.handle, cdb, dir == crate::unlock::Dir::Out, data, secs)
+    }
+
+    /// One ATA command through the Windows ATA driver: the status register. Err: the
+    /// Windows error code.
+    pub fn ata(&self, c: crate::unlock::Ata, dir: crate::unlock::Dir, data: &mut [u8], secs: u32) -> Result<u8, u32> {
+        use crate::unlock::Dir;
+        const IOCTL_ATA_PASS_THROUGH: u32 = 0x0004_D02C;
         #[repr(C)]
-        struct ScsiPassThrough {
+        struct AtaPassThrough {
             length: u16,
-            scsi_status: u8,
+            /// 1 = drive ready, 2 = data in, 4 = data out
+            flags: u16,
             path_id: u8,
             target_id: u8,
             lun: u8,
-            cdb_length: u8,
-            sense_info_length: u8,
-            data_in: u8,
+            reserved: u8,
             data_transfer_length: u32,
             time_out_value: u32,
+            reserved2: u32,
             data_buffer_offset: usize,
-            sense_info_offset: u32,
-            cdb: [u8; 16],
+            previous: [u8; 8],
+            current: [u8; 8],
         }
-        const LEN: usize = std::mem::size_of::<ScsiPassThrough>();
-        const _: () = assert!(LEN == if cfg!(target_pointer_width = "64") { 56 } else { 44 });
-        let mut cdb = [0u8; 16];
-        // SANITIZE; service action 2 = block erase, 3 = cryptographic erase; the "return
-        // at once" bit must be 0
-        (cdb[0], cdb[1]) = (0x48, if crypto { 3 } else { 2 });
-        let p = ScsiPassThrough { length: LEN as u16, scsi_status: 0, path_id: 0, target_id: 0, lun: 0, cdb_length: 10, sense_info_length: SENSE as u8,
-            data_in: 2, data_transfer_length: 0, time_out_value: 2 * 3600, data_buffer_offset: 0, sense_info_offset: LEN as u32, cdb };
-        let mut buf = vec![0u8; LEN + SENSE];
-        // SAFETY: plain data of LEN bytes, copied to the start of a longer buffer
-        unsafe { std::ptr::copy_nonoverlapping(&p as *const ScsiPassThrough as *const u8, buf.as_mut_ptr(), LEN) };
+        const LEN: usize = std::mem::size_of::<AtaPassThrough>();
+        const _: () = assert!(LEN == if cfg!(target_pointer_width = "64") { 48 } else { 40 });
+        const STATUS: usize = LEN - 2;
+        let p = AtaPassThrough { length: LEN as u16, flags: 1 | match dir { Dir::None => 0, Dir::In => 2, Dir::Out => 4 }, path_id: 0, target_id: 0, lun: 0, reserved: 0,
+            data_transfer_length: data.len() as u32, time_out_value: secs, reserved2: 0, data_buffer_offset: if data.is_empty() { 0 } else { LEN }, previous: [0; 8],
+            current: [c.features, c.count, c.lba[0], c.lba[1], c.lba[2], 0, c.command, 0] };
+        let mut buf = vec![0u8; LEN + data.len()];
+        // SAFETY: plain data of LEN bytes, copied to the start of a buffer that is no shorter
+        unsafe { std::ptr::copy_nonoverlapping(&p as *const AtaPassThrough as *const u8, buf.as_mut_ptr(), LEN) };
+        if dir == Dir::Out {
+            buf[LEN..].copy_from_slice(data);
+        }
         let input = buf.clone();
-        if ioctl(&self.0, IOCTL_SCSI_PASS_THROUGH, &input, &mut buf).is_none() {
-            return Err(match unsafe { GetLastError() } {
-                5 => "locked".into(),
-                e => format!("refused {e:#x}"),
-            });
+        if ioctl(&self.handle, IOCTL_ATA_PASS_THROUGH, &input, &mut buf).is_none() {
+            return Err(unsafe { GetLastError() });
         }
-        scsi_result(buf[2], &buf[LEN..])
+        if dir == Dir::In {
+            data.copy_from_slice(&buf[LEN..]);
+        }
+        Ok(buf[STATUS])
     }
+}
+
+/// What disk `n` says it is, and its size if it answers that.
+pub fn identity(n: u32) -> Option<(String, Option<u64>)> {
+    let d = disk_info(n)?;
+    Some((format!("{}|{}|{}", d["model"], d["serial"], d["bus_type"]), d["size"].as_u64()))
+}
+
+/// Something about disk `n` was changed: ask it again.
+pub fn forget_stuck(n: u32) {
+    let start = format!("{n}|");
+    STUCK.lock().unwrap().retain(|x| !x.0.starts_with(&start));
+}
+
+/// The drive letters on disk `n`.
+pub fn letters(n: u32) -> Vec<char> {
+    volumes().into_iter().filter(|v| v.0 == n).filter_map(|v| v.1["letter"].as_str()?.chars().next()).collect()
+}
+
+pub fn read_only(n: u32) -> Option<bool> {
+    disk_info(n)?["writable"].as_bool().map(|w| !w)
+}
+
+/// Windows was told to write to no USB drive at all (StorageDevicePolicies).
+pub fn write_protect_policy() -> bool {
+    use windows_sys::Win32::System::Registry::{RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_REG_DWORD};
+    let (mut v, mut len) = (0u32, 4u32);
+    let rc = unsafe {
+        RegGetValueW(HKEY_LOCAL_MACHINE, wide(r"SYSTEM\CurrentControlSet\Control\StorageDevicePolicies").as_ptr(), wide("WriteProtect").as_ptr(), RRF_RT_REG_DWORD,
+            null_mut(), &mut v as *mut u32 as *mut c_void, &mut len)
+    };
+    rc == 0 && v != 0
 }
 
 /// SCSI status and sense data (fixed format) of a finished command.

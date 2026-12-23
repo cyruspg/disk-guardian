@@ -6,6 +6,7 @@
 //   disk-guardian --install-service    register + start the collector service (admin / root)
 //   disk-guardian --uninstall-service  remove it
 //   disk-guardian --once               read every disk once and print the raw JSON (admin / root)
+//   disk-guardian --bench <json>       benchmark a folder's drive, one JSON state per line (bench.rs)
 //   disk-guardian --disks              Windows: disks as the storage driver lists them, and the NVMe
 //                                      health and the read / write counters each one gives through it
 //                                      (no smartctl; admin for NVMe)
@@ -20,6 +21,7 @@
 
 mod alerts;
 mod app;
+mod bench;
 mod collector;
 mod erase;
 #[cfg(windows)]
@@ -32,10 +34,12 @@ mod paths;
 mod perf;
 mod raid;
 mod service;
+mod smartlog;
 mod surface;
 #[cfg(windows)]
 mod taskbar;
 mod tray_icon;
+mod unlock;
 mod updater;
 #[cfg(windows)]
 mod windisk;
@@ -63,6 +67,10 @@ fn main() {
         }
         let r = collector::authorize(args.get(i + 1).map(String::as_str).unwrap_or(""));
         std::process::exit(if r.is_ok() { 0 } else { 1 });
+    } else if let Some(i) = args.iter().position(|a| a == "--bench") {
+        std::process::exit(if bench::cli(args.get(i + 1).map(String::as_str).unwrap_or("")) { 0 } else { 2 });
+    } else if let Some(i) = args.iter().position(|a| a == "--lock-check") {
+        println!("{}", unlock::report(args.get(i + 1).map(String::as_str).unwrap_or("")));
     } else if has("--clear-explorer") {
         #[cfg(windows)]
         explorer::clear_all();

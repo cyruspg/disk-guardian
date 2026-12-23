@@ -611,7 +611,16 @@ fn write_request(req: &Value) -> Result<(), String> {
 /// A surface test that writes to a drive: asks for administrator rights, then hands the
 /// request to the collector. Err("cancelled") when the prompt was refused.
 #[tauri::command]
-async fn start_write_test(req: Value) -> Result<(), String> {
+async fn start_write_test(mut req: Value) -> Result<(), String> {
+    // a drive password goes through a file of this user, not through the command line
+    let secret = req["options"].as_object_mut().and_then(|o| o.remove("secret")).and_then(|s| s.as_str().map(str::to_string)).filter(|s| !s.is_empty());
+    let file = match secret {
+        Some(s) => Some(crate::bench::secret_file(&s).map_err(|e| e.to_string())?),
+        None => None,
+    };
+    if let Some(f) = &file {
+        req["secret_file"] = json!(f.path().to_string_lossy());
+    }
     let hex: String = req.to_string().bytes().map(|b| format!("{b:02x}")).collect();
     // the command line of a program is limited to 32767 characters
     if req["action"] != "surface" || hex.len() > 16_000 {
@@ -718,6 +727,27 @@ async fn disk_io(ids: Vec<String>) -> Value {
     tauri::async_runtime::spawn_blocking(move || crate::perf::counters(&ids)).await.unwrap_or(Value::Null)
 }
 
+/// Saves a picture made by the page (the benchmark result) to the Downloads folder.
+#[tauri::command]
+async fn save_picture(app: AppHandle, name: String, png: Vec<u8>) -> Result<String, String> {
+    use std::io::Write;
+    if !png.starts_with(b"\x89PNG\r\n\x1a\n") {
+        return Err("not a PNG picture".into());
+    }
+    let name: String = name.chars().map(|c| if c.is_alphanumeric() || " -_".contains(c) { c } else { '-' }).take(100).collect();
+    let dir = app.path().download_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    for i in 1..100 {
+        let path = dir.join(if i == 1 { format!("{name}.png") } else { format!("{name} ({i}).png") });
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(mut f) => return f.write_all(&png).map(|()| path.display().to_string()).map_err(|e| e.to_string()),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    Err("too many files with this name".into())
+}
+
 #[tauri::command]
 fn alert_notify(app: AppHandle, title: String, body: String) -> Result<(), String> {
     crate::alerts::notify(&app, &title, &body)
@@ -791,6 +821,7 @@ fn quit_app(app: AppHandle) {
 fn spawn_watcher(app: AppHandle) {
     thread::spawn(move || {
         let mut last = String::new();
+        let mut benching = false;
         loop {
             let path = paths::state_file();
             let sig = match fs::metadata(&path) {
@@ -799,7 +830,9 @@ fn spawn_watcher(app: AppHandle) {
             };
             if sig != last {
                 last = sig;
-                update_tray(&app, &read_state());
+                let state = read_state();
+                benching = bench_running(&state);
+                update_tray(&app, &state);
                 let _ = app.emit("state-changed", ());
             }
             let shared = app.state::<Shared>();
@@ -809,9 +842,16 @@ fn spawn_watcher(app: AppHandle) {
             // keep the taskbar widget docked (Explorer restarts, taskbar / DPI changes)
             #[cfg(windows)]
             place_taskbar(&app);
-            thread::sleep(Duration::from_millis(1000));
+            // a benchmark shows its numbers live: pick up what the collector reports at once
+            thread::sleep(Duration::from_millis(if benching { 200 } else { 1000 }));
         }
     });
+}
+
+fn bench_running(state: &Value) -> bool {
+    let text = state["text"].as_str().and_then(|t| serde_json::from_str::<Value>(t).ok());
+    text.as_ref().unwrap_or(state)["disks"].as_array().into_iter().flatten()
+        .any(|d| ["bench", "sustain"].iter().any(|k| d["flash_tests"][*k]["running"] == true))
 }
 
 pub fn run(minimized: bool) {
@@ -823,7 +863,7 @@ pub fn run(minimized: bool) {
             get_state, get_settings, set_settings, set_ui_language, send_request, start_write_test, install_service,
             service_running, show_main_window, platform_info, quit_app, taskbar_resize, taskbar_light,
             set_explorer_health, crate::updater::check_update, crate::updater::install_update, crate::updater::open_url,
-            disk_io, alert_notify, alert_sound, send_email, set_email_password, email_password_set
+            disk_io, save_picture, alert_notify, alert_sound, send_email, set_email_password, email_password_set
         ])
         .setup(move |app| {
             let settings_path = app.path().app_config_dir()?.join("settings.json");

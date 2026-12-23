@@ -334,6 +334,9 @@ pub fn secure_erase(dev: &str, disk: Option<u32>, total: u64, serial: &str, meth
 }
 
 #[cfg(target_os = "linux")]
+pub(crate) use linux::security_command;
+
+#[cfg(target_os = "linux")]
 mod linux {
     use super::*;
     use std::os::fd::AsRawFd;
@@ -368,6 +371,8 @@ mod linux {
     const GET_LOG_PAGE: u8 = 0x02;
     const IDENTIFY: u8 = 0x06;
     const FORMAT_NVM: u8 = 0x80;
+    const SECURITY_SEND: u8 = 0x81;
+    const SECURITY_RECEIVE: u8 = 0x82;
     const SANITIZE: u8 = 0x84;
 
     extern "C" {
@@ -392,15 +397,8 @@ mod linux {
             Ok(Nvme { file, nsid: id as u32 })
         }
 
-        /// 0 or the NVMe status of the command.
-        fn admin(&self, mut c: AdminCmd, data: Option<&mut [u8]>) -> io::Result<u32> {
-            if let Some(d) = data {
-                c.addr = d.as_mut_ptr() as u64;
-                c.data_len = d.len() as u32;
-            }
-            // SAFETY: the command and its data live until the call returns
-            let rc = unsafe { ioctl(self.file.as_raw_fd(), NVME_IOCTL_ADMIN_CMD.into(), &mut c as *mut AdminCmd) };
-            if rc < 0 { Err(io::Error::last_os_error()) } else { Ok(rc as u32) }
+        fn admin(&self, c: AdminCmd, data: Option<&mut [u8]>) -> io::Result<u32> {
+            admin(&self.file, c, data)
         }
 
         fn send(&self, c: AdminCmd) -> Result<(), String> {
@@ -410,6 +408,26 @@ mod linux {
                 Err(e) => Err(e.to_string()),
             }
         }
+    }
+
+    /// 0 or the NVMe status of the command.
+    fn admin(file: &std::fs::File, mut c: AdminCmd, data: Option<&mut [u8]>) -> io::Result<u32> {
+        if let Some(d) = data {
+            c.addr = d.as_mut_ptr() as u64;
+            c.data_len = d.len() as u32;
+        }
+        // SAFETY: the command and its data live until the call returns
+        let rc = unsafe { ioctl(file.as_raw_fd(), NVME_IOCTL_ADMIN_CMD.into(), &mut c as *mut AdminCmd) };
+        if rc < 0 { Err(io::Error::last_os_error()) } else { Ok(rc as u32) }
+    }
+
+    /// Security Send / Receive (TCG, see unlock.rs).
+    pub(crate) fn security_command(file: &std::fs::File, send: bool, protocol: u8, specific: u16, buf: &mut [u8]) -> io::Result<u32> {
+        let c = AdminCmd {
+            opcode: if send { SECURITY_SEND } else { SECURITY_RECEIVE }, cdw10: u32::from(protocol) << 24 | u32::from(specific) << 8,
+            cdw11: buf.len() as u32, timeout_ms: 30_000, ..AdminCmd::default()
+        };
+        admin(file, c, Some(buf))
     }
 
     /// Status code type and status code -> what the user can do about it.

@@ -91,6 +91,11 @@ pub fn history_file() -> PathBuf {
     data_dir().join("history.json")
 }
 
+/// Folder of the long-term SMART history (smartlog.rs), next to history.json.
+pub fn smart_log_dir() -> PathBuf {
+    history_file().with_file_name("smart")
+}
+
 pub fn log_file() -> PathBuf {
     data_dir().join("collector.log")
 }

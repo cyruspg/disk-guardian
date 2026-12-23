@@ -134,6 +134,9 @@ To pack a release by hand instead (for example from downloaded artifacts):
 desktop/                        the app and collector for Windows, macOS and Linux (Tauri 2, Rust)
   src-tauri/src/collector.rs    collector service: smartctl, temperatures, history, requests
   src-tauri/src/surface.rs      surface tests (read, write, refresh, reinitialize) and bad sector repair
+  src-tauri/src/unlock.rs       locked drives: write protection, Opal (PSID), BitLocker (Windows, Linux)
+  src-tauri/src/bench.rs        benchmark and sustained write test (Windows, Linux)
+  src-tauri/src/smartlog.rs     long-term SMART history
   src-tauri/src/files.rs        which files lie on given sectors (NTFS on Windows, ext2/3/4 on Linux)
   src-tauri/src/linux.rs        Linux details: lsblk and partitions, hwmon, btrfs, collector.conf
   src-tauri/src/service.rs      installing / running the service (Windows service, launchd, systemd)
@@ -165,6 +168,26 @@ partition, which is often not the one with the system.
 The list of damaged files on Windows needs an administrator's console to test (it only reads):
 `cargo test clusters_lead_to_the_file -- --ignored --nocapture`
 
+### Benchmark
+
+`bench.rs` measures through a temporary file: 1 MiB sequential (queue depth 8 and 1) and 4 KiB random (32 and 1), then
+a copy of one large file and of many small ones. The system cache is bypassed, the cache of the drive is not. It uses
+one thread with overlapped I/O on Windows and the kernel's AIO on Linux; macOS has no equivalent, so the tab is hidden.
+
+- The collector works as root in folders that other users can write to. The test file therefore has a random name, must
+  be new, and is deleted when it is closed, also after a crash.
+- On Linux the systemd unit mounts the file systems read-only, so the collector starts the benchmark with `systemd-run`.
+  The capacity and speed tests for flash drives (`flashtest.rs`) go the same way.
+- Outside that sandbox nothing else stops a link that a user planted on the volume. The folders with test files are
+  therefore only used through an open handle (`pin`), and files in them are opened with `O_NOFOLLOW`.
+- Without the collector: `disk-guardian --bench '{"kind":"bench","roots":["D:\\"],"runs":1,"secs":1}'` prints the
+  progress and the result as JSON lines. With `"watch":true`, closing its input stops it.
+
+### SMART history
+
+`smartlog.rs` keeps one file per disk, `smart/<serial number>.jsonl`, next to `history.json`. It gets one line a day, and
+another one when an error counter changes. Lines are only added.
+
 ### Secure erase (NVMe)
 
 `erase.rs` lets an NVMe SSD erase itself. What it can ask for depends on the system:
@@ -191,3 +214,18 @@ namespace data, so questions about the controller must use the *adapter* propert
 a sanitize fails, so the status page of the drive decides after a minute.
 
 Tried in such virtual machines (Windows 10 21H2, Windows 11 24H2, Linux), not yet on a real SSD.
+
+### Locked drives
+
+`unlock.rs` removes write protection set by the system, resets a self-encrypting drive with its PSID (TCG Opal and
+relatives) and formats a drive with a locked BitLocker volume. ATA passwords are not supported.
+
+- It starts like the surface tests that write: an administrator's approval, the drive that the computer starts from is
+  refused, and the drive is identified again before the command and before formatting.
+- The PSID goes through a private file, never the command line. It is sent once.
+- NVMe drives get Security Send / Receive. SATA drives get TRUSTED SEND / RECEIVE through ATA pass-through, or SCSI
+  SECURITY PROTOCOL IN / OUT when a USB adapter translates it.
+- `disk-guardian --lock-check <disk number or /dev/sdX>` (as administrator) prints what the drive says. It only asks.
+
+Write protection, BitLocker detection and formatting were tried on Linux with `scsi_debug`. The PSID reset only ran against
+the simulated drive in the unit tests.

@@ -7,6 +7,7 @@
 // disk connected) alert each time. What already alerted is remembered across restarts.
 import {fixText} from './surface.js';
 import {eraseText} from './erase.js';
+import {unlockText} from './unlock.js';
 import {_, fmt, invoke, displayName, esc} from './common.js';
 import {getLanguageTag} from '../lib/i18n.js';
 
@@ -229,7 +230,7 @@ function events(list) {
         st.base[d.key] = {...base, ...Object.fromEntries(ERROR_COUNTERS.filter(([k]) => typeof c[k] === 'number').map(([k]) => [k, c[k]]))};
         // a self-test or read test that was running and is not any more
         const was = st.tests[d.key] ?? {};
-        const now = {self: Boolean(d.self_test?.running), read: Boolean(d.read_test?.running), fix: Boolean(d.flash_tests?.quickfix?.running), erase: Boolean(d.flash_tests?.erase?.running)};
+        const now = {self: Boolean(d.self_test?.running), read: Boolean(d.read_test?.running), fix: Boolean(d.flash_tests?.quickfix?.running), erase: Boolean(d.flash_tests?.erase?.running), unlock: Boolean(d.flash_tests?.unlock?.running)};
         if (was.self && !now.self) {
             const last = d.self_tests?.[0];
             out.push({event: 'test', level: last?.passed === false ? 'critical' : 'warning', title: _('{disk}: self-test finished', {disk: name}),
@@ -250,6 +251,9 @@ function events(list) {
             const [text, level] = eraseText(er);
             out.push({event: 'test', level: level === 'critical' ? 'critical' : 'warning', title: _('{disk}: secure erase finished', {disk: name}), body: text});
         }
+        const un = d.flash_tests?.unlock;
+        if (was.unlock && !now.unlock && un)
+            out.push({event: 'test', level: 'warning', title: _('{disk}: removing the lock finished', {disk: name}), body: unlockText(un)[0]});
         st.tests[d.key] = now;
     }
     // disks that came or went (a disk must be missing from two snapshots in a row). Until

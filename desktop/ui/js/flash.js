@@ -4,6 +4,7 @@ import {_, getLanguage, fmt, esc, icon, kv, lvl} from './common.js';
 import {finished, speedClasses, flashTrend, fakeInfo} from '../lib/normalize.js';
 import {fixText, modeName} from './surface.js';
 import {eraseText} from './erase.js';
+import {unlockText} from './unlock.js';
 
 const pct = (v, digits = 0) => `${fmt.num(v, digits)}${getLanguage() === 'fa' ? '٪' : '%'}`;
 const mbs = v => (typeof v === 'number' ? _('{v} MB/s', {v: fmt.num(v, 1)}) : null);
@@ -82,6 +83,9 @@ function logText(e) {
         surface: () => modeName(e.mode) + ' — ' + [mbs(e.avg), e.errors ? _('{n} unreadable areas', {n: fmt.num(e.errors)}) : _('No errors')].filter(Boolean).join(' · '),
         quickfix: () => _('Quick Fix') + ' — ' + fixText(e)[0],
         erase: () => _('Secure erase') + ' — ' + eraseText(e)[0],
+        unlock: () => _('Remove a lock') + ' — ' + unlockText(e)[0],
+        bench: () => _('Benchmark') + ' — ' + [[_('Read'), e.seq_q8?.[0]], [_('Write'), e.seq_q8?.[1]]].filter(x => x[1]).map(([k, v]) => `${k} ${mbs(v)}`).join(' · '),
+        sustain: () => _('Sustained write') + ' — ' + [mbs(e.fast), e.cache ? mbs(e.steady) : null].filter(Boolean).join(' → '),
         quick: () => _('Quick check') + ' — ' + quickText({...e, points: e.points ?? '?', real_bytes: e.real})[0],
         fix: () => _('Repair') + ' — ' + (e.verdict === 'fixed' ? _('limited to {size} ({fs})', {size: fmt.bytes(e.size), fs: (e.fs ?? '').toUpperCase()}) : '—'),
         capacity: () => _('Capacity test') + ' — ' + capacityText({...e, real_estimate: e.real})[0],
@@ -101,6 +105,8 @@ function logLevel(e) {
         return fixText(e)[1];
     if (e.type === 'erase')
         return eraseText(e)[1];
+    if (e.type === 'unlock')
+        return unlockText(e)[1];
     if (e.type === 'read' || e.type === 'surface')
         return e.errors ? 'critical' : e.slow > 5 ? 'warning' : 'good';
     return null;
@@ -130,7 +136,7 @@ function realCapacity(d) {
         return stat(_('Real capacity'), _('Suspicious'), quickText(q)[0], 'warning');
     if (last.length)
         return stat(_('Real capacity'), _('No sign of fake'), _('Quick check {ago}', {ago: fmt.ago(q.finished)}), 'good');
-    return stat(_('Real capacity'), _('Not tested'), _('Run the quick check (Tests tab)'));
+    return stat(_('Real capacity'), _('Not tested'), _('Run the quick check'));
 }
 
 /** Write speed after the fast cache, from the last capacity test (MB/s) or null. */
@@ -148,7 +154,7 @@ function speedCard(d) {
         </section>`;
     }
     const rt = finished(d.read_test);
-    return stat(_('Read speed'), rt?.avg_mbps ? mbs(rt.avg_mbps) : '—', rt?.min_mbps ? `${_('Slowest')}: ${mbs(rt.min_mbps)}` : _('Run the speed test (Tests tab)'));
+    return stat(_('Read speed'), rt?.avg_mbps ? mbs(rt.avg_mbps) : '—', rt?.min_mbps ? `${_('Slowest')}: ${mbs(rt.min_mbps)}` : _('Run the speed test'));
 }
 
 function usageCard(d) {
@@ -221,7 +227,7 @@ function panel(d, type, title, desc, body, opts = {}) {
     const btn = t?.running
         ? `<button class="btn btn-pill" data-req='${req({action: 'flashtest_abort', disk: d.key})}'>${icon('stop')}${esc(_('Stop'))}</button>`
         : `<button class="btn ${opts.danger ? 'btn-danger' : 'btn-primary'} btn-pill" ${busy || opts.disabled ? 'disabled' : ''} data-req='${req({action: 'flashtest', type, disk: d.key})}'
-            ${opts.confirm ? `data-confirm="${esc(opts.confirm)}"` : ''} ${opts.confirmOk ? `data-confirm-ok="${esc(opts.confirmOk)}"` : ''} ${opts.danger ? 'data-confirm-danger="1"' : ''}>${esc(opts.start ?? _('Start'))}<span class="btn-dot">${icon(opts.startIcon ?? 'play')}</span></button>`;
+            ${opts.confirm ? `data-confirm="${esc(opts.confirm)}"` : ''} ${opts.confirmOk ? `data-confirm-ok="${esc(opts.confirmOk)}"` : ''} ${opts.danger ? 'data-confirm-danger="1"' : ''}>${esc(opts.start ?? _('Start test'))}<span class="btn-dot">${icon(opts.startIcon ?? 'play')}</span></button>`;
     return `<section class="card ftest">
         <header class="ft-head"><span class="ft-icon">${icon(opts.icon ?? 'play')}</span>
           <div><h3>${esc(title)}</h3>${t?.finished && !t.running ? `<small>${esc(fmt.ago(t.finished))}</small>` : ''}</div></header>
@@ -350,17 +356,18 @@ function historyPanel(d) {
         <td><span class="t-${lvl(logLevel(e) ?? 'unknown')}">●</span> ${esc(logText(e))}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
 
-/** Tests tab of a flash drive. */
-export function flashTests(d, readTestPanel) {
-    return `<div class="ftests">${quickPanel(d)}${repairPanel(d)}${capacityPanel(d)}${speedPanel(d)}</div>${readTestPanel(d)}${historyPanel(d)}`;
+/** Tests of a flash drive. */
+export function flashTests(d) {
+    return `<div class="ftests">${quickPanel(d)}${repairPanel(d)}${capacityPanel(d)}${speedPanel(d)}</div>${historyPanel(d)}`;
 }
 
 // ------------------------------------------------------------------ confirm dialog
 
 /** Ask before a request with data-confirm; resolves true to go ahead.
  *  The closing question of `text` becomes the title, the sentences before it the explanation
- *  (or give the `title`). With `word` the OK button works only after typing that word. */
-export function confirmAsk(text, ok = _('Start'), danger = false, {title: givenTitle = null, word = null} = {}) {
+ *  (or give the `title`). With `word` the OK button works only after typing that word. With
+ *  `secret` {label, length} a password is asked too, and resolves instead of true. */
+export function confirmAsk(text, ok = _('Start test'), danger = false, {title: givenTitle = null, word = null, secret = null} = {}) {
     let dlg = document.getElementById('confirm-dlg');
     if (!dlg) {
         dlg = document.createElement('dialog');
@@ -380,15 +387,22 @@ export function confirmAsk(text, ok = _('Start'), danger = false, {title: givenT
     dlg.innerHTML = `<form method="dialog" class="cd">
         <div class="cd-top"><span class="cd-icon">${icon(danger ? 'error' : 'warning')}</span>
           <div class="cd-text">${title ? `<h2>${esc(title)}</h2>` : ''}${body ? `<p>${esc(body)}</p>` : ''}
-            ${word ? `<label class="cd-word"><span>${esc(_('Type {word} to continue', {word}))}</span><input class="text-in" dir="ltr" autocomplete="off" spellcheck="false" autofocus></label>` : ''}</div></div>
+            ${secret ? `<label class="cd-word cd-secret"><span>${esc(secret.label)}</span><input class="text-in" dir="ltr" maxlength="${secret.length}" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus></label>` : ''}
+            ${word ? `<label class="cd-word cd-type"><span>${esc(_('Type {word} to continue', {word}))}</span><input class="text-in" dir="ltr" autocomplete="off" spellcheck="false" ${secret ? '' : 'autofocus'}></label>` : ''}</div></div>
         <div class="cd-actions"><button class="btn btn-pill cd-cancel" value="no">${esc(_('Cancel'))}</button>
-          <button class="btn ${danger ? 'btn-danger' : 'btn-primary'} btn-pill cd-ok" value="yes" ${word ? 'disabled' : 'autofocus'}>${esc(ok)}<span class="btn-dot">${icon('play')}</span></button></div>
+          <button class="btn ${danger ? 'btn-danger' : 'btn-primary'} btn-pill cd-ok" value="yes" ${word || secret ? 'disabled' : 'autofocus'}>${esc(ok)}<span class="btn-dot">${icon('play')}</span></button></div>
       </form>`;
-    dlg.querySelector('.cd-word input')?.addEventListener('input', e => {
-        dlg.querySelector('.cd-ok').disabled = e.target.value.trim().toUpperCase() !== word;
-    });
+    const typed = dlg.querySelector('.cd-type input'), hidden = dlg.querySelector('.cd-secret input');
+    dlg.oninput = () => {
+        dlg.querySelector('.cd-ok').disabled = Boolean(word && typed.value.trim().toUpperCase() !== word || secret && !hidden.value);
+    };
     return new Promise(resolve => {
-        dlg.addEventListener('close', () => resolve(dlg.returnValue === 'yes'), {once: true});
+        dlg.addEventListener('close', () => {
+            const value = secret ? hidden.value : true;
+            if (hidden)
+                hidden.value = '';
+            resolve(dlg.returnValue === 'yes' ? value : false);
+        }, {once: true});
         dlg.returnValue = '';
         dlg.showModal();
     });

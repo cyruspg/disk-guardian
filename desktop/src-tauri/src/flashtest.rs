@@ -110,11 +110,12 @@ struct Direct {
     direct: bool,
 }
 
+/// `write`: a new file, or with `sync` (every write reaches the drive) the one from before.
 fn open_direct(path: &Path, write: bool, sync: bool) -> std::io::Result<Direct> {
     let mut o = fs::OpenOptions::new();
     o.read(true);
     if write {
-        o.write(true).create(true);
+        o.write(true).create_new(!sync);
     }
     #[cfg(windows)]
     {
@@ -131,11 +132,17 @@ fn open_direct(path: &Path, write: bool, sync: bool) -> std::io::Result<Direct> 
         const O_DIRECT: i32 = if cfg!(any(target_arch = "aarch64", target_arch = "arm")) { 0o200000 } else { 0o40000 };
         const O_DSYNC: i32 = 0o10000;
         let mut d = o.clone();
-        d.custom_flags(O_DIRECT | if sync { O_DSYNC } else { 0 });
+        o.custom_flags(O_NOFOLLOW);
+        d.custom_flags(O_DIRECT | O_NOFOLLOW | if sync { O_DSYNC } else { 0 });
         match d.open(path) {
             Ok(f) => Ok(Direct { f, direct: true }),
             // EINVAL: the file system has no direct I/O (FUSE, e.g. ntfs-3g)
-            Err(e) if e.raw_os_error() == Some(22) => o.open(path).map(|f| Direct { f, direct: false }),
+            Err(e) if e.raw_os_error() == Some(22) => {
+                if write && !sync {
+                    let _ = fs::remove_file(path); // it may have been created all the same
+                }
+                o.open(path).map(|f| Direct { f, direct: false })
+            }
             Err(e) => Err(e),
         }
     }
@@ -564,7 +571,7 @@ pub fn repair(dev: &str, disk: Option<u32>, real_bytes: u64, st: &Mutex<Value>) 
 }
 
 /// Last lines of a tool's output, for the error message.
-fn tail_lines(out: &str) -> String {
+pub(crate) fn tail_lines(out: &str) -> String {
     let lines: Vec<&str> = out.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
     lines[lines.len().saturating_sub(3)..].join(" / ")
 }
@@ -648,7 +655,75 @@ fn repair_run(_dev: &str, _disk: Option<u32>, _mb: u64, _fs: &str, _st: &Mutex<V
 
 // ------------------------------------------------------------------ capacity test
 
-fn cleanup(dir: &Path) {
+/// A folder that is used through an open handle (Linux). The tests run as root on volumes
+/// that other users can write to: whatever they put in its place, a link to a system
+/// folder for example, is not where the files go.
+pub(crate) struct Pinned {
+    pub path: PathBuf,
+    #[cfg(target_os = "linux")]
+    _handle: fs::File,
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) const O_NOFOLLOW: i32 = if cfg!(any(target_arch = "aarch64", target_arch = "arm")) { 0o100000 } else { 0o400000 };
+
+pub(crate) fn pin(dir: &Path) -> std::io::Result<Pinned> {
+    #[cfg(target_os = "linux")]
+    {
+        use std::os::fd::AsRawFd;
+        use std::os::unix::fs::OpenOptionsExt;
+        const O_DIRECTORY: i32 = if cfg!(any(target_arch = "aarch64", target_arch = "arm")) { 0o40000 } else { 0o200000 };
+        let f = fs::OpenOptions::new().read(true).custom_flags(O_DIRECTORY | O_NOFOLLOW).open(dir)?;
+        Ok(Pinned { path: PathBuf::from(format!("/proc/self/fd/{}", f.as_raw_fd())), _handle: f })
+    }
+    #[cfg(not(target_os = "linux"))]
+    Ok(Pinned { path: dir.to_path_buf() })
+}
+
+/// The folder with the test files on the volume `root`; removes itself with them.
+struct TestDir {
+    name: PathBuf,
+    dir: Pinned,
+}
+
+impl TestDir {
+    fn create(root: &Path) -> std::io::Result<TestDir> {
+        let name = root.join(TEST_DIR);
+        // files that a crash left behind
+        if let Ok(old) = pin(&name) {
+            cleanup(&old.path, &name);
+        }
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            let new = |p: &Path| fs::DirBuilder::new().mode(0o700).create(p);
+            // never a folder that was already there: it may belong to somebody
+            let name = match new(&name) {
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                    let other = root.join(format!("{TEST_DIR}-{:08x}", splitmix(now() ^ u64::from(std::process::id())) as u32));
+                    new(&other)?;
+                    other
+                }
+                r => r.map(|()| name)?,
+            };
+            Ok(TestDir { dir: pin(&name)?, name })
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            fs::create_dir_all(&name)?;
+            Ok(TestDir { dir: pin(&name)?, name })
+        }
+    }
+}
+
+impl Drop for TestDir {
+    fn drop(&mut self) {
+        cleanup(&self.dir.path, &self.name);
+    }
+}
+
+/// Deletes the test files in `dir`, then the folder by its name.
+fn cleanup(dir: &Path, name: &Path) {
     if let Ok(rd) = fs::read_dir(dir) {
         for e in rd.flatten() {
             let p = e.path();
@@ -657,25 +732,24 @@ fn cleanup(dir: &Path) {
             }
         }
     }
-    let _ = fs::remove_dir(dir);
+    let _ = fs::remove_dir(name);
 }
 
 /// Fill the free space of the volume mounted at `root` (about `free` bytes) with test
 /// files, read them back and compare. `used` = bytes in use on the volume before.
 pub fn capacity_test(root: &Path, free: u64, used: u64, st: &Mutex<Value>, stop: &AtomicBool) {
     let started = Instant::now();
-    let dir = root.join(TEST_DIR);
-    cleanup(&dir);
-    if let Err(e) = fs::create_dir_all(&dir) {
-        return finish(st, json!({"error": e.to_string()}));
-    }
+    let dir = match TestDir::create(root) {
+        Ok(d) => d,
+        Err(e) => return finish(st, json!({"error": e.to_string()})),
+    };
     let Some(mut buf) = Buf::new(CHUNK) else {
         return finish(st, json!({"error": "out of memory"}));
     };
     let seed = splitmix(now() ^ u64::from(std::process::id()));
     let plan = free.saturating_sub(RESERVE) / CHUNK as u64 * CHUNK as u64;
     if plan < CHUNK as u64 {
-        cleanup(&dir);
+        drop(dir);
         return finish(st, json!({"error": "not enough free space"}));
     }
     update(st, json!({"total": plan, "phase": "write"}));
@@ -687,7 +761,7 @@ pub fn capacity_test(root: &Path, free: u64, used: u64, st: &Mutex<Value>, stop:
     let mut write_error: Option<String> = None;
     let mut direct_all = true;
     'files: while written < plan && !stop.load(Ordering::SeqCst) {
-        let path = dir.join(format!("{:04}.dgt", files.len() + 1));
+        let path = dir.dir.path.join(format!("{:04}.dgt", files.len() + 1));
         let mut d = match open_direct(&path, true, false) {
             Ok(d) => d,
             Err(e) => {
@@ -791,7 +865,7 @@ pub fn capacity_test(root: &Path, free: u64, used: u64, st: &Mutex<Value>, stop:
             pos += len;
         }
     }
-    cleanup(&dir);
+    drop(dir);
     let aborted = stop.load(Ordering::SeqCst);
     // nearly everything after the first bad sector is bad: the drive has less real
     // space than it reports (fake capacity); otherwise: scattered data loss
@@ -885,18 +959,16 @@ const RANDOM_MAX_OPS: u64 = 40_000;
 /// Sequential write / read and random 4 KiB read / write in one temporary file.
 pub fn speed_test(root: &Path, free: u64, st: &Mutex<Value>, stop: &AtomicBool) {
     let started = Instant::now();
-    let dir = root.join(TEST_DIR);
-    cleanup(&dir);
     let size = SPEED_FILE.min(free.saturating_sub(RESERVE) / 2) / CHUNK as u64 * CHUNK as u64;
     if size < 16 << 20 {
         return finish(st, json!({"error": "not enough free space"}));
     }
-    if let Err(e) = fs::create_dir_all(&dir) {
-        return finish(st, json!({"error": e.to_string()}));
-    }
-    let path = dir.join("speed.dgt");
-    let result = speed_run(&path, size, st, stop);
-    cleanup(&dir);
+    let dir = match TestDir::create(root) {
+        Ok(d) => d,
+        Err(e) => return finish(st, json!({"error": e.to_string()})),
+    };
+    let result = speed_run(&dir.dir.path.join("speed.dgt"), size, st, stop);
+    drop(dir);
     match result {
         Ok(mut v) => {
             let aborted = stop.load(Ordering::SeqCst);
@@ -1205,6 +1277,29 @@ mod tests {
         }
         drop(f);
         let _ = fs::remove_file(&path);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn links_lead_nowhere() {
+        let root = std::env::temp_dir().join(format!("dg-links-{}", std::process::id()));
+        let other = root.join("other");
+        fs::create_dir_all(&other).unwrap();
+        fs::write(other.join("0001.dgt"), "keep").unwrap();
+        std::os::unix::fs::symlink(&other, root.join(TEST_DIR)).unwrap();
+        let t = TestDir::create(&root).unwrap();
+        assert_ne!(t.name, root.join(TEST_DIR));
+        // the folder is replaced while the test runs
+        fs::rename(&t.name, root.join("moved")).unwrap();
+        std::os::unix::fs::symlink(&other, &t.name).unwrap();
+        open_direct(&t.dir.path.join("0002.dgt"), true, false).unwrap();
+        assert!(root.join("moved/0002.dgt").exists() && !other.join("0002.dgt").exists());
+        std::os::unix::fs::symlink(other.join("0001.dgt"), t.dir.path.join("0003.dgt")).unwrap();
+        assert!(open_direct(&t.dir.path.join("0003.dgt"), true, false).is_err());
+        assert!(open_direct(&t.dir.path.join("0003.dgt"), true, true).is_err());
+        drop(t);
+        assert_eq!(fs::read(other.join("0001.dgt")).unwrap(), b"keep");
+        fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

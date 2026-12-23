@@ -87,7 +87,9 @@ Only reads your disks unless you start a test that writes, no accounts, no ads a
 | **E-mail** | Any SMTP server (STARTTLS, SSL or none) · several recipients, CC and BCC · test e-mail · daily status e-mail · the password stays encrypted on your computer |
 | **Usage** | Total power-on time · today's usage · 14-day daily history |
 | **Surface tests** | Read, write, write + read, refresh, reinitialize, disk repair and Quick Fix of bad sectors · live block view with speed · list of the files on bad sectors · several drives at once (Windows and Linux) |
+| **Benchmark** | Live dial and chart · sequential and random read / write as in CrystalDiskMark · real copy of large and small files · what the numbers mean · sustained write (size of the SSD cache) · comparison with earlier results · save as picture (Windows and Linux) |
 | **Secure erase** | NVMe SSDs erase themselves: sanitize or format, checked afterwards (Windows 10 1903 or later, Windows 11, Linux; experimental) |
+| **Locked drives** | Remove a write protection set by the system · reset a self-encrypting drive (Opal) with the PSID on its label · delete and format a drive locked with BitLocker (Windows and Linux; experimental) |
 | **Self-tests** | Short and extended SMART tests with progress and result history |
 | **Desktop** | Tray / menu-bar temperature of the hottest, the default or every disk · always-on-top floating widget with one or several disks · start at login · custom disk names |
 | **Windows** | Temperatures inside the taskbar · health badges and disk-type pictures on drives in File Explorer |
@@ -170,8 +172,8 @@ Reading SMART data requires administrator rights, but a desktop app shouldn't ru
 ## Privacy and safety
 
 - **Read-only until you decide otherwise.** Monitoring only reads information from your disks. Something is written only
-  when you start a test, repair or erase that says so: the flash drive tests, the surface tests that write and secure
-  erase. Surface tests that write and secure erase need administrator approval every time.
+  when you start a test, repair or erase that says so: the benchmark (a temporary file), the flash drive tests, the surface tests that write, secure
+  erase and removing a lock. The last three need administrator approval every time.
 - **No telemetry.** There are no accounts, analytics or ads. The only network request is the update check,
   which downloads [`updates.json`](updates.json) from this repository. You can turn it off in **Settings → Updates**.
 - **Verified updates.** Every release ships a `SHA256SUMS.txt` signed with the project's Ed25519 key. The app
@@ -254,6 +256,29 @@ The GNOME panel extension needs GNOME 45 or newer; other desktops use the tray i
 </details>
 
 ## Changelog
+
+### 1.9.0
+
+- **Simpler drive pages:** the tools have one illustrated toolbar at the top (*Health test*, *Surface test*, *Benchmark*, *Erase*,
+  *Remove lock*). A drive only shows the tools that work with it. The pages also fit small windows better.
+- **Benchmark** for every drive with a volume (Windows and Linux).
+  - A dial and a chart show the speed live while the test runs.
+  - The four tests people know from CrystalDiskMark, read and write: speed, requests per second and waiting time.
+  - A real copy of one large file and of many small ones.
+  - What the numbers mean in plain words, and what holds the drive back: a slow port, heat or a full drive.
+  - *Sustained write* finds the size of the SSD's fast cache and the speed that is left when it is full.
+  - Earlier results are kept and compared. A result can be saved as a picture.
+  - It works in a temporary file that is deleted afterwards. Your files are not changed.
+- **Remove a lock and format** (Windows and Linux, experimental), under *Remove lock*.
+  - Write protection set by the system is removed and the data stays, or the drive is formatted.
+  - A self-encrypting drive (Opal) goes back to its factory state with the PSID printed on its label. All data is lost.
+  - A drive locked with BitLocker can be deleted and formatted when its password and recovery key are gone.
+  - It never gets at the data of a locked drive. It needs administrator approval, and typing DELETE when data is lost.
+- **SMART history** is recorded from this version on: once a day, and whenever an error counter changes. Charts follow in a later version.
+- **Fixed** on Linux: the capacity and speed tests failed on flash drives that were already mounted when the service started.
+- **Fixed** on Windows: a drive that does not answer no longer holds up the list of all other drives.
+- **Fixed:** a drive that answers slowly no longer stops the readings of the other drives for up to a minute or more.
+- **Fixed:** the *Start* button of some tests had the wrong word in many languages.
 
 ### 1.8.0
 

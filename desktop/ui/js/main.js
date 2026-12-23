@@ -10,14 +10,17 @@ import {initUpdates, updatesPage, bindUpdatesPage, refresh as refreshUpdates} fr
 import {startPerf, perfBody, perfId} from './perf.js';
 import {flashCards, flashTests, confirmAsk} from './flash.js';
 import {surfacePanel, openSurface, updateSurface, initSurface} from './surface.js';
-import {erasePanel, chooseMethod, startErase} from './erase.js';
+import {erasePage, canErase, eraseBlocked, chooseMethod, startErase} from './erase.js';
+import {unlockPanel, canUnlock, setUnlock, startUnlock} from './unlock.js';
+import {benchBody, setBenchRuns, shareBench, syncLive} from './bench.js';
+import {toolArt, healthScene} from './art.js';
 import {EVENTS, ACTIONS, alertOn, emailReady, checkAlerts, initAlerts, testAlert, sendTestMail} from './alerts.js';
 
 const SEVERITY_ICON = {critical: 'error', warning: 'warning', info: 'info'};
 const ATTR_STATUS = {ok: 'OK', warn: 'Watch', failing: 'Failing', info: 'Info'};
 const ATTR_LEVEL = {ok: 'good', warn: 'warning', failing: 'critical', info: 'unknown'};
 const LEVEL_ORDER = {critical: 0, warning: 1, unknown: 2, good: 3};
-const VIEWS = ['dashboard', 'disk', 'smart', 'perf', 'tests', 'info'];
+const VIEWS = ['dashboard', 'disk', 'smart', 'perf', 'info', 'tests', 'surface', 'bench', 'erase', 'unlock'];
 
 let settings;
 let snap = {status: 'loading', state: null};
@@ -25,7 +28,10 @@ let platform = {os: ''};
 let selected = null;
 let view = 'dashboard';
 let dashFilter = 'all';
-let featFilter = 'all';
+let featFilter = 'yes';
+let featOpen = false;
+/** the ⋯ menu of a disk; kept here because every refresh draws the page again */
+let moreOpen = false;
 let serviceBusy = false;
 let emailPwSet = false;
 /** state changed while the window was hidden: render when it is shown */
@@ -241,7 +247,7 @@ function dashboardView() {
           <h1>${esc(_('{n} disks', {n: all.length}))}</h1>
           <div class="chip-row">${Object.entries(count).filter(([, n]) => n).map(([k, n]) => chip(k, `${fmt.levelLabel(k)} ${fmt.num(n)}`)).join('')}</div>
         </div>
-        ${testable.length ? `<button class="btn btn-primary btn-pill" data-testall>${esc(_('Run short test'))}<span class="btn-dot">${icon('play')}</span></button>` : ''}
+        ${testable.length ? `<button class="btn btn-primary btn-pill" data-testall>${esc(_('Short test on all disks'))}<span class="btn-dot">${icon('play')}</span></button>` : ''}
       </section>
       ${kinds.length > 1 ? `<div class="filters" role="group" aria-label="${esc(_('Filter'))}">${filters.map(([id, t, n]) =>
         `<button class="${dashFilter === id ? 'on' : ''}" aria-pressed="${dashFilter === id}" data-dfilter="${esc(id)}">${esc(t)} <b>${esc(fmt.num(n))}</b></button>`).join('')}</div>` : ''}
@@ -269,18 +275,52 @@ function sideStats(x) {
     const [tt, tl] = tempText(settings, x);
     const tLvl = tl === 'ok' ? 'good' : tl === 'unknown' ? 'none' : lvl(tl);
     return `<span class="sw-stats">
-      <span class="sw-stat s-${lvl(x.health?.level)}"><small>${esc(_('Health'))}</small>
+      <span class="sw-stat s-${lvl(x.health?.level)}" title="${esc(_('Health'))}">
         <span class="sw-meter"><i style="inline-size:${typeof score === 'number' ? Math.max(4, Math.min(100, score)) : 0}%"></i><b>${typeof score === 'number' ? esc(pct(score)) : '—'}</b></span></span>
-      <span class="sw-stat s-${tLvl}"><small>${esc(_('Temperature'))}</small><span class="sw-meter temp"><b>${esc(tt)}</b></span></span>
+      <span class="sw-stat s-${tLvl}" title="${esc(_('Temperature'))}"><span class="sw-meter temp"><b>${esc(tt)}</b></span></span>
     </span>`;
 }
 
-/** The sections of one disk's window: [view, label, icon]. */
-const DISK_TABS = [['disk', 'Overview', null], ['smart', 'SMART', 'lh-heart-symbolic'], ['perf', 'Performance', 'speed'], ['tests', 'Self-tests', 'play'], ['info', 'Information', 'info']];
+/** What there is to see about one disk: [view, label, icon]. */
+const DISK_TABS = [['disk', 'Overview', null], ['smart', 'SMART', 'lh-heart-symbolic'], ['perf', 'Performance', 'speed'], ['info', 'Information', 'info']];
+
+const testRuns = (d, ...types) => types.some(t => d.flash_tests?.[t]?.running);
+/** What can be done with it: view -> label, whether this disk has it, whether it runs now. */
+const DISK_TOOLS = {
+    tests: {label: d => (d.kind === 'flash' ? _('Tests') : _('Health test')),
+        has: d => d.kind === 'flash' || Boolean((d.kind !== 'virtual' && (d.smart?.available || d.smart?.standby)) || d.self_test?.running || d.self_tests?.length),
+        runs: d => Boolean(d.self_test?.running) || testRuns(d, 'quick', 'fix', 'capacity', 'speed')},
+    surface: {label: () => _('Surface test'), has: d => Boolean(d.read_test_supported),
+        runs: d => Boolean(d.read_test?.running) || testRuns(d, 'quickfix')},
+    bench: {label: () => _('Benchmark'), has: d => platform.os !== 'macos' && !d.raid_member, runs: d => testRuns(d, 'bench', 'sustain')},
+    erase: {label: () => _('Erase'), has: canErase, runs: d => testRuns(d, 'erase'), danger: true},
+    unlock: {label: () => _('Remove lock'), has: canUnlock, runs: d => testRuns(d, 'unlock')},
+};
+
+/** SMART only for disks that have it, a tool only where it can do something. */
+const hasView = (d, v) => (v === 'smart' ? fmt.hasSmart(d) : v in DISK_TOOLS ? DISK_TOOLS[v].has(d) : true);
 
 function diskTabs(d) {
-    return `<div class="tabs" role="tablist" aria-label="${esc(displayName(settings, d))}">${DISK_TABS.filter(([v]) => v !== 'smart' || fmt.hasSmart(d)).map(([v, label, ico]) => `
-      <button role="tab" class="tab ${view === v ? 'on' : ''}" aria-selected="${view === v}" data-tab="${v}">${icon(ico ?? kindIcon(d))}<span>${esc(v === 'tests' && d.kind === 'flash' ? _('Tests') : _(label))}</span></button>`).join('')}</div>`;
+    return `<div class="tabs" role="tablist" aria-label="${esc(displayName(settings, d))}">${DISK_TABS.filter(([v]) => hasView(d, v)).map(([v, label, ico]) => `
+      <button role="tab" class="tab ${view === v ? 'on' : ''}" aria-selected="${view === v}" data-tab="${v}">${icon(ico ?? kindIcon(d))}<span>${esc(_(label))}</span></button>`).join('')}</div>`;
+}
+
+/** The toolbar under the disk's name. A running test is marked: it can be on another page. */
+function diskTools(d) {
+    const list = Object.entries(DISK_TOOLS).filter(([v]) => hasView(d, v));
+    return list.length ? `<div class="tools" role="toolbar" aria-label="${esc(_('Tools'))}">${list.map(([v, t]) => {
+        const runs = t.runs(d), label = t.label(d);
+        return `<button class="tool ${view === v ? 'on' : ''} ${t.danger ? 'tool-danger' : ''} ${t.danger && eraseBlocked(d) ? 'off' : ''}" aria-pressed="${view === v}" data-tab="${v}"
+          title="${esc(runs ? `${label}: ${_('Test in progress')}` : label)}">${toolArt(v)}<span>${esc(label)}</span>${runs ? '<i class="tool-run"></i>' : ''}</button>`;
+    }).join('')}</div>` : '';
+}
+
+/** On a tool's page: why its buttons are off while another test runs. */
+function busyNote(d) {
+    const other = Object.entries(DISK_TOOLS).find(([v, t]) => v !== view && t.runs(d) && hasView(d, v));
+    if (!other || (other[0] === 'tests' && d.self_test?.running))
+        return '';
+    return `<div class="issue issue-unknown">${icon('info')}<span>${esc(_('A test is already running on this drive.'))} <button class="link-btn" data-tab="${other[0]}">${esc(other[1].label(d))}</button></span></div>`;
 }
 
 function diskHead(d) {
@@ -293,16 +333,16 @@ function diskHead(d) {
     ].filter(Boolean);
     return `<section class="page-head">
         <div class="head-title">
-          <button class="back-btn" data-home>${icon('next')}<span>${esc(_('Dashboard'))}</span></button>
-          <h1 class="disk-title"><bdi>${esc(displayName(settings, d))}</bdi></h1>
+          <div class="title-row"><button class="back-btn" data-home title="${esc(_('Dashboard'))}" aria-label="${esc(_('Dashboard'))}">${icon('next')}<span>${esc(_('Dashboard'))}</span></button>
+            <h1 class="disk-title"><bdi>${esc(displayName(settings, d))}</bdi></h1>
+            <div class="more"><button class="round-btn" data-more aria-haspopup="true" aria-expanded="${moreOpen}" title="${esc(_('More'))}" aria-label="${esc(_('More'))}">${icon('more')}</button>
+              ${moreOpen ? `<div class="more-menu">
+                <button data-star="${esc(d.key)}" aria-pressed="${isDef}">${icon(isDef ? 'star-fill' : 'star')}<span>${esc(isDef ? _('Default disk') : _('Set as default disk'))}</span></button>
+                <button data-rename>${icon('pencil')}<span>${esc(_('Display name'))}</span></button></div>` : ''}</div></div>
           <div class="chip-row">${badges.map((b, i) => `<span class="badge ${i === 0 ? 'badge-ink' : ''}"><bdi>${esc(b)}</bdi></span>`).join('')}</div>
         </div>
-        <div class="head-actions">
-          <button class="btn btn-pill" data-star="${esc(d.key)}" aria-pressed="${isDef}">${icon(isDef ? 'star-fill' : 'star')}${esc(isDef ? _('Default disk') : _('Set as default disk'))}</button>
-          <button class="btn btn-pill" data-rename>${icon('pencil')}${esc(_('Display name'))}</button>
-        </div>
       </section>
-      ${diskTabs(d)}`;
+      ${diskTools(d)}${diskTabs(d)}${view in DISK_TOOLS ? busyNote(d) : ''}`;
 }
 
 // ------------------------------------------------------------------ one disk: overview
@@ -590,6 +630,8 @@ function smartView(d) {
           ${d.smart?.error === 'read_failed' ? `<p class="t-warn">${esc(fmt.issueText({code: 'smart_read_failed', params: {}}))}</p>` : ''}
           ${d.smart?.error_detail ? `<pre class="detail-log">${esc(d.smart.error_detail)}</pre>` : ''}</section>`);
     }
+    if (d.smart_since)
+        out.push(`<p class="muted small pad">${esc(_('SMART history has been recorded since {date}.', {date: new Date(d.smart_since * 1000).toLocaleDateString(getLanguage(), {dateStyle: 'medium'})}))}</p>`);
     return `${diskHead(d)}${smartSummary(d)}${out.join('')}`;
 }
 
@@ -597,7 +639,7 @@ function smartView(d) {
 
 function testsView(d) {
     if (d.kind === 'flash')
-        return `${diskHead(d)}${flashTests(d, surfacePanel)}`;
+        return `${diskHead(d)}${flashTests(d)}`;
     const st = d.self_test ?? {};
     // ssacli (Windows RAID) cannot start a self-test; a RAID logical drive has none
     const canTest = d.smart?.available && !d.smart?.standby && !st.running && d.raid_member?.source !== 'ssacli' && !d.raid;
@@ -608,11 +650,11 @@ function testsView(d) {
         <span class="tc-icon">${icon(iconName)}</span><b>${esc(title)}</b><span class="tc-go">${icon('play')}</span></button>`;
     const done = typeof st.remaining === 'number' ? 100 - st.remaining : 5;
     return `${diskHead(d)}
-      <section class="tests-top">
+      <section class="tests-top">${healthScene(d)}
         ${choice(_('Run short test'), 'short', 'lh-clock-symbolic')}
         ${choice(_('Run extended test'), 'long', 'lh-heart-symbolic')}
       </section>
-      <p class="muted pad">${esc(_('Short test takes about 2 minutes, extended can take hours. The disk stays usable.'))}</p>
+      <p class="muted pad">${esc(_('Short test takes about 2 minutes, extended can take hours. The disk stays usable.'))}${d.smart?.standby ? ` ${esc(_('Sleeping (not woken up)'))}` : ''}</p>
       ${st.running ? `<section class="card hero-card running-card">
           <div class="run-top"><span><b>${esc(_('Test in progress'))}</b>${typeof st.remaining === 'number' ? `<small>${esc(_('{p}% remaining', {p: fmt.num(st.remaining)}))}</small>` : ''}</span>
             <b class="hero-num">${esc(pct(done))}</b>
@@ -620,9 +662,7 @@ function testsView(d) {
           <div class="dots" aria-hidden="true">${Array.from({length: 40}, (_x, i) => `<i class="${i < Math.round(done / 2.5) ? 'on' : ''}"></i>`).join('')}</div>
         </section>` : ''}
       ${lr ? `<p class="pad ${lr.ok ? 'muted' : 't-warn'}">${esc(_('Last request: {r}', {r: `${lr.action}${lr.type ? ` (${lr.type})` : ''} — ${lr.ok ? _('accepted') : _('rejected')} · ${fmt.ago(lr.at)}`}))}</p>` : ''}
-      ${surfacePanel(d)}
-      ${erasePanel(d)}
-      <section class="card"><header class="chart-head"><h3>${esc(_('Self-tests'))}</h3></header>${tests.length ? `<div class="table-wrap"><table class="table">
+      <section class="card"><header class="chart-head"><h3>${esc(_('Test history'))}</h3></header>${tests.length ? `<div class="table-wrap"><table class="table">
           <thead><tr><th>${esc(_('Type'))}</th><th>${esc(_('Result'))}</th><th>${esc(_('At hour'))}</th></tr></thead><tbody>
           ${tests.map(t => `<tr><td>${esc(t.type ?? '—')}</td>
             <td><span class="badge badge-${t.passed === true ? 'good' : t.passed === false ? 'crit' : 'unknown'}">${esc(t.status ?? '—')}</span></td>
@@ -652,10 +692,10 @@ function infoView(d) {
       </section>`;
     const filterBtn = (id, label, n) => `<button class="${featFilter === id ? 'on' : ''}" aria-pressed="${featFilter === id}" data-ffilter="${id}">${esc(label)} <b>${esc(fmt.num(n))}</b></button>`;
     const featHtml = all.length ? `
-      <section class="card">
-        <header class="chart-head"><h3>${esc(_('Features'))}</h3>
-          <div class="filters small">${filterBtn('all', _('All'), all.length)}${filterBtn('yes', _('Supported'), yes)}${filterBtn('no', _('Not supported'), all.length - yes)}</div></header>
-        ${groups.map(([title, items]) => {
+      <section class="card fold">
+        <header class="chart-head"><h3><button class="fold-btn" data-feat aria-expanded="${featOpen}">${icon(featOpen ? 'chevron-up' : 'chevron-down')}${esc(_('Features'))} <small>${esc(_('Supported'))} ${esc(fmt.num(yes))} / ${esc(fmt.num(all.length))}</small></button></h3>
+          ${featOpen ? `<div class="filters small">${filterBtn('all', _('All'), all.length)}${filterBtn('yes', _('Supported'), yes)}${filterBtn('no', _('Not supported'), all.length - yes)}</div>` : ''}</header>
+        ${!featOpen ? '' : groups.map(([title, items]) => {
             const rows = items.filter(show);
             return rows.length ? `<div class="feat-group">${groups.length > 1 ? `<h4>${esc(title)}</h4>` : ''}<div class="feat-list">${rows.map(f => `
               <div class="frow ${f.supported ? 'on' : 'off'}" title="${esc(f.supported ? _('Supported') : _('Not supported'))}">
@@ -679,7 +719,7 @@ function infoView(d) {
     const volPanel = vols.length ? `<section class="card spec"><header class="chart-head"><h3>${esc(_('Logical drives'))}</h3></header>
         ${vols.map(v => kv(`⁦${v.letter}⁩`, [v.label, v.fs, fmt.bytes(v.size)].filter(Boolean).join(' · '))).join('')}</section>` : '';
     const rest = sections.filter(x => !['summary', 'link'].includes(x.id)).map(panel).join('');
-    return `${diskHead(d)}<div class="info-top">${passport}${featHtml}</div>${psHtml}<div class="spec-grid">${link && link.rows.length > 6 ? panel(link) : ''}${volPanel}${rest}</div>`;
+    return `${diskHead(d)}<div class="info-top">${passport}</div><div class="spec-grid">${link && link.rows.length > 6 ? panel(link) : ''}${volPanel}${rest}</div>${featHtml}${psHtml}`;
 }
 
 // ------------------------------------------------------------------ one disk: performance
@@ -705,12 +745,16 @@ function renderView() {
     const d = disks().find(x => x.key === selected);
     if (view !== 'dashboard' && !d)
         view = 'dashboard';
-    else if (view === 'smart' && !fmt.hasSmart(d))
+    else if (view !== 'dashboard' && !hasView(d, view))
         view = 'disk';
     let html = view === 'dashboard' ? dashboardView()
         : view === 'smart' ? smartView(d)
             : view === 'perf' ? perfView(d)
+            : view === 'bench' ? `${diskHead(d)}${benchBody(d, settings)}`
             : view === 'tests' ? testsView(d)
+            : view === 'surface' ? `${diskHead(d)}${surfacePanel(d)}`
+            : view === 'erase' ? `${diskHead(d)}${erasePage(d)}`
+            : view === 'unlock' ? `${diskHead(d)}${unlockPanel(d)}`
                 : view === 'info' ? infoView(d) : diskView(d);
     // one disk's window: the disk list as a sidebar beside its sections
     if (view !== 'dashboard')
@@ -722,6 +766,7 @@ function renderView() {
     el.innerHTML = `<div class="view-in view-${view}">${html}</div>`;
     el.dataset.v = `${view}:${selected}`;
     el.scrollTop = scroll;
+    syncLive(view === 'bench' ? d : null, renderView);
     if (fresh)
         playEnter(el.firstElementChild, view !== 'dashboard' && fromHome);
     // keep the disk switcher where it was and bring the selected disk into sight
@@ -740,7 +785,7 @@ function renderView() {
 // ------------------------------------------------------------------ motion
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ENTER_PARTS = '.page-head, .tabs, .filters, .dcard, .card, .chart, .bento > *, .smart-top > *, .tests-top > *, .info-top > *, .spec-grid > *, .running-card';
+const ENTER_PARTS = '.page-head, .tools, .tabs, .filters, .dcard, .card, .chart, .bento > *, .smart-top > *, .tests-top > *, .info-top > *, .spec-grid > *, .running-card';
 
 /** Staggers the parts of a page that was just opened; a refresh of the same page stays still. */
 function playEnter(root, fromHome) {
@@ -752,7 +797,7 @@ function playEnter(root, fromHome) {
     // the sidebar, the disk's name and the section tabs stay still
     const partial = !!root.querySelector('.disk-layout') && !fromHome;
     if (partial)
-        root.querySelectorAll('.disk-side, .page-head, .tabs').forEach(e => e.classList.add('still'));
+        root.querySelectorAll('.disk-side, .page-head, .tools, .tabs').forEach(e => e.classList.add('still'));
     let n = 0;
     for (const e of root.querySelectorAll(ENTER_PARTS)) {
         if (e.parentElement.closest('.anim') || e.closest('.still'))
@@ -1165,7 +1210,7 @@ function renderAll() {
     $('#brand-mark').innerHTML = brandGlyph();
     renderStatus();
     renderBanner();
-    if (!document.querySelector('#view select[data-erase-method]:focus')) // an open list stays open
+    if (!document.querySelector('#view select:is([data-erase-method], [data-unlock-set]):focus')) // an open list stays open
         renderView();
     updateSurface();
 }
@@ -1200,10 +1245,23 @@ function bind() {
             chooseMethod(e.target);
             e.target.blur();
             renderView();
+        } else if (e.target.dataset.unlockSet) {
+            setUnlock(e.target);
+            e.target.blur();
+            renderView();
+        } else if ('benchRuns' in e.target.dataset) {
+            setBenchRuns(e.target.value);
+            renderView();
         }
     });
     $('#view').addEventListener('click', async e => {
         const t = e.target;
+        if (t.closest('[data-more]')) {
+            moreOpen = !moreOpen;
+            renderView();
+            return moreOpen && $('.more-menu button')?.focus();
+        }
+        moreOpen = false; // a click on one of its entries draws the page again below
         const open = t.closest('[data-open]');
         if (open)
             return openDisk(open.dataset.open);
@@ -1226,6 +1284,10 @@ function bind() {
             dashFilter = df.dataset.dfilter;
             return renderView();
         }
+        if (t.closest('[data-feat]')) {
+            featOpen = !featOpen;
+            return renderView();
+        }
         const ff = t.closest('[data-ffilter]');
         if (ff) {
             featFilter = ff.dataset.ffilter;
@@ -1237,16 +1299,23 @@ function bind() {
             settings.o['default-disk'] = star.dataset.star;
             return renderView();
         }
-        if (t.closest('[data-rename]'))
+        if (t.closest('[data-rename]')) {
+            renderView();
             return openSettings('disks');
+        }
         if (t.closest('[data-testall]'))
             return testAll();
         const sf = t.closest('[data-surface]');
         if (sf)
             return openSurface(selected, sf.dataset.surface);
+        if (t.closest('[data-bench-share]'))
+            return shareBench(disks().find(d => d.key === selected), settings);
         const er = t.closest('[data-erase]');
         if (er)
             return er.disabled ? undefined : startErase(settings, disks().find(d => d.key === er.dataset.erase), renderView);
+        const un = t.closest('[data-unlock]');
+        if (un)
+            return un.disabled ? undefined : startUnlock(settings, disks().find(d => d.key === un.dataset.key), un.dataset.unlock === 'keep', renderView);
         const r = t.closest('[data-req]');
         if (r && !r.disabled) {
             if (r.dataset.confirm && !await confirmAsk(r.dataset.confirm, r.dataset.confirmOk, Boolean(r.dataset.confirmDanger)))
@@ -1279,7 +1348,18 @@ function bind() {
             e.currentTarget.close();
     });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderNav);
+    // only the menu goes: drawing the page again would lose the click that closed it
+    const closeMore = () => {
+        moreOpen = false;
+        $('.more-menu')?.remove();
+        $('[data-more]')?.setAttribute('aria-expanded', 'false');
+    };
+    document.addEventListener('pointerdown', e => moreOpen && !e.target.closest('.more') && closeMore());
     window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && moreOpen) {
+            closeMore();
+            $('[data-more]')?.focus();
+        }
         if (e.key === 'F5' || (e.key === 'r' && (e.ctrlKey || e.metaKey))) {
             e.preventDefault();
             $('#btn-refresh').click();
