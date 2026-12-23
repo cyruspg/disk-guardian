@@ -96,6 +96,12 @@ pub fn smart_log_dir() -> PathBuf {
     history_file().with_file_name("smart")
 }
 
+/// The same history where the app may read it: on Linux the collector's own folder is
+/// closed to normal users, so it keeps a copy next to state.json.
+pub fn smart_public_dir() -> PathBuf {
+    data_dir().join("smart")
+}
+
 pub fn log_file() -> PathBuf {
     data_dir().join("collector.log")
 }

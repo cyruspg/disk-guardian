@@ -26,6 +26,7 @@ function blockedText(why) {
         : _('The operating system uses this drive. To protect it, erasing is turned off here.');
     case 'boot': return _('The computer needs this drive to start. To protect it, erasing is turned off here.');
     case 'readonly': return _('The drive is write-protected.');
+    case 'password': return _('This drive is locked with a password');
     case 'windows': return _('Secure erase needs Windows 10 version 1903 or later.');
     default: return _('This SSD offers no secure erase that the app can start.');
     }

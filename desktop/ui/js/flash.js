@@ -32,7 +32,7 @@ export function usbSpeed(mbit) {
 // ------------------------------------------------------------------ result texts
 
 /** [text, level] of a quick check result. */
-function quickText(q) {
+export function quickText(q) {
     switch (q.verdict) {
     case 'ok': return [q.probe === 'done' ? _('Genuine capacity: test blocks written across the whole drive all came back intact') : _('No sign of fake capacity'), 'good'];
     case 'ok_partial': return [_('Readable everywhere (the drive is empty at the start, so wrap-around was not checked)'), 'good'];
@@ -57,7 +57,7 @@ function probeNote(q) {
 }
 
 /** [text, level] of a capacity test result. */
-function capacityText(c) {
+export function capacityText(c) {
     switch (c.verdict) {
     case 'ok': return [_('Genuine: {size} written and read back without errors', {size: fmt.bytes(c.written)}), 'good'];
     case 'fake': return [_('Fake capacity: only about {size} of real storage', {size: fmt.bytes(c.real_estimate)}), 'critical'];

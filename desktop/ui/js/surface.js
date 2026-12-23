@@ -64,6 +64,8 @@ function diskLine(d) {
 function blockedText(d, mode) {
     if (isBusy(d))
         return _('A test is already running on this drive.');
+    if (d.password_locked)
+        return _('This drive is locked with a password');
     if (mode === 'read')
         return null;
     switch (MODES[mode].impact === 'wipe' ? d.repair?.wipe_blocked ?? d.repair?.blocked : d.repair?.blocked) {
@@ -187,6 +189,9 @@ export function surfacePanel(d) {
     if (!d.read_test_supported)
         return '';
     const run = runningTest(d);
+    if (d.password_locked && !run) // earlier results only say that it refused to be read
+        return sceneCard(surfaceScene(d), `<header class="chart-head"><h3>${esc(_('Surface test'))}</h3></header>
+            <p class="muted">${esc(MODES.read.desc())}</p>${note(_('This drive is locked with a password'), 'warning')}`);
     const bad = knownBad(d);
     const open = (mode, label, cls, ico) => `<button class="btn ${cls} btn-pill" data-surface="${mode}">${esc(label)}<span class="btn-dot">${icon(ico)}</span></button>`;
     return `${sceneCard(surfaceScene(d), `

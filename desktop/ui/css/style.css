@@ -575,8 +575,11 @@ html .sw.on .sw-meter.temp b { color: inherit; }
 .life-fill { fill: none; stroke: var(--bar-ok); stroke-width: 14; stroke-linecap: round; }
 .life-ring.lvl-warn .life-fill { stroke: var(--warn-fill); }
 .life-ring.lvl-crit .life-fill { stroke: var(--crit-fill); }
-.life-value { position: absolute; inset-block-start: 66px; inset-inline: 0; font-size: 26px; font-weight: 300; }
-.life small { color: var(--muted); font-size: 11.5px; }
+.life-dial { position: relative; display: grid; place-items: center; }
+.life-value { position: absolute; font-size: 26px; font-weight: 300; }
+.life small { color: var(--muted); font-size: 11.5px; text-wrap: balance; }
+.life-time { display: flex; flex-direction: column; margin-block: 6px 2px; }
+.life-time b { font-size: 17px; font-weight: 600; }
 
 .vols { gap: 12px; }
 .vol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
@@ -1246,6 +1249,49 @@ html.tb-light .tb:hover { background: rgba(0, 0, 0, 0.06); }
 .ph-dot { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--c); }
 .dot-read, .dot-act { --c: var(--volt); }
 .dot-write { --c: #9C8CFF; }
+/* long-term history (history.js) */
+.hist { display: flex; flex-direction: column; gap: 14px; }
+.hist .chart-head { flex-wrap: wrap; }
+.hist > .muted { margin: 0; }
+.hist h4 { margin: 4px 0 0; font-size: 13px; font-weight: 700; }
+.hist-tabs { border-radius: 18px; }
+.hist-badge { display: inline-block; min-inline-size: 17px; margin-inline-start: 6px; padding: 0 5px; border-radius: 99px; background: var(--warn-fill); color: #17171A; font-size: 10.5px; font-style: normal; font-weight: 700; line-height: 17px; text-align: center; }
+.hist-figs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 28px; }
+.hist-fig { display: flex; flex-direction: column; gap: 2px; }
+.hist-fig span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.hist-fig b { font-size: 24px; font-weight: 300; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.hist-figs small { margin-inline-start: auto; font-size: 12px; color: var(--muted); }
+.plot.v2.hist-plot { --ps: 60px; --w: calc(100% - 68px); block-size: 230px; }
+.plot.v2.hist-plot svg { inset-inline: 60px 8px; inline-size: var(--w); }
+[dir="rtl"] .plot.v2.hist-plot svg { inset-inline: 60px 8px; }
+.hist-plot .plot-y { inline-size: 58px; }
+.hist-plot .plot-y span { transform: translateY(-50%); white-space: nowrap; }
+.hist-plot .hl { fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.hist-plot .hl.low { stroke-width: 1.4; opacity: 0.55; }
+.hist-plot .ha { fill: var(--c); opacity: 0.1; } .hist-plot .ha.band { opacity: 0.26; }
+.hist-plot .hb { fill: var(--c); }
+.hist-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--text-2); }
+.hist-legend i { display: inline-block; inline-size: 9px; block-size: 9px; margin-inline-end: 7px; border-radius: 50%; }
+.hist-legend b { color: var(--text); }
+.hist-changes { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.hist-changes li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 9px 0; border-block-end: 1px solid var(--line); font-size: 13px; }
+.hist-changes li:last-child { border: 0; }
+.hist-changes li > span { min-inline-size: 96px; color: var(--muted); }
+.hist-changes b { font-weight: 600; }
+.hist-changes em { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hist-changes em .ico { inline-size: 14px; block-size: 14px; opacity: 0.6; }
+[dir="rtl"] .hist-changes em .ico { transform: scaleX(-1); }
+.hist-changes em.up { color: var(--warn); }
+.hist-ok, .hist-wait { display: flex; align-items: center; gap: 12px; padding: 18px; border-radius: 16px; background: var(--surface-2); font-size: 13.5px; }
+.hist-ok .ico { color: var(--good); } .hist-ok .ico, .hist-wait .ico { flex: none; inline-size: 22px; block-size: 22px; }
+.hist-wait p { margin: 0; }
+@container main (max-width: 560px) {
+  .hist-plot .plot-x .odd { display: none; }
+  /* the attribute table keeps what matters: name, value, raw number and status */
+  .attrs :is(th, td):is(:nth-child(4), :nth-child(5), .vcell, [aria-hidden]) { display: none; }
+  .attrs :is(th, td) { padding-inline: 5px; }
+  .attrs td.name { min-inline-size: 110px; }
+}
 .plot-hover { position: absolute; inset: 0; pointer-events: none; }
 .ph-line { position: absolute; inset-block: var(--pt) var(--pb); inset-inline-start: calc(var(--ps) + var(--x) * var(--w)); inline-size: 1px; background: rgba(255, 255, 255, 0.4); }
 .ph-tip {
@@ -1396,6 +1442,27 @@ html.tb-light .tb:hover { background: rgba(0, 0, 0, 0.06); }
 .confirm-dlg form { display: flex; flex-direction: column; gap: 18px; padding: 24px; }
 .confirm-dlg p { margin: 0; line-height: 1.6; }
 .btn-row.end { justify-content: flex-end; }
+
+/* a drive that waits for its password */
+.locked-card { flex-direction: row; align-items: flex-start; gap: 16px; }
+.lk-icon { display: grid; place-items: center; flex: none; inline-size: 46px; block-size: 46px; border-radius: 15px; background: var(--warn-soft); color: var(--warn-fill); }
+.lk-icon .ico { inline-size: 22px; block-size: 22px; }
+.locked-card > div { display: flex; flex-direction: column; gap: 8px; min-inline-size: 0; }
+.locked-card h3 { font-size: 17px; font-weight: 700; line-height: 1.4; }
+.locked-card h4 { margin: 4px 0 0; font-size: 13px; font-weight: 700; }
+.locked-card p { margin: 0; font-size: 13.5px; line-height: 1.75; color: var(--text-2); }
+.locked-card ul { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.7; }
+
+/* the health report: the paper as it will be saved, the choices below it */
+#report-dlg { inline-size: min(720px, calc(100vw - 40px)); block-size: min(860px, calc(100vh - 40px)); }
+.rep { display: flex; flex-direction: column; block-size: 100%; }
+.rep-paper { flex: 1; min-block-size: 0; overflow-y: auto; margin-inline: 26px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.rep-paper canvas { display: block; inline-size: 100%; block-size: auto; }
+.rep-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 16px 26px 20px; }
+.rep-serial { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.rep-serial .switch input:not(:checked) + i { background: color-mix(in srgb, var(--text) 22%, transparent); }
+.rep-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+.health-report { align-self: flex-start; margin-block-start: auto; background: var(--surface-2); }
 
 /* confirmation before a test that writes to or takes over a drive: a small card, not a page */
 dialog.confirm-dlg {

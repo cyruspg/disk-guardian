@@ -251,7 +251,7 @@ function smartctlFeatures(d) {
             add('lookahead', _('Read look-ahead'), r.read_lookahead.supported ?? true, has(r.read_lookahead.enabled) ? on(r.read_lookahead.enabled) : '');
         if (r.ata_security)
             add('security', _('ATA security (password, secure erase)'), true,
-                list([r.ata_security.enabled ? _('Enabled') : _('Disabled'), r.ata_security.frozen ? _('Frozen') : '']));
+                list([r.ata_security.enabled ? _('Enabled') : _('Disabled'), r.ata_security.locked ? _('Locked') : '', r.ata_security.frozen ? _('Frozen') : '']));
         if (r.ata_apm)
             add('apm', _('Power management (APM)'), true, r.ata_apm.enabled ? `${_('Enabled')} (${fmt.num(r.ata_apm.level)})` : _('Disabled'));
         if (r.ata_aam)

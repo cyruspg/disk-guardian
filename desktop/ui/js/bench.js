@@ -72,6 +72,8 @@ function outcome(t) {
 
 /** Why no benchmark can run here, or null. */
 function blocked(d) {
+    if (d.password_locked)
+        return _('This drive is locked with a password');
     if (d.write_protected)
         return _('The drive is write-protected, so the write tests cannot run.');
     if (!d.bench_volume)
@@ -351,9 +353,9 @@ export async function shareBench(d, settings) {
     text('Disk Guardian', end, 722, '#D4F25A', a1, 'ltr');
     try {
         const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
-        const png = Array.from(new Uint8Array(await blob.arrayBuffer()));
+        const data = Array.from(new Uint8Array(await blob.arrayBuffer()));
         const day = new Date(t.finished * 1000).toISOString().slice(0, 10);
-        const path = await invoke('save_picture', {name: `Disk Guardian ${d.model ?? ''} ${day}`.replace(/\s+/g, ' '), png});
+        const path = await invoke('save_file', {name: `Disk Guardian ${d.model ?? ''} ${day}`.replace(/\s+/g, ' '), data});
         toast(_('Saved: {path}', {path: iso(String(path).replace(/-/g, '\u2011').replace(/[\\/]/g, '$&\u200b'))}), 'good');
     } catch (e) {
         toast(String(e), 'warn');

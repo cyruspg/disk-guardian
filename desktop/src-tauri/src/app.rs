@@ -727,20 +727,30 @@ async fn disk_io(ids: Vec<String>) -> Value {
     tauri::async_runtime::spawn_blocking(move || crate::perf::counters(&ids)).await.unwrap_or(Value::Null)
 }
 
-/// Saves a picture made by the page (the benchmark result) to the Downloads folder.
+/// The long-term SMART history of a disk (smartlog.rs), one JSON object per line.
 #[tauri::command]
-async fn save_picture(app: AppHandle, name: String, png: Vec<u8>) -> Result<String, String> {
+async fn smart_history(key: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || crate::smartlog::read(&paths::smart_public_dir(), &key)).await
+        .map_err(|e| e.to_string())?.map_err(|e| e.to_string())
+}
+
+/// The kinds of files the page may save, told by their first bytes.
+fn file_kind(data: &[u8]) -> Option<&'static str> {
+    [(&b"\x89PNG\r\n\x1a\n"[..], "png"), (&b"%PDF-"[..], "pdf")].into_iter().find(|(m, _)| data.starts_with(m)).map(|(_, e)| e)
+}
+
+/// Saves a picture or PDF made by the page (benchmark result, health report) to the Downloads folder.
+#[tauri::command]
+async fn save_file(app: AppHandle, name: String, data: Vec<u8>) -> Result<String, String> {
     use std::io::Write;
-    if !png.starts_with(b"\x89PNG\r\n\x1a\n") {
-        return Err("not a PNG picture".into());
-    }
+    let Some(ext) = file_kind(&data) else { return Err("not a PNG or PDF file".into()) };
     let name: String = name.chars().map(|c| if c.is_alphanumeric() || " -_".contains(c) { c } else { '-' }).take(100).collect();
     let dir = app.path().download_dir().map_err(|e| e.to_string())?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     for i in 1..100 {
-        let path = dir.join(if i == 1 { format!("{name}.png") } else { format!("{name} ({i}).png") });
+        let path = dir.join(if i == 1 { format!("{name}.{ext}") } else { format!("{name} ({i}).{ext}") });
         match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
-            Ok(mut f) => return f.write_all(&png).map(|()| path.display().to_string()).map_err(|e| e.to_string()),
+            Ok(mut f) => return f.write_all(&data).map(|()| path.display().to_string()).map_err(|e| e.to_string()),
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
             Err(e) => return Err(e.to_string()),
         }
@@ -863,7 +873,7 @@ pub fn run(minimized: bool) {
             get_state, get_settings, set_settings, set_ui_language, send_request, start_write_test, install_service,
             service_running, show_main_window, platform_info, quit_app, taskbar_resize, taskbar_light,
             set_explorer_health, crate::updater::check_update, crate::updater::install_update, crate::updater::open_url,
-            disk_io, save_picture, alert_notify, alert_sound, send_email, set_email_password, email_password_set
+            disk_io, smart_history, save_file, alert_notify, alert_sound, send_email, set_email_password, email_password_set
         ])
         .setup(move |app| {
             let settings_path = app.path().app_config_dir()?.join("settings.json");

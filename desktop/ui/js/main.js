@@ -13,6 +13,8 @@ import {surfacePanel, openSurface, updateSurface, initSurface} from './surface.j
 import {erasePage, canErase, eraseBlocked, chooseMethod, startErase} from './erase.js';
 import {unlockPanel, canUnlock, setUnlock, startUnlock} from './unlock.js';
 import {benchBody, setBenchRuns, shareBench, syncLive} from './bench.js';
+import {historyCard, initHistory, lifeTexts} from './history.js';
+import {openReport} from './report.js';
 import {toolArt, healthScene} from './art.js';
 import {EVENTS, ACTIONS, alertOn, emailReady, checkAlerts, initAlerts, testAlert, sendTestMail} from './alerts.js';
 
@@ -138,7 +140,7 @@ async function installService() {
 function diskCard(d, isDefault) {
     const h = d.health ?? {};
     const [tt, tl] = tempText(settings, d);
-    const meta = [fmt.kindLabel(d), deviceName(d), d.capacity ? fmt.bytes(d.capacity) : ''].filter(Boolean).join(' · ');
+    const meta = [d.password_locked ? _('Locked') : '', fmt.kindLabel(d), deviceName(d), d.capacity ? fmt.bytes(d.capacity) : ''].filter(Boolean).join(' · ');
     return `<button class="dcard ${isDefault ? 'hero' : ''}" data-open="${esc(d.key)}">
       <span class="dcard-top">
         <span class="dcard-name"><b>${esc(displayName(settings, d))}</b>
@@ -328,7 +330,7 @@ function diskHead(d) {
     const badges = [
         fmt.kindLabel(d), d.capacity ? fmt.bytes(d.capacity) : null, deviceId(d),
         d.drive_letters?.length ? d.drive_letters.join(' ') : null,
-        d.bus === 'usb' ? _('USB') : null, d.smart?.standby ? _('Standby') : null,
+        d.password_locked ? _('Locked') : null, d.bus === 'usb' ? _('USB') : null, d.smart?.standby ? _('Standby') : null,
         d.raid_member ? _('RAID member') : null, d.raid?.level ?? null,
     ].filter(Boolean);
     return `<section class="page-head">
@@ -338,6 +340,7 @@ function diskHead(d) {
             <div class="more"><button class="round-btn" data-more aria-haspopup="true" aria-expanded="${moreOpen}" title="${esc(_('More'))}" aria-label="${esc(_('More'))}">${icon('more')}</button>
               ${moreOpen ? `<div class="more-menu">
                 <button data-star="${esc(d.key)}" aria-pressed="${isDef}">${icon(isDef ? 'star-fill' : 'star')}<span>${esc(isDef ? _('Default disk') : _('Set as default disk'))}</span></button>
+                <button data-report>${icon('download')}<span>${esc(_('Health report'))}</span></button>
                 <button data-rename>${icon('pencil')}<span>${esc(_('Display name'))}</span></button></div>` : ''}</div></div>
           <div class="chip-row">${badges.map((b, i) => `<span class="badge ${i === 0 ? 'badge-ink' : ''}"><bdi>${esc(b)}</bdi></span>`).join('')}</div>
         </div>
@@ -373,9 +376,25 @@ function stat(caption, value, sub = '', level = null, cls = '') {
       <b class="stat-value ${level ? `t-${lvl(level)}` : ''}"><bdi>${esc(value)}</bdi></b>${sub ? `<small><bdi>${esc(sub)}</bdi></small>` : ''}</section>`;
 }
 
+/** The drive waits for a password that is set in it (ATA security): what that means and what helps. */
+function lockedCard(d) {
+    if (!d.password_locked)
+        return '';
+    return `<section class="card locked-card span-3">
+        <span class="lk-icon">${icon('lock')}</span>
+        <div><h3>${esc(_('This drive is locked with a password'))}</h3>
+          <p>${esc(_('The password was set in the drive itself, usually from the BIOS of a laptop. Until it is entered, the files cannot be read or deleted and the drive cannot be tested or erased. The health values are still correct.'))}</p>
+          <h4>${esc(_('What you can do'))}</h4>
+          <ul><li>${esc(_('Connect the drive to the computer it came from and enter the password there. The BIOS of that computer can also turn the password off.'))}</li>
+            <li>${esc(_('If you bought it used, ask the seller for the password.'))}</li>
+            <li>${esc(_('If nobody knows it, ask the maker of the computer or the drive, with proof of purchase.'))}</li></ul>
+          <p class="muted small">${esc(_('This app cannot remove the password.'))}${d.raw?.ata_security?.pw_attempts_exceeded ? ` ${esc(_('The drive accepts no more attempts now. Disconnect it from power completely, connect it again, then try once more.'))}` : ''}</p></div>
+      </section>`;
+}
+
 function healthCard(d) {
     const h = d.health ?? {};
-    const issues = h.issues ?? [];
+    const issues = (h.issues ?? []).filter(i => i.code !== 'password_locked'); // has a card of its own
     const own = issues.filter(i => i.scope !== 'other'), other = issues.filter(i => i.scope === 'other');
     const score = typeof h.score === 'number' ? Math.max(0, Math.min(100, h.score)) : null;
     return `<section class="card health span-2">
@@ -391,6 +410,7 @@ function healthCard(d) {
         ${other.length ? `<div class="issues-other"><span class="cap">${esc(_('Other problems'))}</span>
           <small>${esc(_('Cable, system log, temperature or file system. They do not lower the health score.'))}</small>
           <div class="issues">${other.map(issueRow).join('')}</div></div>` : ''}
+        <button class="btn btn-pill health-report" data-report>${icon('download')}${esc(_('Health report'))}</button>
       </section>`;
 }
 
@@ -402,14 +422,16 @@ function lifeCard(d) {
     }
     const r = 54, c = 2 * Math.PI * r;
     const level = life <= 10 ? 'critical' : life <= 30 ? 'warning' : 'good';
-    return `<section class="card life center">
-        <svg class="life-ring lvl-${lvl(level)}" viewBox="0 0 128 128" role="img" aria-label="${esc(_('Life remaining'))} ${esc(pct(life))}">
+    const e = lifeTexts(d, renderView);
+    return `<section class="card life center"${e?.time ? ` title="${esc(e.note)}"` : ''}>
+        <div class="life-dial"><svg class="life-ring lvl-${lvl(level)}" viewBox="0 0 128 128" role="img" aria-label="${esc(_('Life remaining'))} ${esc(pct(life))}">
           <circle class="life-track" cx="64" cy="64" r="${r}"/>
           <circle class="life-fill" cx="64" cy="64" r="${r}" stroke-dasharray="${(c * Math.max(0, Math.min(100, life)) / 100).toFixed(1)} 999" transform="rotate(-90 64 64)"/>
         </svg>
-        <b class="life-value">${esc(pct(life))}</b>
+        <b class="life-value">${esc(pct(life))}</b></div>
         <span class="cap">${esc(_('Life remaining'))}</span>
-        ${d.kind !== 'hdd' && d.life_source ? `<small>${esc(d.life_source)}</small>` : ''}
+        ${e?.time ? `<span class="life-time"><b><bdi>${esc(e.time)}</bdi></b><small>${esc(_('Estimated time left'))}</small></span>` : e ? `<small>${esc(e.note)}</small>` : ''}
+        ${e?.bytes ? `<small>${esc(_('Can still be written'))}: <bdi>${esc(e.bytes)}</bdi></small>` : ''}
       </section>`;
 }
 
@@ -518,7 +540,7 @@ function diskView(d) {
         ? `${healthCard(d)}${flashCards(d, readTestSummary)}${volumesCard(d)}`
         : d.raid ? `${healthCard(d)}${raidCard(d)}${volumesCard(d)}`
         : `${healthCard(d)}${lifeCard(d)}${powerCard(d)}${writesCard(d)}${dataCard(d)}${volumesCard(d)}`;
-    return `${diskHead(d)}<div class="disk-body"><div class="bento">${cards}</div>${d.kind === 'flash' || d.raid ? '' : livePanel(d)}</div>`;
+    return `${diskHead(d)}<div class="disk-body"><div class="bento">${lockedCard(d)}${cards}</div>${d.kind === 'flash' || d.raid ? '' : livePanel(d)}</div>`;
 }
 
 // ------------------------------------------------------------------ one disk: SMART
@@ -567,13 +589,58 @@ function smartSummary(d) {
     }).join('')}</section>`;
 }
 
+/** The NVMe health log as [name, value, level]. */
+function nvmeRows(d) {
+    const nv = d.nvme, u = unit();
+    if (!nv)
+        return [];
+    return [
+        [_('Critical warning'), nv.critical_warning ? `0x${Number(nv.critical_warning).toString(16)}` : fmt.num(0), nv.critical_warning ? 'critical' : 'good'],
+        [_('Temperature'), fmt.temp(nv.temperature, u)],
+        [_('Available spare'), fmt.percent(nv.available_spare), nv.available_spare <= nv.available_spare_threshold ? 'critical' : null],
+        [_('Spare threshold'), fmt.percent(nv.available_spare_threshold)],
+        [_('Percentage used'), fmt.percent(nv.percentage_used), nv.percentage_used >= 90 ? 'critical' : nv.percentage_used >= 70 ? 'warning' : null],
+        [_('Data read'), fmt.bytes(nv.data_units_read * 512000)],
+        [_('Data written'), fmt.bytes(nv.data_units_written * 512000)],
+        [_('Host read commands'), fmt.num(nv.host_reads)],
+        [_('Host write commands'), fmt.num(nv.host_writes)],
+        [_('Controller busy time'), _('{n} min', {n: fmt.num(nv.controller_busy_time)})],
+        [_('Power cycles'), fmt.num(nv.power_cycles)],
+        [_('Power-on hours'), fmt.hours(nv.power_on_hours)],
+        [_('Unsafe shutdowns'), fmt.num(nv.unsafe_shutdowns)],
+        [_('Media errors'), fmt.num(nv.media_errors), nv.media_errors ? 'warning' : null],
+        [_('Error log entries'), fmt.num(nv.num_err_log_entries)],
+        [_('Warning temp time'), _('{n} min', {n: fmt.num(nv.warning_temp_time)})],
+        [_('Critical temp time'), _('{n} min', {n: fmt.num(nv.critical_comp_time)})],
+        ...(nv.temperature_sensors ?? []).map((v, i) => [`${_('Temperature')} ${fmt.num(i + 1)}`, fmt.temp(v, u)]),
+    ];
+}
+
+function scsiRows(d) {
+    const sc = d.scsi;
+    if (!sc)
+        return [];
+    const pair = e => (e ? `${fmt.num(e.corrected)} / ${fmt.num(e.uncorrected)}` : '—');
+    const rows = [
+        [_('Grown defects'), fmt.num(sc.grown_defects), sc.grown_defects ? 'warning' : null],
+        [_('Read: corrected / uncorrected'), pair(sc.read), sc.read?.uncorrected ? 'warning' : null],
+        [_('Write: corrected / uncorrected'), pair(sc.write), sc.write?.uncorrected ? 'warning' : null],
+        [_('Verify: corrected / uncorrected'), pair(sc.verify), sc.verify?.uncorrected ? 'warning' : null],
+        [_('Start/stop cycles'), sc.specified_start_stop ? `${fmt.num(sc.start_stop_cycles)} / ${fmt.num(sc.specified_start_stop)}` : fmt.num(sc.start_stop_cycles)],
+        [_('Load/unload cycles'), fmt.num(sc.load_unload_cycles)],
+    ];
+    if (sc.informational_exception)
+        rows.push([_('Status'), sc.informational_exception]);
+    return rows;
+}
+
 function smartView(d) {
     const out = [];
     const attrs = d.attributes ?? [];
     if (attrs.length) {
         const cols = ['ID', 'Attribute', 'Value', 'Worst', 'Threshold', 'Raw', 'Status'];
         out.push(`<section class="card"><header class="chart-head"><h3>SMART</h3><small>${esc(fmt.num(attrs.length))}</small></header>
-          <div class="table-wrap"><table class="table">
+          <div class="table-wrap"><table class="table attrs">
           <thead><tr>${cols.map(c => `<th>${esc(_(c))}</th>`).join('')}<th aria-hidden="true"></th></tr></thead><tbody>
           ${attrs.map(a => {
               const v = Number(a.value), th = Number(a.thresh);
@@ -585,54 +652,16 @@ function smartView(d) {
           }).join('')}
           </tbody></table></div></section>`);
     }
-    const nv = d.nvme;
-    if (nv) {
-        const u = unit();
-        const rows = [
-            [_('Critical warning'), nv.critical_warning ? `0x${Number(nv.critical_warning).toString(16)}` : fmt.num(0), nv.critical_warning ? 'critical' : 'good'],
-            [_('Temperature'), fmt.temp(nv.temperature, u)],
-            [_('Available spare'), fmt.percent(nv.available_spare), nv.available_spare <= nv.available_spare_threshold ? 'critical' : null],
-            [_('Spare threshold'), fmt.percent(nv.available_spare_threshold)],
-            [_('Percentage used'), fmt.percent(nv.percentage_used), nv.percentage_used >= 90 ? 'critical' : nv.percentage_used >= 70 ? 'warning' : null],
-            [_('Data read'), fmt.bytes(nv.data_units_read * 512000)],
-            [_('Data written'), fmt.bytes(nv.data_units_written * 512000)],
-            [_('Host read commands'), fmt.num(nv.host_reads)],
-            [_('Host write commands'), fmt.num(nv.host_writes)],
-            [_('Controller busy time'), _('{n} min', {n: fmt.num(nv.controller_busy_time)})],
-            [_('Power cycles'), fmt.num(nv.power_cycles)],
-            [_('Power-on hours'), fmt.hours(nv.power_on_hours)],
-            [_('Unsafe shutdowns'), fmt.num(nv.unsafe_shutdowns)],
-            [_('Media errors'), fmt.num(nv.media_errors), nv.media_errors ? 'warning' : null],
-            [_('Error log entries'), fmt.num(nv.num_err_log_entries)],
-            [_('Warning temp time'), _('{n} min', {n: fmt.num(nv.warning_temp_time)})],
-            [_('Critical temp time'), _('{n} min', {n: fmt.num(nv.critical_comp_time)})],
-            ...(nv.temperature_sensors ?? []).map((v, i) => [`${_('Temperature')} ${fmt.num(i + 1)}`, fmt.temp(v, u)]),
-        ];
-        out.push(`<section class="card"><header class="chart-head"><h3>${esc(_('NVMe health log'))}</h3></header><div class="kv-grid">${rows.map(([k, v, l]) => kv(k, v, l)).join('')}</div></section>`);
-    }
-    const sc = d.scsi;
-    if (sc) {
-        const pair = e => (e ? `${fmt.num(e.corrected)} / ${fmt.num(e.uncorrected)}` : '—');
-        const rows = [
-            [_('Grown defects'), fmt.num(sc.grown_defects), sc.grown_defects ? 'warning' : null],
-            [_('Read: corrected / uncorrected'), pair(sc.read), sc.read?.uncorrected ? 'warning' : null],
-            [_('Write: corrected / uncorrected'), pair(sc.write), sc.write?.uncorrected ? 'warning' : null],
-            [_('Verify: corrected / uncorrected'), pair(sc.verify), sc.verify?.uncorrected ? 'warning' : null],
-            [_('Start/stop cycles'), sc.specified_start_stop ? `${fmt.num(sc.start_stop_cycles)} / ${fmt.num(sc.specified_start_stop)}` : fmt.num(sc.start_stop_cycles)],
-            [_('Load/unload cycles'), fmt.num(sc.load_unload_cycles)],
-        ];
-        if (sc.informational_exception)
-            rows.push([_('Status'), sc.informational_exception]);
-        out.push(`<section class="card"><header class="chart-head"><h3>${esc(_('SAS / SCSI counters'))}</h3></header><div class="kv-grid">${rows.map(([k, v, l]) => kv(k, v, l)).join('')}</div></section>`);
+    for (const [name, rows] of [[_('NVMe health log'), nvmeRows(d)], [_('SAS / SCSI counters'), scsiRows(d)]]) {
+        if (rows.length)
+            out.push(`<section class="card"><header class="chart-head"><h3>${esc(name)}</h3></header><div class="kv-grid">${rows.map(([k, v, l]) => kv(k, v, l)).join('')}</div></section>`);
     }
     if (!out.length) {
         out.push(`<section class="card"><p class="empty">${esc(_('No SMART attributes'))}</p>
           ${d.smart?.error === 'read_failed' ? `<p class="t-warn">${esc(fmt.issueText({code: 'smart_read_failed', params: {}}))}</p>` : ''}
           ${d.smart?.error_detail ? `<pre class="detail-log">${esc(d.smart.error_detail)}</pre>` : ''}</section>`);
     }
-    if (d.smart_since)
-        out.push(`<p class="muted small pad">${esc(_('SMART history has been recorded since {date}.', {date: new Date(d.smart_since * 1000).toLocaleDateString(getLanguage(), {dateStyle: 'medium'})}))}</p>`);
-    return `${diskHead(d)}${smartSummary(d)}${out.join('')}`;
+    return `${diskHead(d)}${smartSummary(d)}${historyCard(d, unit(), renderView)}${out.join('')}`;
 }
 
 // ------------------------------------------------------------------ one disk: self-tests
@@ -1299,6 +1328,13 @@ function bind() {
             settings.o['default-disk'] = star.dataset.star;
             return renderView();
         }
+        if (t.closest('[data-report]')) {
+            const d = disks().find(x => x.key === selected);
+            renderView(); // closes the menu
+            return openReport(d, {unit: unit(), render: renderView, version: platform.version ?? '', readTest: readTestSummary(d),
+                attrStatus: a => [_(ATTR_STATUS[a.status] ?? 'OK'), ATTR_LEVEL[a.status] ?? 'good'],
+                groups: [[_('NVMe health log'), nvmeRows(d)], [_('SAS / SCSI counters'), scsiRows(d)]].filter(g => g[1].length)});
+        }
         if (t.closest('[data-rename]')) {
             renderView();
             return openSettings('disks');
@@ -1386,6 +1422,7 @@ async function init() {
     initSurface({settings, disks});
     initUpdates({settings, platform, openUpdates});
     initAlerts({settings, platform, disks});
+    initHistory();
     startPerf(() => shownDisks().map(perfId), perfTick);
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && staleView) {

@@ -188,6 +188,10 @@ one thread with overlapped I/O on Windows and the kernel's AIO on Linux; macOS h
 `smartlog.rs` keeps one file per disk, `smart/<serial number>.jsonl`, next to `history.json`. It gets one line a day, and
 another one when an error counter changes. Lines are only added.
 
+The app reads it with the command `smart_history`. On Linux the service also keeps a copy in `/run/diskguardian/smart`, because
+the original is only readable by root. `smartHistory()` and `lifeEstimate()` in `normalize.js` turn the lines into charts and the
+SSD life estimate, `ui/js/history.js` draws them, and `ui/js/report.js` draws the health report and writes the PDF.
+
 ### Secure erase (NVMe)
 
 `erase.rs` lets an NVMe SSD erase itself. What it can ask for depends on the system:

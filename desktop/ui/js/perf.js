@@ -234,14 +234,14 @@ function hoverHtml(kind) {
 }
 
 function paintHover() {
-    for (const p of document.querySelectorAll('.plot.v2'))
+    for (const p of document.querySelectorAll('.plot.v2:not(.hist-plot)'))
         p.querySelector('.plot-hover').innerHTML = hoverHtml(p.dataset.kind);
 }
 
 /** Follows the pointer over any plot, once for the whole page (plots are redrawn every second). */
 function bindHover() {
     document.addEventListener('pointermove', e => {
-        const plotEl = e.target.closest?.('.plot.v2');
+        const plotEl = e.target.closest?.('.plot.v2:not(.hist-plot)');
         if (!plotEl) {
             if (hoverF !== null) {
                 hoverF = null;

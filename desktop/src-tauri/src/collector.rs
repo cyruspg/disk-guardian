@@ -457,6 +457,12 @@ fn truthy(v: Option<&Value>) -> bool {
     }
 }
 
+/// The drive waits for the password that is set in it (ATA security): it answers SMART, but
+/// every read and write fails.
+fn password_locked(js: Option<&Value>) -> bool {
+    js.is_some_and(|j| j["ata_security"]["locked"] == true)
+}
+
 /// Did smartctl return real data (same rule as the Linux collector)?
 fn usable(rc: i32, js: &Value) -> bool {
     if !truthy(js.get("device")) {
@@ -1151,7 +1157,7 @@ impl Collector {
             present: HashSet::new(),
             disks: HashMap::new(),
             history: History::load(),
-            smart_log: crate::smartlog::SmartLog::new(paths::smart_log_dir()),
+            smart_log: crate::smartlog::SmartLog::new(paths::smart_log_dir(), paths::smart_public_dir()),
             wake: HashSet::new(),
             last_refresh: 0,
             started: now(),
@@ -1934,7 +1940,9 @@ impl Collector {
             return;
         }
         let Some(d) = self.disks.values().find(|d| d.key == key) else { return };
-        let target = if mode.writes() || fix {
+        let target = if password_locked(d.raw.as_ref()) {
+            Err("password") // every block would be called bad
+        } else if mode.writes() || fix {
             self.write_target(key, size, if mode.destroys() { Change::Wipe } else { Change::Repair })
         } else {
             self.read_test_target(d).map(|(dev, total)| (dev, None, total)).ok_or("no readable device")
@@ -1966,6 +1974,9 @@ impl Collector {
         self.system_blocked(d).or_else(|| {
             if self.read_test_target(d).is_none() {
                 return Some("unsupported"); // its size is not known
+            }
+            if password_locked(d.raw.as_ref()) {
+                return Some("password");
             }
             let ro = if cfg!(windows) { self.windows_info(d)["writable"] == false } else { d.block["ro"] == true };
             ro.then_some("readonly")
@@ -2812,6 +2823,31 @@ pub fn once() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_drive_that_waits_for_its_password() {
+        let js = |s: Value| json!({"model_name": "X", "ata_security": s});
+        assert!(password_locked(Some(&js(json!({"state": 39, "string": "ENABLED, PW level HIGH, **LOCKED** [SEC4]", "enabled": true, "locked": true})))));
+        // a password is set, but it was entered when the computer started
+        assert!(!password_locked(Some(&js(json!({"state": 35, "enabled": true, "frozen": true, "locked": false})))));
+        assert!(!password_locked(Some(&js(json!({"state": 41, "enabled": false, "frozen": true})))));
+        assert!(!password_locked(Some(&json!({"model_name": "X"}))));
+        assert!(!password_locked(None));
+    }
+
+    /// No test may start on such a drive: every block would be called bad.
+    #[test]
+    fn no_test_on_a_locked_drive() {
+        let mut c = Collector::new("smartctl".into());
+        let mut d = Disk::new("/dev/sda".to_string(), None);
+        d.key = "K".into();
+        d.raw = Some(json!({"user_capacity": {"bytes": 500_107_862_016u64}, "ata_security": {"enabled": true, "locked": true}}));
+        c.disks.insert("/dev/sda".into(), d);
+        for mode in [crate::surface::Mode::Read, crate::surface::Mode::Refresh] {
+            c.start_surface("K", None, mode, &Value::Null, false);
+            assert!(!c.read_tests.contains_key("K"));
+        }
+    }
 
     /// A drive that answers late must not hold up the main loop nor the other drives.
     #[test]

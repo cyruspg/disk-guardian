@@ -86,10 +86,13 @@ Only reads your disks unless you start a test that writes, no accounts, no ads a
 | **Alerts** | Notification, sound and / or e-mail per event: failure expected · health below a limit · warning or critical temperature · new disk errors · low free space · self-test finished · disk connected or disconnected · repeat while it lasts |
 | **E-mail** | Any SMTP server (STARTTLS, SSL or none) · several recipients, CC and BCC · test e-mail · daily status e-mail · the password stays encrypted on your computer |
 | **Usage** | Total power-on time · today's usage · 14-day daily history |
+| **SMART history** | Charts of health, SSD life, temperature, data written, hours of use and errors over months and years · list of what changed |
+| **SSD life** | How much can still be written and about how long the SSD lasts at your pace |
+| **Health report** | Save the health of a disk as a PDF or picture, for example for a sale or a warranty claim |
 | **Surface tests** | Read, write, write + read, refresh, reinitialize, disk repair and Quick Fix of bad sectors · live block view with speed · list of the files on bad sectors · several drives at once (Windows and Linux) |
 | **Benchmark** | Live dial and chart · sequential and random read / write as in CrystalDiskMark · real copy of large and small files · what the numbers mean · sustained write (size of the SSD cache) · comparison with earlier results · save as picture (Windows and Linux) |
 | **Secure erase** | NVMe SSDs erase themselves: sanitize or format, checked afterwards (Windows 10 1903 or later, Windows 11, Linux; experimental) |
-| **Locked drives** | Remove a write protection set by the system · reset a self-encrypting drive (Opal) with the PSID on its label · delete and format a drive locked with BitLocker (Windows and Linux; experimental) |
+| **Locked drives** | Remove a write protection set by the system · reset a self-encrypting drive (Opal) with the PSID on its label · delete and format a drive locked with BitLocker (Windows and Linux; experimental) · a clear message when a drive is locked with a password |
 | **Self-tests** | Short and extended SMART tests with progress and result history |
 | **Desktop** | Tray / menu-bar temperature of the hottest, the default or every disk · always-on-top floating widget with one or several disks · start at login · custom disk names |
 | **Windows** | Temperatures inside the taskbar · health badges and disk-type pictures on drives in File Explorer |
@@ -256,6 +259,19 @@ The GNOME panel extension needs GNOME 45 or newer; other desktops use the tray i
 </details>
 
 ## Changelog
+
+### 1.10.0
+
+- **SMART history charts** in the *SMART* tab: health score, SSD life, temperature, data written, hours of use and errors, for
+  30 days, a year or all the time recorded. *What changed* lists every new error with its date. Recording began with version 1.9,
+  and the charts appear when there are two days to compare.
+- **SSD life estimate:** how much can still be written and about how long the SSD lasts at your pace. It is about wear only: a
+  drive can also fail for other reasons, so keep a backup.
+- **Health report:** the button *Health report* saves the health of a disk as a PDF or a picture in the Downloads folder. The serial
+  number is only in it when you ask for it.
+- **Drives locked with a password** are recognised. The app says what the lock means and what helps, and no longer starts tests
+  that can only fail. It cannot remove the password.
+- **Fixed:** the number of the SSD life could stand outside its ring.
 
 ### 1.9.0
 

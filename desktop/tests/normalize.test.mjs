@@ -6,7 +6,8 @@ import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
-import {parseSmart, evaluate, normalizeDisk, normalizeState, speedClasses, fakeInfo} from '../../extension/lib/normalize.js';
+import {parseSmart, evaluate, normalizeDisk, normalizeState, speedClasses, fakeInfo,
+    smartHistory, historyNow, historyChanges, historyGrowth, lifeEstimate} from '../../extension/lib/normalize.js';
 import {hasSmart} from '../../extension/lib/format.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -410,4 +411,147 @@ test('benchmark: compared with the best earlier run', async () => {
     assert.equal(benchTrend([benchRun(1, 7000, 6000, 80), benchRun(2, 7100, 6100, 81)]), 0);
     // in any order; other tests do not count
     assert.equal(benchTrend([benchRun(3, 7000, 3000, 80), {type: 'speed', at: 4, read: 1}, benchRun(1, 7000, 6000, 80), benchRun(2, 6900, 4000, 79)]), 50);
+});
+
+// ------------------------------------------------------------------ long-term history
+
+const sample = f => {
+    const v = JSON.parse(readFileSync(path.join(fixtures, f), 'utf8'));
+    return v.raw && typeof v.raw === 'object' ? v.raw : v;
+};
+const asDisk = raw => normalizeDisk({key: 'X', name: 'sda', raw, smart_updated: 5e8, smart_checked: 5e8, smart: {}, temperature: {min_24h: 30, max_24h: 40}});
+/** The line smartlog.rs writes for a smartctl result. */
+const logLine = (raw, t, d) => {
+    const l = {t, d, ok: raw.smart_status?.passed, poh: 100};
+    const table = raw.ata_smart_attributes?.table, nv = raw.nvme_smart_health_information_log;
+    if (table)
+        l.ata = Object.fromEntries(table.map(a => [a.id, [a.value, a.raw.value]]));
+    else if (nv)
+        l.nvme = nv;
+    return l;
+};
+
+for (const f of ['ata_ssd.json', 'hdd_bad.json', 'nvme.json']) {
+    test(`the history gives the same score as the reading itself: ${f}`, () => {
+        const raw = sample(f), d = asDisk(raw);
+        const line = {...logLine(raw, 4e8, '2026-01-01'), poh: 1e9};
+        const [p] = smartHistory(d, JSON.stringify(line));
+        assert.equal(p.score, historyNow(d).score);
+        assert.deepEqual(p.errors, historyNow(d).errors);
+    });
+}
+
+test('history: errors that appear lower the score from that day on, and are listed', () => {
+    const raw = sample('hdd_bad.json'), d = asDisk(raw);
+    const day = (n, pending) => {
+        const l = logLine(raw, 4e8 + n * 86400, `2026-01-0${n}`);
+        for (const id of [5, 187, 196, 197, 198, 199, 10, 184])
+            if (l.ata[id])
+                l.ata[id][1] = 0;
+        l.ata[197] = [100, pending];
+        l.ok = true;
+        return JSON.stringify(l);
+    };
+    const pts = smartHistory(d, [day(1, 0), day(2, 0), '{"t": 15', day(3, 8), ''].join('\n'));
+    assert.equal(pts.length, 3);
+    assert.equal(pts[0].score, pts[1].score);
+    assert.ok(pts[2].score < pts[1].score, JSON.stringify(pts));
+    assert.deepEqual(historyChanges(pts), [{t: pts[2].t, key: 'pending', from: 0, to: 8}]);
+});
+
+test('history: growth per day and per week', () => {
+    const noon = n => new Date(2026, 2, 20 + n, 12).getTime() / 1000; // over a change to summer time
+    const pts = [0, 1, 2, 5, 14].map(n => ({t: noon(n), written: n * 100}));
+    const days = historyGrowth(pts, 'written');
+    assert.deepEqual(days.map(x => x.v), [100, 100, 300, 0, 0, 900, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    assert.equal(new Date(days[14].t * 1000).getHours(), 0);
+    assert.deepEqual(historyGrowth(pts, 'written', 7).map(x => x.v), [1400, 0, 0]);
+    // a counter that starts again does not count backwards
+    assert.deepEqual(historyGrowth([{t: noon(0), poh: 50}, {t: noon(1), poh: 3}, {t: noon(2), poh: 9}], 'poh').map(x => x.v), [0, 6, 0]);
+    assert.deepEqual(historyGrowth([], 'poh'), []);
+});
+
+test('history: SSD wear that was not recorded at first', () => {
+    const d = {...asDisk(sample('ata_ssd.json')), life_source: 'devstat', life_remaining: 80};
+    const line = (t, used) => JSON.stringify({t, d: 'x', ok: true, ata: {9: [99, 1]}, ...(used === undefined ? {} : {used})});
+    assert.deepEqual(smartHistory(d, [line(1), line(2, 10), line(3)].join('\n')).map(p => p.life), [90, 90, 80]);
+});
+
+// ------------------------------------------------------------------ SSD life estimate
+
+{
+    const DAY = 86400, T = 1.8e9, TB = 1e12;
+    const ssd = (used, o = {}) => ({kind: 'nvme', life_remaining: 100 - used, life_source: 'nvme', data_written: 100 * TB, data_approx: false, power_on_hours: 5000, smart_updated: T, ...o});
+    // `n` days of history with `perDay` bytes a day, up to the 100 TB of today
+    const hist = (n, perDay, gap = () => false) => Array.from({length: n + 1}, (_x, i) => n - i).filter(i => !gap(i))
+        .map(i => ({t: T - i * DAY, written: 100 * TB - i * perDay, poh: 5000 - i * 4}));
+
+    test('life: time left between used and used + 1 percent', () => {
+        // 20 % used by 100 TB: 400 TB left (376 TB when it is nearly 21 %), at 0.2 TB a day
+        const e = lifeEstimate(ssd(20), hist(60, 0.2 * TB));
+        assert.equal(e.state, 'time');
+        assert.equal(Math.round(e.high), 2000);
+        assert.equal(Math.round(e.low), Math.round(100 * 79 / 21 / 0.2));
+        assert.ok(e.bytes > 376 * TB && e.bytes < 400 * TB);
+        assert.equal(e.since, T - 60 * DAY);
+    });
+
+    test('life: weeks switched off count as calendar time, old habits do not', () => {
+        const pts = hist(60, 0.2 * TB, i => i > 20 && i < 40);
+        assert.equal(Math.round(lifeEstimate(ssd(20), pts).high), 2000);
+        const old = [{t: T - 900 * DAY, written: 0, poh: 0}, ...hist(180, 0.2 * TB)];
+        assert.equal(Math.round(lifeEstimate(ssd(20), old).high), 2000);
+    });
+
+    test('life: a short history falls back to the two weeks of daily use, a new disk waits', () => {
+        const date = i => { const x = new Date((T - i * DAY) * 1000); return [x.getFullYear(), x.getMonth() + 1, x.getDate()].map(v => String(v).padStart(2, '0')).join('-'); };
+        const days = n => ({days: Array.from({length: n}, (_x, i) => ({date: date(n - 1 - i), hours: 5, written: 0.2 * TB}))});
+        const e = lifeEstimate(ssd(20, {usage: days(14)}), hist(1, TB));
+        assert.equal(e.state, 'time');
+        assert.ok(e.high > 1850 && e.high <= 2010, String(e.high));
+        assert.equal(lifeEstimate(ssd(20, {usage: days(3)}), hist(1, TB)).state, 'wait');
+        assert.equal(lifeEstimate(ssd(20)).state, 'wait');
+    });
+
+    test('life: no number where there is none to give', () => {
+        const h = hist(60, 0.2 * TB);
+        assert.equal(lifeEstimate(ssd(3), h).state, 'more');
+        assert.equal(lifeEstimate(ssd(0, {data_written: 5 * TB}), h).state, 'new');
+        assert.equal(lifeEstimate(ssd(0, {data_written: 5 * TB}), h).bytes, null);
+        assert.equal(lifeEstimate(ssd(100), h).state, 'spent');
+        assert.equal(lifeEstimate(ssd(99), h).low, 0);
+        assert.equal(lifeEstimate(ssd(20), h.map(p => ({...p, written: 9, poh: 9}))).state, 'wait');
+        assert.equal(lifeEstimate(ssd(20, {life_source: 'attr232'}), h), null);
+        assert.equal(lifeEstimate(ssd(20, {kind: 'hdd'}), h), null);
+        assert.equal(lifeEstimate(ssd(20, {life_remaining: null}), h), null);
+    });
+
+    test('life: power-on hours when the bytes written are not known, no bytes when their unit is not', () => {
+        const h = hist(60, 0.2 * TB);
+        const e = lifeEstimate(ssd(50, {data_written: null}), h);
+        assert.equal(e.bytes, null);
+        assert.equal(Math.round(e.high), 1250); // 5000 hours more at 4 a day
+        const approx = lifeEstimate(ssd(20, {data_approx: true}), h);
+        assert.deepEqual([approx.bytes, Math.round(approx.high)], [null, 2000]);
+    });
+}
+
+// ------------------------------------------------------------------ a drive locked with a password
+
+test('a locked drive says so, and keeps its health score', () => {
+    const raw = sample('ata_ssd.json'), base = asDisk(raw);
+    const security = o => normalizeDisk({key: 'X', name: 'sda', raw: {...raw, ata_security: o}, smart_updated: 5e8, smart: {}, temperature: {min_24h: 30, max_24h: 40},
+        read_test: {running: false, errors: 900, finished: 5e8}});
+    const d = security({state: 39, enabled: true, locked: true});
+    assert.equal(d.password_locked, true);
+    assert.deepEqual(d.health.issues.find(i => i.code === 'password_locked'), {severity: 'warning', code: 'password_locked', params: {}, scope: 'other'});
+    // the reads it refused are not bad sectors
+    assert.equal(d.health.issues.some(i => i.code === 'readtest_errors'), false);
+    assert.equal(d.health.score, base.health.score);
+    // a password that was entered, or none
+    for (const o of [{state: 35, enabled: true, frozen: true, locked: false}, {state: 41, enabled: false}, undefined]) {
+        const x = security(o);
+        assert.equal(x.password_locked, false);
+        assert.ok(x.health.issues.some(i => i.code === 'readtest_errors'));
+    }
 });

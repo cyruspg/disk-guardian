@@ -385,6 +385,8 @@ export function evaluate(d) {
     const sm = d.smart ?? {};
     const c = d.counters ?? {};
 
+    if (d.password_locked)
+        side('warning', 'password_locked');
     if (!d.smart_updated && sm.error === 'read_failed') {
         add('info', 'smart_read_failed', {usb: d.bus === 'usb'});
         return {score: null, level: 'unknown', issues};
@@ -620,6 +622,8 @@ export function normalizeDisk(rd) {
     d.usb = usbInfo(rd);
     d.read_test_supported = Boolean(rd.read_test_supported ?? Number.isInteger(d.disk_number));
     d.raw = rd.raw && typeof rd.raw === 'object' ? rd.raw : null;
+    // waits for the password that is set in the drive (ATA security)
+    d.password_locked = d.raw?.ata_security?.locked === true;
     d.identify = rd.identify ?? null;
     if (!rd.key)
         d.key = d.serial || name;
@@ -632,6 +636,174 @@ export function normalizeDisk(rd) {
         d.health = withWindowsChecks(evaluate(d), d);
     }
     return d;
+}
+
+// ------------------------------------------------------------------ long-term history
+
+/** Error counters of the history, the most telling first. */
+export const HISTORY_ERRORS = ['reallocated', 'pending', 'offline_uncorrectable', 'reported_uncorrect', 'media_errors',
+    'grown_defects', 'scsi_uncorrected', 'end_to_end_errors', 'spin_retry', 'crc_errors'];
+
+/** The health score from SMART alone: without heat, file systems and the checks of Windows. */
+const smartScore = d => evaluate({...d, btrfs: [], temperature: {}}).score;
+
+/**
+ * The long-term SMART history of disk `d` (smartlog.rs, one JSON object per line) as
+ * [{t, day, score, written, poh, temp: [min, max] | null, errors: {counter: n}, ok}], oldest first.
+ * The score of every point follows the same rules as the score of today.
+ */
+export function smartHistory(d, text) {
+    const lines = [];
+    for (const l of String(text ?? '').split('\n')) {
+        try {
+            const v = JSON.parse(l);
+            if (Number.isFinite(v?.t) && typeof v.d === 'string')
+                lines.push(v);
+        } catch {} // a line cut off by a crash
+    }
+    lines.sort((a, b) => a.t - b.t);
+    const limits = new Map((d.attributes ?? []).map(a => [String(a.id), a]));
+    const failedAt = (id, v) => limits.get(id)?.thresh > 0 && v !== null && v <= limits.get(id).thresh;
+    // an attribute that failed before the recording began has been "failed in the past" all along
+    const recorded = new Set(lines.flatMap(l => Object.entries(l.ata ?? {}).filter(([id, a]) => failedAt(id, toInt(a?.[0]))).map(([id]) => id)));
+    const failed = new Set([...limits].filter(([id, a]) => a.when_failed && !recorded.has(id)).map(([id]) => id));
+    // SSD wear of the days when it was not written down yet: the next known value
+    if (d.life_source === 'devstat') {
+        let next = Number.isInteger(d.life_remaining) ? 100 - d.life_remaining : null;
+        for (let i = lines.length - 1; i >= 0; i--)
+            next = lines[i].used ??= next;
+    }
+    return lines.map(l => {
+        const c = {}, attributes = [];
+        let life = null;
+        for (const [id, a] of Object.entries(l.ata ?? {})) {
+            const value = toInt(a?.[0]), raw = toInt(a?.[1]), now = failedAt(id, value);
+            if (id in ATA_COUNTERS && raw !== null)
+                c[ATA_COUNTERS[id]] = ATA_PACKED.has(Number(id)) ? raw % 2 ** 32 : raw;
+            attributes.push({id: Number(id), name: limits.get(id)?.name ?? null, when_failed: now ? 'now' : failed.has(id) ? 'past' : null});
+            if (now)
+                failed.add(id);
+            if (d.life_source === `attr${id}`)
+                life = value;
+        }
+        for (const [k, v] of Object.entries(l.nvme ?? {})) {
+            if (['critical_warning', 'media_errors', 'available_spare', 'available_spare_threshold'].includes(k))
+                c[k] = toInt(v);
+        }
+        if (l.scsi) {
+            c.grown_defects = toInt(l.scsi.grown);
+            c.scsi_uncorrected = toInt(l.scsi.uncorrected);
+        }
+        const used = toInt(l.nvme?.percentage_used ?? l.scsi?.used ?? l.used);
+        if (used !== null)
+            life = Math.max(0, 100 - used);
+        const poh = toInt(l.poh);
+        const score = smartScore({
+            ...d, smart_updated: l.t, smart: {available: true, enabled: true, passed: l.ok ?? null}, counters: c, attributes,
+            nvme: l.nvme ?? null, life_remaining: life, controller_status: null,
+            // the results a drive keeps of its self-tests carry the hour they ended
+            self_tests: (d.self_tests ?? []).filter(x => poh !== null && x.hours !== null && x.hours <= poh),
+        });
+        return {
+            t: l.t, day: l.d, ok: l.ok ?? null, score, life, written: toInt(l.written), poh,
+            temp: Array.isArray(l.temp) && l.temp.every(Number.isFinite) ? l.temp : null,
+            errors: Object.fromEntries(HISTORY_ERRORS.filter(k => Number.isInteger(c[k])).map(k => [k, c[k]])),
+        };
+    });
+}
+
+/** Disk `d` as it is now, as one more point of its history; null when it was not read. */
+export function historyNow(d) {
+    if (!d.raw || !d.smart_updated)
+        return null;
+    const {min_24h: lo, max_24h: hi} = d.temperature ?? {};
+    return {
+        t: d.smart_updated, day: null, ok: d.smart?.passed ?? null, score: smartScore(d), life: d.life_remaining ?? null,
+        written: d.data_written ?? null, poh: d.power_on_hours ?? null,
+        temp: Number.isFinite(lo) && Number.isFinite(hi) ? [lo, hi] : null,
+        errors: Object.fromEntries(HISTORY_ERRORS.filter(k => Number.isInteger(d.counters?.[k])).map(k => [k, d.counters[k]])),
+    };
+}
+
+/** What changed in the error counters: [{t, key, from, to}], the latest first; key "smart" = the drive's own verdict. */
+export function historyChanges(points) {
+    const out = [];
+    for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i];
+        if (a.ok === true && b.ok === false)
+            out.push({t: b.t, key: 'smart', from: null, to: null});
+        for (const k of HISTORY_ERRORS) {
+            if (Number.isInteger(a.errors[k]) && Number.isInteger(b.errors[k]) && a.errors[k] !== b.errors[k])
+                out.push({t: b.t, key: k, from: a.errors[k], to: b.errors[k]});
+        }
+    }
+    return out.reverse();
+}
+
+/**
+ * How much a growing counter ("written", "poh") grew per bucket of `days` days, as [{t, v}].
+ * A line holds the first reading of its day, so what came until the next line belongs to that day.
+ */
+export function historyGrowth(points, field, days = 1) {
+    const p = points.filter(x => typeof x[field] === 'number');
+    if (p.length < 2)
+        return [];
+    // buckets start at midnight, local time (a day may have 23 or 25 hours)
+    const midnight = t => new Date(t * 1000).setHours(0, 0, 0, 0);
+    const first = midnight(p[0].t), bucket = t => Math.floor(Math.round((midnight(t) - first) / 864e5) / days);
+    const start = i => { const x = new Date(first); return x.setDate(x.getDate() + i * days) / 1000; };
+    const out = Array.from({length: bucket(p.at(-1).t) + 1}, (_x, i) => ({t: start(i), v: 0}));
+    for (let i = 0; i + 1 < p.length; i++)
+        out[bucket(p[i].t)].v += Math.max(0, p[i + 1][field] - p[i][field]);
+    return out;
+}
+
+/** Where the wear figure is a share of the rated endurance. Not attr232: that is the spare area. */
+const WEAR_SOURCES = new Set(['nvme', 'devstat', 'scsi', 'attr231', 'attr233', 'attr202', 'attr177', 'attr169', 'attr173']);
+const LIFE_CAP = 10 * 365.25;
+
+/** Average use per calendar day: {written, poh, since}; from the long-term history, else from the last two weeks. */
+function usePerDay(d, points) {
+    const end = points.at(-1)?.t, p = points.filter(x => x.t >= end - 180 * 86400);
+    const span = p.length > 1 ? (end - p[0].t) / 86400 : 0;
+    if (span >= 14) {
+        const sum = field => {
+            const v = p.map(x => x[field]).filter(Number.isFinite);
+            return v.slice(1).reduce((s, x, i) => s + Math.max(0, x - v[i]), 0) / span;
+        };
+        return {written: sum('written'), poh: sum('poh'), since: p[0].t};
+    }
+    const days = (d.usage?.days ?? []).filter(x => x?.date);
+    if (!days.length || !d.smart_updated)
+        return null;
+    const since = new Date(`${days[0].date}T00:00:00`).getTime() / 1000, n = (d.smart_updated - since) / 86400;
+    const sum = field => days.reduce((s, x) => s + (x[field] || 0), 0) / n;
+    return n >= 6 ? {written: sum('written'), poh: sum('hours'), since} : null;
+}
+
+/**
+ * How long the flash memory of an SSD lasts at the present pace; null for a disk that reports no wear.
+ * state: "time" (low..high days) | "more" (than ten years) | "new" (under 1 % used) | "wait" (pace not known yet) | "spent".
+ * The drive gives its wear in whole percent, so the truth lies between `used` and `used + 1`.
+ * bytes = what can still be written, null when unknown. Only information: the health score does not use it.
+ */
+export function lifeEstimate(d, points = []) {
+    if (d.kind === 'hdd' || d.raid || !Number.isInteger(d.life_remaining) || !WEAR_SOURCES.has(d.life_source))
+        return null;
+    const used = 100 - d.life_remaining;
+    if (used >= 100)
+        return {state: 'spent', bytes: null};
+    const left = (total, wear) => total * (100 - wear) / wear;
+    const written = d.data_written > 0 ? d.data_written : null;
+    const bytes = used > 0 && written && !d.data_approx ? left(written, used + 0.5) : null;
+    const pace = usePerDay(d, points);
+    const [total, perDay] = written && pace?.written > 0 ? [written, pace.written] : [d.power_on_hours, pace?.poh];
+    if (!(total > 0 && perDay > 0))
+        return {state: used > 0 ? 'wait' : 'new', bytes};
+    const low = left(total, used + 1) / perDay;
+    if (low >= LIFE_CAP)
+        return {state: 'more', bytes, since: pace.since};
+    return used > 0 ? {state: 'time', low, high: left(total, used) / perDay, bytes, since: pace.since} : {state: 'new', bytes};
 }
 
 // ------------------------------------------------------------------ Windows checks
@@ -666,7 +838,8 @@ export function windowsChecks(d, all = false) {
         if (v.health && v.health !== 'Healthy')
             side('warning', 'fs_repair', {letter: v.letter}, 10);
     }
-    const rt = d.read_test;
+    // a locked drive refuses every read: that says nothing about its surface
+    const rt = d.password_locked ? null : d.read_test;
     if (rt && !rt.running && !rt.error && rt.errors > 0) {
         add('critical', 'readtest_errors', {count: rt.errors});
         ded += 50;

@@ -4,13 +4,13 @@
 //!
 //! {"t": unix time, "d": "2026-12-23", "ok": SMART status, "poh": hours, "written": bytes,
 //!  "temp": [min, max] of the last 24 h,
-//!  "ata": {id: [value, raw]} | "nvme": {field: number} | "scsi": {field: number}}
+//!  "used": SSD wear in percent (ATA, from 1.10 on), "ata": {id: [value, raw]} | "nvme": {field: number} | "scsi": {field: number}}
 
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// lines per disk and day at most (a dying disk may change its counters all the time)
 const MAX_PER_DAY: u32 = 24;
@@ -33,23 +33,40 @@ struct Last {
 
 pub struct SmartLog {
     dir: PathBuf,
+    /// where the app reads the files, when `dir` is closed to normal users (Linux)
+    public: Option<PathBuf>,
     last: HashMap<String, Option<Last>>,
 }
 
 impl SmartLog {
-    pub fn new(dir: PathBuf) -> SmartLog {
-        SmartLog { dir, last: HashMap::new() }
+    pub fn new(dir: PathBuf, public: PathBuf) -> SmartLog {
+        SmartLog { public: (public != dir).then_some(public), dir, last: HashMap::new() }
+    }
+
+    fn file(&self, key: &str) -> PathBuf {
+        SmartLog::file_in(&self.dir, key)
     }
 
     /// The disk key (its serial number) as a file name; two keys never share one.
-    fn file(&self, key: &str) -> PathBuf {
+    pub fn file_in(dir: &Path, key: &str) -> PathBuf {
         let safe: String = key.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).take(80).collect();
         let name = if safe == key { safe } else {
             // FNV-1a: must stay the same in every version
             let h = key.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3));
             format!("{safe}~{h:016x}")
         };
-        self.dir.join(format!("{name}.jsonl"))
+        dir.join(format!("{name}.jsonl"))
+    }
+
+    /// Copies the history of a disk to where the app can read it.
+    fn publish(&self, key: &str) {
+        let Some(public) = &self.public else { return };
+        let (from, to) = (self.file(key), SmartLog::file_in(public, key));
+        let tmp = to.with_extension("tmp");
+        let _ = fs::create_dir_all(public);
+        if fs::copy(&from, &tmp).is_ok() {
+            let _ = fs::rename(&tmp, &to);
+        }
     }
 
     fn load(&mut self, key: &str) -> &mut Option<Last> {
@@ -80,6 +97,9 @@ impl SmartLog {
         let Some(mut v) = reading(js) else { return false };
         let errs = errors(&v);
         let path = self.file(key);
+        if !self.last.contains_key(key) {
+            self.publish(key); // the service has just started
+        }
         let last = self.load(key);
         let mut today = 1;
         if let Some(l) = last.as_ref().filter(|l| l.day == day) {
@@ -108,12 +128,18 @@ impl SmartLog {
         let ok = fs::OpenOptions::new().create(true).append(true).open(&path).and_then(|mut f| f.write_all(line.as_bytes())).is_ok();
         if ok {
             self.last.insert(key.to_string(), Some(Last { since, day: day.to_string(), errors: errs, today }));
+            self.publish(key);
         }
         ok
     }
 }
 
-fn shrink(path: &std::path::Path) {
+/// The history of a disk as the app reads it: the lines of its file.
+pub fn read(dir: &Path, key: &str) -> std::io::Result<String> {
+    fs::read(SmartLog::file_in(dir, key)).map(|b| String::from_utf8_lossy(&b).into_owned())
+}
+
+fn shrink(path: &Path) {
     if fs::metadata(path).map_or(true, |m| m.len() <= MAX_FILE) {
         return;
     }
@@ -137,6 +163,14 @@ fn reading(js: &Value) -> Option<Value> {
             .filter_map(|a| Some((a["id"].as_u64()?.to_string(), json!([a["value"], a.pointer("/raw/value")?]))))
             .collect();
         v["ata"] = Value::Object(ata);
+        // the wear of an SSD, when it reports it in the standard way
+        let wear = js.pointer("/ata_device_statistics/pages").and_then(Value::as_array).into_iter().flatten()
+            .filter_map(|p| p["table"].as_array()).flatten()
+            .find(|r| r["name"] == "Percentage Used Endurance Indicator" && r.pointer("/flags/valid") != Some(&json!(false)))
+            .and_then(|r| r["value"].as_u64());
+        if let Some(n) = wear {
+            v["used"] = json!(n);
+        }
         return Some(v);
     }
     if let Some(log) = js["nvme_smart_health_information_log"].as_object() {
@@ -195,13 +229,13 @@ mod tests {
     #[test]
     fn a_line_a_day_and_one_per_new_error() {
         let d = dir("ata");
-        let mut l = SmartLog::new(d.clone());
+        let mut l = SmartLog::new(d.clone(), d.clone());
         let (u, t) = ((Some(1000), None), (Some(30), Some(41)));
         assert!(l.note("S1", &ata(0), 100, "2026-01-01", u, t));
         assert!(!l.note("S1", &ata(0), 200, "2026-01-01", u, t));
         assert!(l.note("S1", &ata(8), 300, "2026-01-01", u, t));
         // the service starts again: it goes on where it was
-        let mut l = SmartLog::new(d.clone());
+        let mut l = SmartLog::new(d.clone(), d.clone());
         assert!(!l.note("S1", &ata(8), 400, "2026-01-01", u, t));
         assert!(l.note("S1", &ata(8), 500, "2026-01-02", u, t));
         assert_eq!(l.since("S1"), Some(100));
@@ -217,12 +251,27 @@ mod tests {
     }
 
     #[test]
+    fn the_app_reads_a_copy_where_the_folder_is_closed() {
+        let (d, p) = (dir("closed"), dir("public"));
+        let mut l = SmartLog::new(d.clone(), p.clone());
+        assert!(l.note("a/b", &ata(0), 100, "2026-01-01", (None, None), (None, None)));
+        assert_eq!(read(&p, "a/b").unwrap(), read(&d, "a/b").unwrap());
+        // the copy is gone after a restart of the computer (/run)
+        fs::remove_dir_all(&p).unwrap();
+        let mut l = SmartLog::new(d.clone(), p.clone());
+        assert!(!l.note("a/b", &ata(0), 200, "2026-01-01", (None, None), (None, None)));
+        assert_eq!(read(&p, "a/b").unwrap().lines().count(), 1);
+        assert!(read(&p, "other").is_err());
+        let _ = (fs::remove_dir_all(&d), fs::remove_dir_all(&p));
+    }
+
+    #[test]
     fn a_cut_off_line_does_no_harm() {
         let d = dir("cut");
-        let mut l = SmartLog::new(d.clone());
+        let mut l = SmartLog::new(d.clone(), d.clone());
         l.note("S", &ata(0), 100, "2026-01-01", (None, None), (None, None));
         fs::OpenOptions::new().append(true).open(l.file("S")).unwrap().write_all(b"{\"t\": 15").unwrap();
-        let mut l = SmartLog::new(d.clone());
+        let mut l = SmartLog::new(d.clone(), d.clone());
         assert!(l.note("S", &ata(0), 200, "2026-01-02", (None, None), (None, None)));
         let text = fs::read_to_string(l.file("S")).unwrap();
         assert_eq!(text.lines().filter(|x| serde_json::from_str::<Value>(x).is_ok()).count(), 2);
@@ -238,10 +287,14 @@ mod tests {
         assert!(nvme["nvme"]["percentage_used"].is_number(), "{nvme}");
         let hdd = reading(&raw(&sample(include_str!("../../tests/fixtures/hdd_bad.json")))).unwrap();
         assert!(hdd["ata"]["5"][1].is_number(), "{hdd}");
+        let mut ssd = json!({"ata_smart_attributes": {"table": [{"id": 9, "value": 90, "raw": {"value": 1}}]}});
+        assert!(reading(&ssd).unwrap()["used"].is_null());
+        ssd["ata_device_statistics"] = json!({"pages": [{"table": null}, {"table": [{"name": "Percentage Used Endurance Indicator", "value": 7, "flags": {"valid": true}}]}]});
+        assert_eq!(reading(&ssd).unwrap()["used"], 7);
         let sas = reading(&raw(&sample(include_str!("../../tests/fixtures/sas.json")))).unwrap();
         assert!(sas["scsi"].is_object(), "{sas}");
         assert!(reading(&raw(&sample(include_str!("../../tests/fixtures/usb_flash.json")))).is_none());
-        let l = SmartLog::new(PathBuf::from("x"));
+        let l = SmartLog::new(PathBuf::from("x"), PathBuf::from("x"));
         assert_eq!(l.file("S5GX-1"), PathBuf::from("x").join("S5GX-1.jsonl"));
         assert_ne!(l.file("a/b"), l.file("a:b"));
         assert!(!l.file("../../etc").to_string_lossy().contains(".."));
