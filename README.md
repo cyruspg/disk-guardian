@@ -277,7 +277,7 @@ The GNOME panel extension needs GNOME 45 or newer; other desktops use the tray i
 - **SMART history** is recorded from this version on: once a day, and whenever an error counter changes. Charts follow in a later version.
 - **Fixed** on Linux: the capacity and speed tests failed on flash drives that were already mounted when the service started.
 - **Fixed** on Windows: a drive that does not answer no longer holds up the list of all other drives.
-- **Fixed:** a drive that answers slowly no longer stops the readings of the other drives for up to a minute or more.
+- **Fixed:** the temperature readings of the other drives no longer wait for a drive that answers slowly.
 - **Fixed:** the *Start* button of some tests had the wrong word in many languages.
 
 ### 1.8.0
