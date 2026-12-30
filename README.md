@@ -90,7 +90,7 @@ Only reads your disks unless you start a test that writes, no accounts, no ads a
 | **SSD life** | How much can still be written and about how long the SSD lasts at your pace |
 | **Health report** | Save the health of a disk as a PDF or picture, for example for a sale or a warranty claim |
 | **Surface tests** | Read, write, write + read, refresh, reinitialize, disk repair and Quick Fix of bad sectors · live block view with speed · list of the files on bad sectors · several drives at once (Windows and Linux) |
-| **Benchmark** | Live dial and chart · sequential and random read / write as in CrystalDiskMark · real copy of large and small files · what the numbers mean · sustained write (size of the SSD cache) · comparison with earlier results · save as picture (Windows and Linux) |
+| **Benchmark** | Live dial and chart · sequential and random read / write · real copy of large and small files · what the numbers mean · sustained write (size of the SSD cache) · comparison with earlier results · save as picture (Windows and Linux) |
 | **Secure erase** | NVMe SSDs erase themselves: sanitize or format, checked afterwards (Windows 10 1903 or later, Windows 11, Linux; experimental) |
 | **Locked drives** | Remove a write protection set by the system · reset a self-encrypting drive (Opal) with the PSID on its label · delete and format a drive locked with BitLocker (Windows and Linux; experimental) · a clear message when a drive is locked with a password |
 | **Self-tests** | Short and extended SMART tests with progress and result history |
@@ -279,7 +279,7 @@ The GNOME panel extension needs GNOME 45 or newer; other desktops use the tray i
   *Remove lock*). A drive only shows the tools that work with it. The pages also fit small windows better.
 - **Benchmark** for every drive with a volume (Windows and Linux).
   - A dial and a chart show the speed live while the test runs.
-  - The four tests people know from CrystalDiskMark, read and write: speed, requests per second and waiting time.
+  - Four sequential and random tests, read and write: speed, requests per second and waiting time.
   - A real copy of one large file and of many small ones.
   - What the numbers mean in plain words, and what holds the drive back: a slow port, heat or a full drive.
   - *Sustained write* finds the size of the SSD's fast cache and the speed that is left when it is full.

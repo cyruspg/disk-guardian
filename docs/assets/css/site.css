@@ -91,7 +91,7 @@ html[data-theme="light"] .btn-primary:hover { background: #2A2A2E; border-color:
 .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 600; font-size: 18px; letter-spacing: -.015em; text-decoration: none; white-space: nowrap; }
 .brand svg { width: 32px; height: 32px; }
 .nav-links { display: flex; gap: 2px; }
-.nav-links a { padding: 8px 13px; border-radius: 99px; color: var(--text-2); font-size: 15px; text-decoration: none; white-space: nowrap; }
+.nav-links a { padding: 8px 12px; border-radius: 99px; color: var(--text-2); font-size: 15px; text-decoration: none; white-space: nowrap; }
 .nav-links a:hover, .nav-links a[aria-current] { color: var(--text); background: var(--card-2); }
 .nav-end { margin-inline-start: auto; display: flex; align-items: center; gap: 7px; }
 .nav-menu { display: none; }
@@ -385,11 +385,12 @@ html[data-theme="light"][dir="rtl"] .hl { background-position: 100% 0; }
 
 /* ---------------------------------------------------------------- smaller screens */
 @media (max-width: 1360px) { .shot-widget { left: -14px; } .toast { right: -10px; } [dir="rtl"] .shot-widget { right: -14px; } [dir="rtl"] .toast { left: -10px; } }
+@media (max-width: 1300px) { .nav-gh em { display: none; } }
 @media (max-width: 1240px) { .nav-demo { display: none; } }
 @media (max-width: 1140px) { .nav-links a { padding-inline: 10px; } .row, .row.flip { gap: 48px; } .card { grid-column: span 6; } }
 @media (max-width: 1060px) { .nav { gap: 12px; } .nav-links a { padding-inline: 8px; } .nav-give span { display: none; } .nav-give { width: 40px; padding: 0; } }
 /* the Russian names are longer */
-html[lang="ru"] body:not(.man) .nav-demo { display: none; }
+html[lang="ru"] body:not(.man) :is(.nav-demo, .nav-gh em) { display: none; }
 html[lang="ru"] body:not(.man) .nav-links a { padding-inline: 10px; }
 @media (min-width: 981px) and (max-width: 1290px) {
   html[lang="ru"] body:not(.man) .nav-menu { display: grid; }

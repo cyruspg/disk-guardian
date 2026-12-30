@@ -172,7 +172,7 @@ cached('dg-release', `https://api.github.com/repos/${REPO}/releases/latest`).the
 cached('dg-repo', `https://api.github.com/repos/${REPO}`).then(r => {
     if (r.stars >= 50) {
         for (const e of $$('[data-stars]')) {
-            e.textContent = r.stars < 1000 ? r.stars : `${(r.stars / 1000).toFixed(1)}k`;
+            e.textContent = digits(r.stars < 1000 ? r.stars : `${(r.stars / 1000).toFixed(1)}k`);
             e.hidden = false;
         }
     }
