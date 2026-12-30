@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live demo of Disk Guardian</title>
+<meta name="description" content="Try Disk Guardian in the browser: the real interface with sample drives. Nothing is read from your computer.">
+<link rel="canonical" href="https://cyruspg.github.io/disk-guardian/demo/">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: "Vazirmatn"; font-weight: 400; src: url("../assets/fonts/Vazirmatn-latin-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "Vazirmatn"; font-weight: 600; src: url("../assets/fonts/Vazirmatn-latin-SemiBold.woff2") format("woff2"); }
+  @font-face { font-family: "Vazirmatn"; font-weight: 400; src: url("../assets/fonts/Vazirmatn-Regular.woff2") format("woff2"); unicode-range: U+0600-06FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF; }
+  @font-face { font-family: "Vazirmatn"; font-weight: 600; src: url("../assets/fonts/Vazirmatn-SemiBold.woff2") format("woff2"); unicode-range: U+0600-06FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: #17171A; color: #fff; font: 400 15px/1.45 "Vazirmatn", "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 10px 22px; padding: 10px 18px; }
+  a { color: inherit; }
+  .back { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .back img { display: block; }
+  p { margin: 0; color: #C9CBD1; }
+  .dl { margin-inline-start: auto; padding: 9px 18px; border-radius: 99px; background: #D4F25A; color: #0E0E10; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .dl:hover { background: #E2FA7C; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  main { padding: 0 10px 10px; min-height: 0; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 16px; background: #0B0B0D; }
+  @media (max-width: 720px) { p { display: none; } main { padding: 0; } iframe { border-radius: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../"><img src="../favicon.svg" width="30" height="30" alt=""><span dir="ltr">Disk Guardian</span></a>
+  <p>This is the app’s real interface with sample drives. Nothing is read from your computer.</p>
+  <a class="dl" href="../#download">Download</a>
+</header>
+<main><iframe id="app" title="Disk Guardian with sample drives"></iframe></main>
+<noscript>The demo needs JavaScript.</noscript>
+<script>
+  (function () {
+    var q = new URLSearchParams(), lang = new URLSearchParams(location.search).get('lang'), theme;
+    try { theme = localStorage.getItem('dg-theme'); } catch (e) {}
+    if (lang && /^[a-z]{2}$/.test(lang)) q.set('lang', lang);
+    // title, note, button, frame
+    var words = {
+      fa: ['نسخه‌ی نمایشی Disk Guardian', 'این رابط واقعی برنامه با دیسک‌های نمونه است. چیزی از کامپیوتر شما خوانده نمی‌شود.', 'دانلود', 'Disk Guardian با دیسک‌های نمونه'],
+      ru: ['Демоверсия Disk Guardian', 'Это настоящий интерфейс программы с вымышленными дисками. С вашего компьютера ничего не читается.', 'Скачать', 'Disk Guardian с вымышленными дисками'],
+      zh: ['Disk Guardian 在线演示', '这是应用的真实界面，硬盘为示例。不会读取你电脑上的任何内容。', '下载', '带有示例硬盘的 Disk Guardian']
+    }[lang], $ = function (s) { return document.querySelector(s); };
+    if (words) {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+      document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+      document.title = words[0];
+      $('p').textContent = words[1];
+      $('.dl').textContent = words[2];
+      $('iframe').title = words[3];
+      $('.back').href = '../' + lang + '/';
+      $('.dl').href = '../' + lang + '/#download';
+    }
+    if (theme === 'light' || theme === 'dark') q.set('theme', theme);
+    document.getElementById('app').src = 'ui/app/?' + q + location.hash;
+  })();
+</script>
+</body>
+</html>

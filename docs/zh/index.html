@@ -1,0 +1,472 @@
+<!doctype html>
+<!-- Written by desktop/scripts/build-site.mjs: edit docs/index.html or desktop/scripts/site/home.txt instead -->
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Disk Guardian：适用于 Windows、macOS 和 Linux 的免费硬盘健康监测工具</title>
+<meta name="description" content="Disk Guardian 是免费开源的硬盘健康监测工具：SMART 评分、实时温度、表面测试、基准测试和早期预警，支持 HDD、SSD、NVMe 和 USB 驱动器。没有广告，不收集数据。">
+<link rel="canonical" href="https://cyruspg.github.io/disk-guardian/zh/">
+<link rel="alternate" hreflang="en" href="https://cyruspg.github.io/disk-guardian/">
+<link rel="alternate" hreflang="fa" href="https://cyruspg.github.io/disk-guardian/fa/">
+<link rel="alternate" hreflang="ru" href="https://cyruspg.github.io/disk-guardian/ru/">
+<link rel="alternate" hreflang="zh-CN" href="https://cyruspg.github.io/disk-guardian/zh/">
+<link rel="alternate" hreflang="x-default" href="https://cyruspg.github.io/disk-guardian/">
+<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ECEDEF" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Disk Guardian">
+<meta property="og:title" content="硬盘损坏之前，你就能知道">
+<meta property="og:description" content="适用于 Windows、macOS 和 Linux 的免费开源硬盘健康监测工具：SMART 评分、实时温度、表面测试和早期预警。">
+<meta property="og:url" content="https://cyruspg.github.io/disk-guardian/zh/">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://cyruspg.github.io/disk-guardian/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script>
+  /* Theme before the first paint: saved choice, else the system's. */
+  (function () {
+    var t;
+    try { t = localStorage.getItem("dg-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    /* "anim" hides what the opening animation brings in (motion.js); it goes away by itself if that never runs. */
+    if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      document.documentElement.classList.add("anim");
+      setTimeout(function () { document.documentElement.classList.remove("anim"); }, 4000);
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/support.js" defer></script>
+<script src="../assets/js/site.js" defer></script>
+<script src="../assets/js/platter.js" defer></script>
+<script src="../assets/js/vendor/gsap.min.js" defer></script>
+<script src="../assets/js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="../assets/js/vendor/SplitText.min.js" defer></script>
+<script src="../assets/js/vendor/DrawSVGPlugin.min.js" defer></script>
+<script src="../assets/js/motion.js" defer></script>
+<script type="module" src="../assets/js/score.js"></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "name": "Disk Guardian",
+   "description": "免费开源的硬盘健康监测工具：为每块硬盘提供 SMART 数据、实时温度、表面测试、基准测试和早期预警。",
+   "url": "https://cyruspg.github.io/disk-guardian/zh/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Windows 10, Windows 11, macOS 10.15 or later, Linux",
+   "softwareVersion": "1.10.0",
+   "downloadUrl": "https://github.com/cyruspg/disk-guardian/releases/latest",
+   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "image": "https://cyruspg.github.io/disk-guardian/og.png",
+   "author": {
+    "@type": "Person",
+    "name": "Reza Ardi",
+    "url": "https://github.com/cyruspg"
+   },
+   "inLanguage": "zh-CN"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Disk Guardian 真的免费吗？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "是的。它以 GPL-3.0 许可证开源，没有付费版本、广告或账户。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "安装它安全吗？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "源代码是公开的，文件由 GitHub Actions 从中构建。每个版本都附带用项目密钥签名的 SHA256SUMS.txt，只有签名和文件哈希都匹配时，应用才会安装更新。 安装包尚未进行代码签名，因此首次启动时 Windows SmartScreen 或 macOS Gatekeeper 可能会要求确认。安装说明里写明了该点哪里。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "健康评分有多可靠？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "它反映的是硬盘对自身的报告：重新分配和等待中的扇区、介质错误、失败的自检，以及 SSD 的剩余寿命。这能及早发现大多数渐进式故障。突发故障（例如控制器损坏）仍可能毫无预警地发生，所以请备份重要数据。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "它会让我的硬盘无法休眠吗？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "不会。休眠中的硬盘会被跳过，等它们自行唤醒后再读取。唯一的例外是从未被读取过的硬盘：它会被唤醒一次，以免一直没有数据。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "它会更改或删除我的文件吗？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "监测只读取数据。只有当你启动注明会写入的测试、修复或擦除时才会写入。写入整块硬盘的测试每次都需要管理员批准，会删除全部数据的测试还要求输入 DELETE。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "为什么某块硬盘显示“未知”？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "该硬盘不提供 SMART 数据。这在虚拟机磁盘和部分 USB 转接器上很常见。在 Windows 上，硬件 RAID 控制卡后面的硬盘需要控制卡自带的工具：HPE ssacli，或 Broadcom StorCLI / Dell PERCCLI。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "它能解锁有密码的硬盘吗？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "不能。它能识别被密码锁定的硬盘并说明解决办法，但无法移除密码或读取数据。它可以解除系统设置的写保护，也可以用标签上的 PSID 重置自加密（Opal）硬盘，这会删除其中的所有内容。这两项是实验性功能，适用于 Windows 和 Linux。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "更新是如何进行的？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "应用在启动时以及每隔几小时检查新版本，经过一次管理员确认后安装。可以在设置 → 更新中关闭检查。便携版不会自动更新。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "哪些还不支持？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Windows 存储空间和 Linux LVM RAID（会显示其中的硬盘，但不显示阵列），以及 32 位 ARM Linux。macOS 上没有表面测试、基准测试和 U 盘测试。GNOME 面板扩展需要 GNOME 45 或更新版本。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "如何卸载？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Windows：设置 → 应用 → Disk Guardian → 卸载。 Linux：sudo apt remove disk-guardian，或使用 purge 同时删除历史记录和设置。 macOS：运行下面的命令，然后把应用移到废纸篓。 sudo \"/Applications/Disk Guardian.app/Contents/MacOS/disk-guardian\" --uninstall-service"
+     }
+    }
+   ],
+   "inLanguage": "zh-CN"
+  }
+ ]
+}
+</script>
+<script type="application/json" id="words">{"Switch to dark theme":"切换到深色主题","Switch to light theme":"切换到浅色主题","Installer for Windows 10 and 11, ARM64":"适用于 Windows 10 和 11 的安装程序，ARM64","Installer for Windows 10 and 11, 64-bit":"适用于 Windows 10 和 11 的安装程序，64 位","macOS 10.15 or later, Apple silicon and Intel":"macOS 10.15 或更高版本，Apple 芯片和 Intel",".deb, .rpm and AppImage, x86-64 and ARM64":".deb、.rpm 和 AppImage，x86-64 和 ARM64","Download for {name}":"下载 {name} 版","Windows":"Windows","macOS":"macOS","Linux":"Linux","v{version}":"版本 {version}","Live demo of Disk Guardian with sample drives":"使用示例硬盘的 Disk Guardian 在线演示","Copied":"已复制","Copy command":"复制命令","Copy the {name} address":"复制 {name} 地址","Card or PayPal":"银行卡或 PayPal","Card":"银行卡","Once or monthly":"一次性或每月","TRON network (TRC20)":"TRON 网络（TRC20）","BTC network":"BTC 网络","(does not lower the score)":"（不会降低评分）","Reading… {p}%":"正在读取… {p}%","{n} unreadable areas":"{n} 个无法读取的区域","{t} left":"剩余 {t}","{h} h {m} min":"{h} 小时 {m} 分钟","MB/s":"MB/s"}</script>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#D4F25A"/><rect x="28" y="62" width="200" height="132" rx="30" fill="#0E0E10"/><polyline points="54,121 92,121 110,87 135,155 155,101 171,121 202,121" fill="none" stroke="#D4F25A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="196" cy="164" r="12" fill="#D4F25A"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></g></symbol><symbol id="i-chev" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.500 6 6 6-6"/></g></symbol><symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500"/></g></symbol><symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/></g></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></g></symbol><symbol id="i-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/></g></symbol><symbol id="i-star" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4 2.500 5.100 5.600.8-4 4 .9 5.600-5-2.600-5 2.600.9-5.600-4-4 5.600-.8z"/></g></symbol><symbol id="i-cursor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.500 19 10l-6 2.300L10.500 18z"/></g></symbol><symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100"/></g></symbol><symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700z"/></g></symbol><symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></g></symbol><symbol id="i-bug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7.500" y="8" width="9" height="12" rx="4.500"/><path d="M9 8a3 3 0 0 1 6 0M4 13.500h3.500M16.500 13.500H20M5 8l2.800 2M19 8l-2.800 2M5 19l2.800-2M19 19l-2.800-2"/></g></symbol><symbol id="i-lang" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.400 3.700 5.200 3.700 8.500S14.500 18.100 12 20.500C9.500 18.100 8.300 15.300 8.300 12S9.500 5.900 12 3.500z"/></g></symbol><symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.500v4.500M12 16.500v.1M10.300 4.500 3.200 17a2 2 0 0 0 1.700 3h14.200a2 2 0 0 0 1.700-3L13.700 4.500a2 2 0 0 0-3.400 0z"/></g></symbol><symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.610.070-.610 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.560-1.110-4.560-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.940.360.310.680.920.680 1.850v2.740c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></symbol><symbol id="d-nvme" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M3.5 6.5h17A1.5 1.5 0 0 1 22 8v2.4a1.6 1.6 0 0 0 0 3.2V16a1.5 1.5 0 0 1-1.5 1.5H6.4v-2.6H5v2.6H3.5A1.5 1.5 0 0 1 2 16V8a1.5 1.5 0 0 1 1.5-1.5zM3.8 8.2h0.0a0.4 0.4 0 0 1 0.4 0.4v3.8a0.4 0.4 0 0 1-0.4 0.4h-0.0a0.4 0.4 0 0 1-0.4-0.4v-3.8a0.4 0.4 0 0 1 0.4-0.4zM5.6000000000000005 8.2h0.0a0.4 0.4 0 0 1 0.4 0.4v3.8a0.4 0.4 0 0 1-0.4 0.4h-0.0a0.4 0.4 0 0 1-0.4-0.4v-3.8a0.4 0.4 0 0 1 0.4-0.4zM8.9 8.6h2.6000000000000005a0.9 0.9 0 0 1 0.9 0.9v5.0a0.9 0.9 0 0 1-0.9 0.9h-2.6000000000000005a0.9 0.9 0 0 1-0.9-0.9v-5.0a0.9 0.9 0 0 1 0.9-0.9zM14.700000000000001 8.6h2.6000000000000005a0.9 0.9 0 0 1 0.9 0.9v5.0a0.9 0.9 0 0 1-0.9 0.9h-2.6000000000000005a0.9 0.9 0 0 1-0.9-0.9v-5.0a0.9 0.9 0 0 1 0.9-0.9z"/></g></symbol><symbol id="d-hdd" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M6 2.5h12a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3h-12a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3zM17.6 10a5.6 5.6 0 1 0-11.2 0a5.6 5.6 0 1 0 11.2 0zM13.7 10a1.7 1.7 0 1 0-3.4 0a1.7 1.7 0 1 0 3.4 0zM7.3 17h3.4a0.8 0.8 0 0 1 0.8 0.8v0.0a0.8 0.8 0 0 1-0.8 0.8h-3.4a0.8 0.8 0 0 1-0.8-0.8v-0.0a0.8 0.8 0 0 1 0.8-0.8zM17.6 17.8a1 1 0 1 0-2 0a1 1 0 1 0 2 0z"/><path d="M16.4 14.4l-2.9-2.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></g></symbol><symbol id="d-ssd" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M5.1 4h13.8a2.6 2.6 0 0 1 2.6 2.6v10.8a2.6 2.6 0 0 1-2.6 2.6h-13.8a2.6 2.6 0 0 1-2.6-2.6v-10.8a2.6 2.6 0 0 1 2.6-2.6zM6.7 7h6.1a1.2 1.2 0 0 1 1.2 1.2v7.6a1.2 1.2 0 0 1-1.2 1.2h-6.1a1.2 1.2 0 0 1-1.2-1.2v-7.6a1.2 1.2 0 0 1 1.2-1.2zM10.9 8.4L7.9 12.6h2l-.7 3 3.2-4.3h-2zM16.3 7h1.4a0.8 0.8 0 0 1 0.8 0.8v2.6a0.8 0.8 0 0 1-0.8 0.8h-1.4a0.8 0.8 0 0 1-0.8-0.8v-2.6a0.8 0.8 0 0 1 0.8-0.8zM16.3 12.8h1.4a0.8 0.8 0 0 1 0.8 0.8v2.6a0.8 0.8 0 0 1-0.8 0.8h-1.4a0.8 0.8 0 0 1-0.8-0.8v-2.6a0.8 0.8 0 0 1 0.8-0.8z"/></g></symbol><symbol id="d-flash" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M9.2 2h5.6A1.2 1.2 0 0 1 16 3.2V9H8V3.2A1.2 1.2 0 0 1 9.2 2zM10.100000000000001 4.4h0.9a0.3 0.3 0 0 1 0.3 0.3v1.2000000000000002a0.3 0.3 0 0 1-0.3 0.3h-0.9a0.3 0.3 0 0 1-0.3-0.3v-1.2000000000000002a0.3 0.3 0 0 1 0.3-0.3zM13.0 4.4h0.9a0.3 0.3 0 0 1 0.3 0.3v1.2000000000000002a0.3 0.3 0 0 1-0.3 0.3h-0.9a0.3 0.3 0 0 1-0.3-0.3v-1.2000000000000002a0.3 0.3 0 0 1 0.3-0.3zM7.2 9h9.6A1.2 1.2 0 0 1 18 10.2V19a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-8.8A1.2 1.2 0 0 1 7.2 9zM11.0 17.2h2.0a0.8 0.8 0 0 1 0.8 0.8v0.0a0.8 0.8 0 0 1-0.8 0.8h-2.0a0.8 0.8 0 0 1-0.8-0.8v-0.0a0.8 0.8 0 0 1 0.8-0.8z"/></g></symbol><symbol id="d-sas" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M4.7 3h14.6a2.2 2.2 0 0 1 2.2 2.2v3.799999999999999a2.2 2.2 0 0 1-2.2 2.2h-14.6a2.2 2.2 0 0 1-2.2-2.2v-3.799999999999999a2.2 2.2 0 0 1 2.2-2.2zM7.8999999999999995 7.1a1.3 1.3 0 1 0-2.6 0a1.3 1.3 0 1 0 2.6 0zM10.8 6.3h6.4a0.8 0.8 0 0 1 0.8 0.8v0.0a0.8 0.8 0 0 1-0.8 0.8h-6.4a0.8 0.8 0 0 1-0.8-0.8v-0.0a0.8 0.8 0 0 1 0.8-0.8zM4.7 12.8h14.6a2.2 2.2 0 0 1 2.2 2.2v3.799999999999999a2.2 2.2 0 0 1-2.2 2.2h-14.6a2.2 2.2 0 0 1-2.2-2.2v-3.799999999999999a2.2 2.2 0 0 1 2.2-2.2zM7.8999999999999995 16.9a1.3 1.3 0 1 0-2.6 0a1.3 1.3 0 1 0 2.6 0zM10.8 16.1h6.4a0.8 0.8 0 0 1 0.8 0.8v0.0a0.8 0.8 0 0 1-0.8 0.8h-6.4a0.8 0.8 0 0 1-0.8-0.8v-0.0a0.8 0.8 0 0 1 0.8-0.8z"/></g></symbol></svg>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="top">
+  <nav class="nav" aria-label="主导航">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span>Disk Guardian</span></a>
+    <div id="nav-links" class="nav-links">
+      <a href="#features">功能</a><a href="#drives">硬盘</a><a href="#download">下载</a><a href="#guide">安装</a><a href="#faq">问答</a><a href="../manual/zh/">手册</a>
+    </div>
+    <div class="nav-end">
+      <details class="lang-menu"><summary class="icon-btn" aria-label="语言"><svg aria-hidden="true"><use href="#i-lang"/></svg></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../ru/" lang="ru" hreflang="ru">Русский</a></li><li><a href="./" lang="zh-CN" hreflang="zh-CN" aria-current="true">简体中文</a></li></ul></details>
+      <button class="icon-btn theme-toggle" type="button" aria-label="切换主题"><svg aria-hidden="true"><use href="#i-sun"/></svg><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <a class="btn btn-sm nav-gh" href="https://github.com/cyruspg/disk-guardian" aria-label="在 GitHub 上加星"><svg aria-hidden="true"><use href="#i-gh"/></svg><span>加星</span><em data-stars hidden></em></a>
+      <a class="btn btn-sm nav-demo" href="../demo/?lang=zh"><svg aria-hidden="true"><use href="#i-cursor"/></svg><span>在线演示</span></a>
+      <a class="btn btn-sm nav-give" href="#support" aria-label="支持本项目"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>支持</span></a>
+      <a class="btn btn-sm btn-primary nav-dl" href="#download">下载</a>
+      <button class="icon-btn nav-menu" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="菜单"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+  <canvas id="platter" aria-hidden="true"></canvas>
+  <div class="wrap hero-text">
+    <a class="news" href="#history"><b>新功能</b> SMART 历史、SSD 寿命估算和健康报告 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <h1 id="hero-title"><span class="ln">硬盘损坏之前，</span> <span class="hl">你就能知道。</span></h1>
+    <p class="tagline">适用于 Windows、macOS 和 Linux 的免费开源硬盘健康监测工具。</p>
+    <p class="lede">Disk Guardian 读取硬盘对自身状况的报告，把它变成一个健康评分并用通俗的语言解释，一旦有变化就提醒你。</p>
+    <div class="cta">
+      <a class="btn btn-primary btn-xl" href="#download" data-dl><svg aria-hidden="true"><use href="#i-down"/></svg><span>下载 Disk Guardian</span></a>
+      <a class="btn btn-xl" href="#download">全部下载</a>
+      <a class="btn btn-xl" href="https://github.com/cyruspg/disk-guardian"><svg aria-hidden="true"><use href="#i-star"/></svg>在 GitHub 上加星<em data-stars hidden></em></a>
+      <a class="btn btn-xl" href="#support"><svg aria-hidden="true"><use href="#i-heart"/></svg>支持本项目</a>
+    </div>
+    <p class="dl-note"><span data-dl-note>版本 1.10.0 · Windows、macOS 和 Linux</span></p>
+    <ul class="ticks">
+      <li><svg aria-hidden="true"><use href="#i-check"/></svg>免费开源（GPL-3.0）</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Windows、macOS、Linux</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>没有广告，不收集数据</li>
+    </ul>
+  </div>
+  <div class="wrap">
+    <div class="shot">
+      <div class="shot-window">
+        <img class="only-dark" src="../assets/img/zh/dash-dark.webp" width="2170" height="973" alt="仪表盘：五块硬盘的健康评分、温度、运行时长和每日写入量。" decoding="async" loading="lazy"><img class="only-light" src="../assets/img/zh/dash-light.webp" width="2170" height="973" alt="" decoding="async" loading="lazy">
+      </div>
+      <div class="toast" aria-hidden="true"><svg aria-hidden="true"><use href="#mark"/></svg><div><b>WD Blue 2TB</b><span>11 个扇区等待重新分配</span></div></div>
+      <img class="shot-widget" src="../assets/img/zh/widget-dark.webp" width="680" height="763" alt="悬浮小部件，显示三块硬盘的健康状况、温度和实时速度。" loading="lazy" decoding="async">
+      <a class="btn btn-xl shot-cta" href="../demo/?lang=zh" data-demo><svg aria-hidden="true"><use href="#i-cursor"/></svg>亲手试试</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap stats" aria-label="用数字了解 Disk Guardian">
+  <div><b>0–100</b><strong>每块硬盘一个评分</strong><span>并用通俗的语言说明每个原因</span></div>
+  <div><b><span data-size="Windows-Setup-x64.exe">4.2 MB</span></b><strong>Windows 安装程序</strong><span>已包含后台服务</span></div>
+  <div><b>19</b><strong>种语言</strong><span>完整支持从右到左的文字</span></div>
+  <div><b>0</b><strong>广告、账户或跟踪器</strong><span>唯一的网络请求是检查更新，而且可以关闭</span></div>
+</section>
+
+<section class="wrap section" id="features" aria-labelledby="features-title">
+  <h2 id="features-title"><span class="ln">硬盘通常会先发出警告。</span> <span class="dim">现在你能听到了。</span></h2>
+
+  <article class="row">
+    <div class="row-text">
+      <p class="kicker">健康评分</p>
+      <h3>一个数字，<br>以及背后的原因。</h3>
+      <p>重新分配的扇区、不断增加的错误计数和磨损的闪存，往往在故障前几周就出现在硬盘自身的 SMART 数据中。改变下面的数值，看看 Disk Guardian 会如何评价这块硬盘。</p>
+      <ul class="list">
+        <li>每块硬盘都标明<b>良好、警告或严重</b>，不只靠颜色区分。</li>
+        <li><b>只看硬盘自身的数据。</b>数据线不良或天气炎热会单独列出，不会降低评分。</li>
+        <li><b>完整信息</b>就在旁边的选项卡中：SMART 属性、NVMe 健康日志和 SAS 计数器。</li>
+      </ul>
+    </div>
+    <div class="row-art">
+      <form class="lab" id="score-lab" data-level="warn" aria-label="试试健康评分">
+        <div class="lab-top"><output class="lab-score">81</output><span class="chip chip-warn"><i></i><span>警告</span></span>
+          <div class="meter"><i style="inline-size:81%"></i></div></div>
+        <ul class="lab-issues" aria-live="polite"><li class="warn">48 个重新分配扇区</li></ul>
+        <fieldset class="seg"><legend>重新分配的扇区</legend><div><label><input type="radio" name="realloc" value="0"><span>0</span></label><label><input type="radio" name="realloc" value="4"><span>4</span></label><label><input type="radio" name="realloc" value="48" checked><span>48</span></label><label><input type="radio" name="realloc" value="160"><span>160</span></label></div></fieldset>
+        <fieldset class="seg"><legend>等待中的扇区</legend><div><label><input type="radio" name="pending" value="0" checked><span>0</span></label><label><input type="radio" name="pending" value="3"><span>3</span></label><label><input type="radio" name="pending" value="12"><span>12</span></label></div></fieldset>
+        <fieldset class="seg"><legend>SSD 剩余寿命</legend><div><label><input type="radio" name="life" value="98" checked><span>98%</span></label><label><input type="radio" name="life" value="60"><span>60%</span></label><label><input type="radio" name="life" value="8"><span>8%</span></label></div></fieldset>
+        <fieldset class="seg"><legend>数据线（CRC）错误</legend><div><label><input type="radio" name="crc" value="0" checked><span>0</span></label><label><input type="radio" name="crc" value="12"><span>12</span></label><label><input type="radio" name="crc" value="80"><span>80</span></label></div></fieldset>
+        <p class="fine">这里运行的是应用自己的评分代码，以一块 SSD 为例。</p>
+      </form>
+    </div>
+  </article>
+
+  <article class="row flip" id="history">
+    <div class="row-text">
+      <p class="kicker">SMART 历史</p>
+      <h3>看到问题开始的那一天。</h3>
+      <p>单次读数说明不了什么。Disk Guardian 每天为每块硬盘记录一次，错误计数变化时也会记录，然后绘制出数月乃至数年的图表。</p>
+      <ul class="list">
+        <li>健康度、SSD 寿命、温度、写入量、使用时间和错误的<b>图表</b>。</li>
+        <li><b>“变化内容”</b>列出每个新错误及其日期。</li>
+        <li><b>SSD 寿命估算：</b>还能写入多少数据，以及按你的使用速度大约还能用多久。</li>
+      </ul>
+    </div>
+    <div class="row-art"><figure class="frame"><img class="only-dark" src="../assets/img/zh/smart-dark.webp" width="1281" height="797" alt="一年的图表：一块逐渐损坏的机械硬盘，健康评分从 100 逐级降到 30。" loading="lazy" decoding="async"><img class="only-light" src="../assets/img/zh/smart-light.webp" width="1281" height="797" alt="" loading="lazy" decoding="async"></figure></div>
+  </article>
+
+  <article class="row">
+    <div class="row-text">
+      <p class="kicker">表面测试 <span class="tag">Windows 和 Linux</span></p>
+      <h3>读取每个扇区，<br>修复能挽救的部分。</h3>
+      <p>逐块查看整个表面：快、慢、无法读取、已修复。如果测试发现坏扇区，“快速修复”会重新读取以挽救数据，然后重新写入，让硬盘将其替换。</p>
+      <ul class="list">
+        <li><b>七种测试，</b>从不改变任何内容的读取测试到完整覆盖写入。</li>
+        <li><b>哪些文件受影响：</b>列出已修复扇区上的文件，标明已挽救或已损坏（NTFS 和 ext2/3/4）。</li>
+        <li><b>安全措施：</b>写入需要管理员批准，删除需要输入 DELETE，系统盘只能读取。</li>
+      </ul>
+    </div>
+    <div class="row-art"><figure class="frame"><img class="only-dark" src="../assets/img/zh/surface-dark.webp" width="1330" height="1190" alt="进行到 68% 的表面测试：大多数方块速度快，少数较慢，三个无法读取。" loading="lazy" decoding="async"><img class="only-light" src="../assets/img/zh/surface-light.webp" width="1330" height="1190" alt="" loading="lazy" decoding="async"></figure></div>
+  </article>
+
+  <article class="row flip">
+    <div class="row-text">
+      <p class="kicker">基准测试 <span class="tag">Windows 和 Linux</span></p>
+      <h3>真有包装上写的那么快吗？</h3>
+      <p>顺序和随机速度测试，实际复制大文件和小文件，并用通俗的语言解释数字的含义以及限制速度的原因。</p>
+      <ul class="list">
+        <li><b>持续写入</b>可找出 SSD 高速缓存的大小，以及写满后剩下的速度。</li>
+        <li><b>以前的结果</b>会保留并用于比较，还可以保存为图片。</li>
+        <li><b>你的文件保持原样：</b>测试只使用一个临时文件，结束后即删除。</li>
+      </ul>
+    </div>
+    <div class="row-art"><figure class="frame"><img class="only-dark" src="../assets/img/zh/bench-dark.webp" width="1715" height="1435" alt="NVMe SSD 的基准测试：顺序读取 7,403 MB/s，顺序写入 6,851 MB/s，带有仪表盘和结果条。" loading="lazy" decoding="async"><img class="only-light" src="../assets/img/zh/bench-light.webp" width="1715" height="1435" alt="" loading="lazy" decoding="async"></figure></div>
+  </article>
+
+  <article class="row">
+    <div class="row-text">
+      <p class="kicker">警报</p>
+      <h3>用你喜欢的方式收到提醒。</h3>
+      <p>为每个事件选择通知、声音或电子邮件：硬盘即将损坏、健康度低、温度过高、新的错误、可用空间不足、测试完成、硬盘消失。</p>
+      <ul class="list">
+        <li><b>通过任意 SMTP 服务器发送邮件，</b>可发给多人，并可选择每日状态邮件。</li>
+        <li><b>采用每块硬盘自身的温度限值，</b>或你为每种类型设置的限值。</li>
+        <li>邮箱<b>密码</b>加密保存在你的电脑上。</li>
+      </ul>
+    </div>
+    <div class="row-art"><figure class="frame"><img class="only-dark" src="../assets/img/zh/alerts-dark.webp" width="1575" height="1085" alt="警报设置：事件表格，带有通知、声音和电子邮件复选框。" loading="lazy" decoding="async"><img class="only-light" src="../assets/img/zh/alerts-light.webp" width="1575" height="1085" alt="" loading="lazy" decoding="async"></figure></div>
+  </article>
+
+  <div class="cards">
+    <article class="card wide card-img"><div><h3>实时性能</h3><p>实时显示读写速度和硬盘活动，并给出平均值和峰值。</p></div><img class="only-dark" src="../assets/img/zh/perf-dark.webp" width="1253" height="529" alt="SSD 的实时传输速率。" loading="lazy" decoding="async"><img class="only-light" src="../assets/img/zh/perf-light.webp" width="1253" height="529" alt="" loading="lazy" decoding="async"></article>
+    <article class="card wide card-img"><div><h3>健康报告</h3><p>把硬盘健康状况保存为 PDF 或图片，用于出售或保修。除非你要求，否则不包含序列号。</p></div><img class="only-dark" src="../assets/img/zh/report-dark.webp" width="1260" height="1505" alt="一页的 SSD 健康报告。" loading="lazy" decoding="async"><img class="only-light" src="../assets/img/zh/report-light.webp" width="1260" height="1505" alt="" loading="lazy" decoding="async"></article>
+    <article class="card"><h3>随时可见</h3><p>在托盘、菜单栏或 Windows 任务栏中显示温度，另有悬浮小部件、文件资源管理器中的健康标记和 GNOME 面板扩展。</p></article>
+    <article class="card"><h3>假 U 盘</h3><p>U 盘和 SD 卡没有 SMART 数据，因此 Disk Guardian 会自己测试：虚假容量、读回校验、速度和 SD 速度等级。</p><p class="fine">Windows 和 Linux</p></article>
+    <article class="card"><h3>RAID</h3><p>识别阵列，并显示其中每块硬盘的健康状况：HPE、LSI / Broadcom、Dell PERC 等，在 Linux 上还支持 mdadm 和 ZFS。</p></article>
+    <article class="card"><h3>安全擦除</h3><p>NVMe SSD 通过 sanitize 或格式化自行擦除，完成后会检查结果。</p><p class="fine">实验性，Windows 和 Linux</p></article>
+    <article class="card card-lang"><h3>会说你的语言</h3><p>选择一种语言，打开对应的在线演示。</p><div class="langs"><a href="../demo/?lang=en" lang="en" hreflang="en">English</a><a href="../demo/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="../demo/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="../demo/?lang=es" lang="es" hreflang="es">Español</a><a href="../demo/?lang=fa" lang="fa" hreflang="fa">فارسی</a><a href="../demo/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="../demo/?lang=hi" lang="hi" hreflang="hi">हिन्दी</a><a href="../demo/?lang=id" lang="id" hreflang="id">Indonesia</a><a href="../demo/?lang=it" lang="it" hreflang="it">Italiano</a><a href="../demo/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="../demo/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="../demo/?lang=nl" lang="nl" hreflang="nl">Nederlands</a><a href="../demo/?lang=pl" lang="pl" hreflang="pl">Polski</a><a href="../demo/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="../demo/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="../demo/?lang=tr" lang="tr" hreflang="tr">Türkçe</a><a href="../demo/?lang=uk" lang="uk" hreflang="uk">Українська</a><a href="../demo/?lang=vi" lang="vi" hreflang="vi">Tiếng Việt</a><a href="../demo/?lang=zh" lang="zh" hreflang="zh">简体中文</a></div></article>
+  </div>
+</section>
+
+<section class="wrap section" id="drives" aria-labelledby="drives-title">
+  <h2 id="drives-title"><span class="ln">无论你用什么存储。</span> <span class="dim">限制也写得清清楚楚。</span></h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="drives-title">
+  <table>
+    <thead><tr><th scope="col">硬盘</th><th scope="col">健康</th><th scope="col">温度</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-nvme"/></svg>NVMe SSD</span></th><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>支持</span></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-ssd"/></svg>SATA SSD</span></th><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>支持</span></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-hdd"/></svg>SATA 机械硬盘</span></th><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>支持</span></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-sas"/></svg>SAS 和 SCSI</span></th><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>支持</span></td><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>支持</span></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-hdd"/></svg>USB 移动硬盘</span></th><td>大多数转接器支持 <sup>1</sup></td><td>大多数转接器支持 <sup>1</sup></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-flash"/></svg>U 盘、SD 卡</span></th><td>通过专用测试 <sup>2</sup></td><td class="no">不支持</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="fine"><sup>1</sup> 前提是 USB 转接器能传递 SMART 数据，大多数都可以。<sup>2</sup> U 盘和存储卡没有 SMART 数据。测试可在 Windows 和 Linux 上运行。</p>
+</section>
+
+<section class="wrap section" id="download" aria-labelledby="download-title">
+  <h2 id="download-title">免费，适用于每台电脑。</h2>
+  <p class="sub">版本 <span data-version>1.10.0</span>，直接来自 <a href="https://github.com/cyruspg/disk-guardian/releases/latest">GitHub</a>。</p>
+  <div class="dl">
+    <article class="dl-card" data-os="windows"><span class="mine-tag">你的系统</span>
+      <h3>Windows</h3><p>Windows 10 和 11</p>
+      <ul>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe"><span><b>安装程序，64 位</b><em>推荐</em><small><span data-size="Windows-Setup-x64.exe">4.2 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe" title="适用于 ARM 版 Windows 的安装程序">ARM64</a><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe" title="适用于 32 位 Windows 的安装程序">32 位</a></div></li>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip"><span><b>便携版，64 位</b><small><span data-size="Windows-Portable-x64.zip">5.2 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip" title="适用于 ARM 版 Windows 的便携版">ARM64</a><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip" title="适用于 32 位 Windows 的便携版">32 位</a></div></li>
+      </ul>
+      <p class="dl-tip">安装程序会设置后台服务并自动更新。便携版可从任意文件夹或 U 盘运行，不会自动更新。</p>
+    </article>
+    <article class="dl-card" data-os="mac"><span class="mine-tag">你的系统</span>
+      <h3>macOS</h3><p>macOS 10.15 或更高版本</p>
+      <ul>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg"><span><b>Apple 芯片</b><em>M1 或更新</em><small><span data-size="macOS-aarch64.dmg">4.4 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a></li>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg"><span><b>Intel</b><small><span data-size="macOS-x64.dmg">4.5 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a></li>
+      </ul>
+      <p class="dl-tip">不确定选哪个？打开苹果菜单 → <b>关于本机</b>。如果芯片名称是 Apple M…，请选第一个。</p>
+    </article>
+    <article class="dl-card" data-os="linux"><span class="mine-tag">你的系统</span>
+      <h3>Linux</h3><p>x86-64 和 ARM64</p>
+      <ul>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-amd64.deb"><span><b>Debian、Ubuntu、Mint（.deb）</b><small><span data-size="Linux-amd64.deb">6.0 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-arm64.deb" title="适用于 ARM64 的 .deb">ARM64</a></div></li>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.rpm"><span><b>Fedora、openSUSE（.rpm）</b><small><span data-size="Linux-x86_64.rpm">6.0 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.rpm" title="适用于 ARM64 的 .rpm">ARM64</a></div></li>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.AppImage"><span><b>任意发行版（AppImage）</b><small><span data-size="Linux-x86_64.AppImage">84 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.AppImage" title="适用于 ARM64 的 AppImage">ARM64</a></div></li>
+      </ul>
+      <p class="dl-tip">软件包包含服务和 GNOME 面板扩展。使用 AppImage 时，请先安装 <code>smartmontools</code>。</p>
+    </article>
+  </div>
+  <div class="verify"><div><h3>验证下载的文件</h3><p>每个版本都附带签名的 <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>。请与你的文件哈希进行比较。</p></div>
+    <div class="code"><pre><span class="c"># Windows (PowerShell)</span>
+Get-FileHash .\Disk-Guardian-*.exe
+<span class="c"># macOS</span>
+shasum -a 256 Disk-Guardian-*.dmg
+<span class="c"># Linux</span>
+sha256sum -c SHA256SUMS.txt --ignore-missing</pre></div></div>
+</section>
+
+<section class="wrap section" id="guide" aria-labelledby="guide-title">
+  <div class="guide-head"><div><h2 id="guide-title">两分钟即可用上。</h2><p class="sub">每个页面、每项测试都有图文说明：<a href="../manual/zh/">完整手册</a>。</p></div>
+    <div class="tabs" role="tablist" aria-label="你的系统">
+      <button role="tab" type="button" id="tab-windows" aria-controls="panel-windows" aria-selected="true">Windows</button>
+      <button role="tab" type="button" id="tab-mac" aria-controls="panel-mac" aria-selected="false" tabindex="-1">macOS</button>
+      <button role="tab" type="button" id="tab-linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1">Linux</button>
+    </div></div>
+  <div class="panel" role="tabpanel" id="panel-windows" aria-labelledby="tab-windows">
+    <ol class="steps">
+      <li><h3>运行安装程序</h3><p>打开 <code>Disk-Guardian-Windows-Setup-x64.exe</code>。</p></li>
+      <li><h3>如果出现 SmartScreen，请选择“更多信息”→“仍要运行”</h3><p>安装包尚未进行代码签名，因此 Windows 可能会询问一次。源代码和构建流程都是公开的。</p></li>
+      <li><h3>确认管理员提示</h3><p>读取 SMART 数据需要这些权限。只有小型后台服务会获得它们，应用以普通用户身份运行。</p></li>
+      <li><h3>硬盘随即出现</h3><p>Disk Guardian 会留在托盘中，有变化时提醒你。</p></li>
+    </ol>
+    <div class="mock mock-win" aria-hidden="true"><b>Windows 已保护你的电脑</b><p>Microsoft Defender SmartScreen 阻止了无法识别的应用启动。运行此应用可能会导致你的电脑存在风险。</p><u>更多信息</u><p>应用: Disk-Guardian-Windows-Setup-x64.exe<br>发布者: 未知发布者</p><div><span class="hot">仍要运行</span><span>不运行</span></div><small>一次性提示的示意图</small></div>
+  </div>
+  <div class="panel" role="tabpanel" id="panel-mac" aria-labelledby="tab-mac" hidden>
+    <ol class="steps">
+      <li><h3>把 Disk Guardian 拖到“应用程序”</h3><p>请先打开适合你的 Mac 的 <code>.dmg</code>。</p></li>
+      <li><h3>右键点击应用并选择“打开”</h3><p>安装包尚未经过 Apple 公证，因此 macOS 可能会阻止首次启动。如果仍被阻止，请前往<b>系统设置 → 隐私与安全性 → 仍要打开</b>。</p></li>
+      <li><h3>点击一次“安装服务”</h3><p>应用会要求输入密码，以设置读取硬盘的后台服务。</p></li>
+    </ol>
+    <div class="mock mock-term"><p>也可以交给脚本完成。它会用校验和检查下载的文件并安装。再次运行即可更新。</p><div class="code"><pre>curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash</pre></div></div>
+  </div>
+  <div class="panel" role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" hidden>
+    <ol class="steps">
+      <li><h3>运行安装命令</h3><p>它会为你的系统选择 .deb、.rpm 或 AppImage，用校验和检查后再安装。</p></li>
+      <li><h3>从应用菜单打开 Disk Guardian</h3><p>使用 AppImage 时，请点击一次<b>启动服务</b>。</p></li>
+      <li><h3>在 GNOME 中注销并重新登录一次</h3><p>之后顶部面板就会显示硬盘温度。</p></li>
+    </ol>
+    <div class="mock mock-term"><p>安装或更新：</p><div class="code"><pre>curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash</pre></div><p>在终端中按磁盘和进程查看实时 I/O：</p><div class="code"><pre>sudo dg-top</pre></div></div>
+  </div>
+</section>
+
+<section class="wrap section" id="support" aria-labelledby="support-title">
+  <div class="give-card">
+    <div class="give-text">
+      <h2 id="support-title">它不收费，<br>但需要你的帮助。</h2>
+      <p>Disk Guardian 没有付费版本，也没有广告。如果它及时提醒了你，你也可以回馈一点。</p>
+      <ul>
+        <li><svg aria-hidden="true"><use href="#i-star"/></svg><a href="https://github.com/cyruspg/disk-guardian">在 GitHub 上为项目加星</a></li>
+        <li><svg aria-hidden="true"><use href="#i-bug"/></svg><a href="https://github.com/cyruspg/disk-guardian/issues">报告错误或提出建议</a></li>
+        <li><svg aria-hidden="true"><use href="#i-lang"/></svg><a href="https://github.com/cyruspg/disk-guardian#contributing">改进翻译</a></li>
+      </ul>
+    </div>
+    <div id="donate" class="give-list" hidden></div>
+  </div>
+</section>
+
+<section class="wrap section faq" id="faq" aria-labelledby="faq-title">
+  <div><h2 id="faq-title">常见问题。</h2><p class="sub">还有其他问题？<a href="https://github.com/cyruspg/disk-guardian/issues">在 GitHub 上提问</a>。</p></div>
+  <div class="acc-list">
+<details open><summary>Disk Guardian 真的免费吗？<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>是的。它以 GPL-3.0 许可证开源，没有付费版本、广告或账户。</p></div></details>
+<details><summary>安装它安全吗？<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>源代码是公开的，文件由 GitHub Actions 从中构建。每个版本都附带用项目密钥签名的 <code>SHA256SUMS.txt</code>，只有签名和文件哈希都匹配时，应用才会安装更新。</p><p>安装包尚未进行代码签名，因此首次启动时 Windows SmartScreen 或 macOS Gatekeeper 可能会要求确认。<a href="#guide">安装说明</a>里写明了该点哪里。</p></div></details>
+<details><summary>健康评分有多可靠？<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>它反映的是硬盘对自身的报告：重新分配和等待中的扇区、介质错误、失败的自检，以及 SSD 的剩余寿命。这能及早发现大多数渐进式故障。突发故障（例如控制器损坏）仍可能毫无预警地发生，所以请备份重要数据。</p></div></details>
+<details><summary>它会让我的硬盘无法休眠吗？<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>不会。休眠中的硬盘会被跳过，等它们自行唤醒后再读取。唯一的例外是从未被读取过的硬盘：它会被唤醒一次，以免一直没有数据。</p></div></details>
+<details><summary>它会更改或删除我的文件吗？<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>监测只读取数据。只有当你启动注明会写入的测试、修复或擦除时才会写入。写入整块硬盘的测试每次都需要管理员批准，会删除全部数据的测试还要求输入 DELETE。</p></div></details>
+<details><summary>为什么某块硬盘显示“未知”？<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>该硬盘不提供 SMART 数据。这在虚拟机磁盘和部分 USB 转接器上很常见。在 Windows 上，硬件 RAID 控制卡后面的硬盘需要控制卡自带的工具：HPE ssacli，或 Broadcom StorCLI / Dell PERCCLI。</p></div></details>
+<details><summary>它能解锁有密码的硬盘吗？<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>不能。它能识别被密码锁定的硬盘并说明解决办法，但无法移除密码或读取数据。它可以解除系统设置的写保护，也可以用标签上的 PSID 重置自加密（Opal）硬盘，这会删除其中的所有内容。这两项是实验性功能，适用于 Windows 和 Linux。</p></div></details>
+<details><summary>更新是如何进行的？<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>应用在启动时以及每隔几小时检查新版本，经过一次管理员确认后安装。可以在<b>设置 → 更新</b>中关闭检查。便携版不会自动更新。</p></div></details>
+<details><summary>哪些还不支持？<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Windows 存储空间和 Linux LVM RAID（会显示其中的硬盘，但不显示阵列），以及 32 位 ARM Linux。macOS 上没有表面测试、基准测试和 U 盘测试。GNOME 面板扩展需要 GNOME 45 或更新版本。</p></div></details>
+<details><summary>如何卸载？<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><ul><li><b>Windows：</b>设置 → 应用 → Disk Guardian → 卸载。</li><li><b>Linux：</b><code>sudo apt remove disk-guardian</code>，或使用 <code>purge</code> 同时删除历史记录和设置。</li><li><b>macOS：</b>运行下面的命令，然后把应用移到废纸篓。</li></ul><div class="code"><pre>sudo "/Applications/Disk Guardian.app/Contents/MacOS/disk-guardian" --uninstall-service</pre></div></div></details>
+  </div>
+</section>
+
+<section class="wrap final" aria-labelledby="cta-title">
+  <svg class="beat" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" fill="#D4F25A"/><rect x="28" y="62" width="200" height="132" rx="30" fill="#0E0E10"/><polyline points="54,121 92,121 110,87 135,155 155,101 171,121 202,121" fill="none" stroke="#D4F25A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="196" cy="164" r="12" fill="#D4F25A"/></svg>
+  <h2 id="cta-title">硬盘损坏之前，<span class="hl">你就能知道。</span></h2>
+  <div class="cta">
+    <a class="btn btn-primary btn-xl" href="#download" data-dl><svg aria-hidden="true"><use href="#i-down"/></svg><span>下载 Disk Guardian</span></a>
+    <a class="btn btn-xl" href="https://github.com/cyruspg/disk-guardian"><svg aria-hidden="true"><use href="#i-star"/></svg>在 GitHub 上加星<em data-stars hidden></em></a>
+    <a class="btn btn-xl" href="#support"><svg aria-hidden="true"><use href="#i-heart"/></svg>支持本项目</a>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div><a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span>Disk Guardian</span></a><p>关注每块硬盘的健康和温度。使用 Rust 和 Tauri 构建。</p></div>
+    <div><h3>产品</h3><ul><li><a href="#features">功能</a></li><li><a href="#drives">支持的硬盘</a></li><li><a href="#download">下载</a></li><li><a href="../demo/?lang=zh">在线演示</a></li><li><a href="../manual/zh/">手册</a></li></ul></div>
+    <div><h3>项目</h3><ul><li><a href="https://github.com/cyruspg/disk-guardian">GitHub</a></li><li><a href="https://github.com/cyruspg/disk-guardian/releases">版本发布</a></li><li><a href="https://github.com/cyruspg/disk-guardian/issues">问题反馈</a></li><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/docs/DEVELOPMENT.md">开发</a></li><li><a href="#support">支持本项目</a></li></ul></div>
+    <div><h3>README</h3><ul><li><a href="https://github.com/cyruspg/disk-guardian#readme">English</a></li><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/docs/readme/README_fa.md" lang="fa">فارسی</a></li><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/docs/readme/README_zh.md" lang="zh">简体中文</a></li><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/docs/readme/README_ru.md" lang="ru">Русский</a></li></ul></div>
+    <div><h3>法律</h3><ul><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/LICENSE">GPL-3.0 许可证</a></li><li><a href="https://github.com/cyruspg/disk-guardian#privacy-and-safety">隐私与安全</a></li></ul></div>
+  </div>
+  <div class="wrap footer-end"><span dir="ltr">© 2026 Reza Ardi</span><span>图片和演示中的硬盘均为示例。产品名称归其所有者所有。</span></div>
+</footer>
+</body>
+</html>

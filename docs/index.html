@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Disk Guardian: free disk health monitor for Windows, macOS and Linux</title>
+<meta name="description" content="Disk Guardian is a free, open-source disk health monitor: SMART score, live temperature, surface tests, benchmark and early warnings for HDD, SSD, NVMe and USB drives. No ads, no telemetry.">
+<link rel="canonical" href="https://cyruspg.github.io/disk-guardian/">
+<link rel="alternate" hreflang="en" href="https://cyruspg.github.io/disk-guardian/">
+<link rel="alternate" hreflang="fa" href="https://cyruspg.github.io/disk-guardian/fa/">
+<link rel="alternate" hreflang="ru" href="https://cyruspg.github.io/disk-guardian/ru/">
+<link rel="alternate" hreflang="zh-CN" href="https://cyruspg.github.io/disk-guardian/zh/">
+<link rel="alternate" hreflang="x-default" href="https://cyruspg.github.io/disk-guardian/">
+<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ECEDEF" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Disk Guardian">
+<meta property="og:title" content="Know your disks before they fail">
+<meta property="og:description" content="Free, open-source disk health monitor for Windows, macOS and Linux: SMART score, live temperature, surface tests and early warnings.">
+<meta property="og:url" content="https://cyruspg.github.io/disk-guardian/">
+<meta property="og:image" content="https://cyruspg.github.io/disk-guardian/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/Vazirmatn-latin-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Vazirmatn-latin-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  /* Theme before the first paint: saved choice, else the system's. */
+  (function () {
+    var t;
+    try { t = localStorage.getItem("dg-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    /* "anim" hides what the opening animation brings in (motion.js); it goes away by itself if that never runs. */
+    if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      document.documentElement.classList.add("anim");
+      setTimeout(function () { document.documentElement.classList.remove("anim"); }, 4000);
+    }
+  })();
+</script>
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/support.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/platter.js" defer></script>
+<script src="assets/js/vendor/gsap.min.js" defer></script>
+<script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="assets/js/vendor/SplitText.min.js" defer></script>
+<script src="assets/js/vendor/DrawSVGPlugin.min.js" defer></script>
+<script src="assets/js/motion.js" defer></script>
+<script type="module" src="assets/js/score.js"></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "name": "Disk Guardian",
+   "description": "Free, open-source disk health monitor: SMART data, live temperature, surface tests, benchmark and early warnings for every drive.",
+   "url": "https://cyruspg.github.io/disk-guardian/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Windows 10, Windows 11, macOS 10.15 or later, Linux",
+   "softwareVersion": "1.10.0",
+   "downloadUrl": "https://github.com/cyruspg/disk-guardian/releases/latest",
+   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "image": "https://cyruspg.github.io/disk-guardian/og.png",
+   "author": {
+    "@type": "Person",
+    "name": "Reza Ardi",
+    "url": "https://github.com/cyruspg"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Is Disk Guardian really free?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. It is open source under the GPL-3.0 license, with no paid version, no ads and no account."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is it safe to install?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The source is public and GitHub Actions builds the files from it. Every release has a SHA256SUMS.txt signed with the project’s key, and the app installs an update only if the signature and the file’s hash both match. The builds are not code-signed yet, so Windows SmartScreen or macOS Gatekeeper may ask for confirmation on first start. The guide shows what to click."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How reliable is the health score?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "It reflects what the drive reports about itself: reallocated and pending sectors, media errors, failed self-tests and, for SSDs, remaining life. That catches most slow failures early. Sudden failures, such as a dead controller, can still happen without warning, so keep backups of important data."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Will it keep my hard disks from sleeping?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Sleeping hard disks are skipped and read again once they wake up on their own. The one exception is a disk that has never been read at all: it is woken once so it does not stay empty."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can it change or delete my files?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Monitoring only reads. Something is written only when you start a test, repair or erase that says so. Tests that write to the whole drive need administrator approval every time, and those that delete everything also ask you to type DELETE."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Why does a disk show “unknown”?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The drive does not provide SMART data. This is typical for virtual machine disks and some USB adapters. Disks behind a hardware RAID controller need the controller’s own tool on Windows: HPE ssacli, or Broadcom StorCLI / Dell PERCCLI."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can it unlock a drive with a password?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. It recognises a drive locked with a password and explains what helps, but it cannot remove the password or get at the data. It can remove a write protection set by the system, and reset a self-encrypting (Opal) drive with the PSID on its label, which deletes everything on it. These two are experimental and work on Windows and Linux."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do updates work?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The app checks for a new version at start and every few hours, and installs it after one administrator prompt. You can turn the check off in Settings → Updates . The portable version does not update itself."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What isn’t supported yet?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Windows Storage Spaces and Linux LVM RAID (their disks are shown, the array is not), and 32-bit ARM Linux. On macOS there are no surface tests, benchmark or flash drive tests. The GNOME panel extension needs GNOME 45 or newer."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do I uninstall it?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Windows: Settings → Apps → Disk Guardian → Uninstall. Linux: sudo apt remove disk-guardian , or purge to also remove history and settings. macOS: run the command below, then move the app to the Trash. sudo \"/Applications/Disk Guardian.app/Contents/MacOS/disk-guardian\" --uninstall-service"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#D4F25A"/><rect x="28" y="62" width="200" height="132" rx="30" fill="#0E0E10"/><polyline points="54,121 92,121 110,87 135,155 155,101 171,121 202,121" fill="none" stroke="#D4F25A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="196" cy="164" r="12" fill="#D4F25A"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></g></symbol><symbol id="i-chev" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.500 6 6 6-6"/></g></symbol><symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500"/></g></symbol><symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/></g></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></g></symbol><symbol id="i-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/></g></symbol><symbol id="i-star" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4 2.500 5.100 5.600.8-4 4 .9 5.600-5-2.600-5 2.600.9-5.600-4-4 5.600-.8z"/></g></symbol><symbol id="i-cursor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.500 19 10l-6 2.300L10.500 18z"/></g></symbol><symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100"/></g></symbol><symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700z"/></g></symbol><symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></g></symbol><symbol id="i-bug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7.500" y="8" width="9" height="12" rx="4.500"/><path d="M9 8a3 3 0 0 1 6 0M4 13.500h3.500M16.500 13.500H20M5 8l2.800 2M19 8l-2.800 2M5 19l2.800-2M19 19l-2.800-2"/></g></symbol><symbol id="i-lang" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.400 3.700 5.200 3.700 8.500S14.500 18.100 12 20.500C9.500 18.100 8.300 15.300 8.300 12S9.500 5.900 12 3.500z"/></g></symbol><symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.500v4.500M12 16.500v.1M10.300 4.500 3.200 17a2 2 0 0 0 1.700 3h14.200a2 2 0 0 0 1.700-3L13.700 4.500a2 2 0 0 0-3.400 0z"/></g></symbol><symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.610.070-.610 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.560-1.110-4.560-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.940.360.310.680.920.680 1.850v2.740c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></symbol><symbol id="d-nvme" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M3.5 6.5h17A1.5 1.5 0 0 1 22 8v2.4a1.6 1.6 0 0 0 0 3.2V16a1.5 1.5 0 0 1-1.5 1.5H6.4v-2.6H5v2.6H3.5A1.5 1.5 0 0 1 2 16V8a1.5 1.5 0 0 1 1.5-1.5zM3.8 8.2h0.0a0.4 0.4 0 0 1 0.4 0.4v3.8a0.4 0.4 0 0 1-0.4 0.4h-0.0a0.4 0.4 0 0 1-0.4-0.4v-3.8a0.4 0.4 0 0 1 0.4-0.4zM5.6000000000000005 8.2h0.0a0.4 0.4 0 0 1 0.4 0.4v3.8a0.4 0.4 0 0 1-0.4 0.4h-0.0a0.4 0.4 0 0 1-0.4-0.4v-3.8a0.4 0.4 0 0 1 0.4-0.4zM8.9 8.6h2.6000000000000005a0.9 0.9 0 0 1 0.9 0.9v5.0a0.9 0.9 0 0 1-0.9 0.9h-2.6000000000000005a0.9 0.9 0 0 1-0.9-0.9v-5.0a0.9 0.9 0 0 1 0.9-0.9zM14.700000000000001 8.6h2.6000000000000005a0.9 0.9 0 0 1 0.9 0.9v5.0a0.9 0.9 0 0 1-0.9 0.9h-2.6000000000000005a0.9 0.9 0 0 1-0.9-0.9v-5.0a0.9 0.9 0 0 1 0.9-0.9z"/></g></symbol><symbol id="d-hdd" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M6 2.5h12a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3h-12a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3zM17.6 10a5.6 5.6 0 1 0-11.2 0a5.6 5.6 0 1 0 11.2 0zM13.7 10a1.7 1.7 0 1 0-3.4 0a1.7 1.7 0 1 0 3.4 0zM7.3 17h3.4a0.8 0.8 0 0 1 0.8 0.8v0.0a0.8 0.8 0 0 1-0.8 0.8h-3.4a0.8 0.8 0 0 1-0.8-0.8v-0.0a0.8 0.8 0 0 1 0.8-0.8zM17.6 17.8a1 1 0 1 0-2 0a1 1 0 1 0 2 0z"/><path d="M16.4 14.4l-2.9-2.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></g></symbol><symbol id="d-ssd" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M5.1 4h13.8a2.6 2.6 0 0 1 2.6 2.6v10.8a2.6 2.6 0 0 1-2.6 2.6h-13.8a2.6 2.6 0 0 1-2.6-2.6v-10.8a2.6 2.6 0 0 1 2.6-2.6zM6.7 7h6.1a1.2 1.2 0 0 1 1.2 1.2v7.6a1.2 1.2 0 0 1-1.2 1.2h-6.1a1.2 1.2 0 0 1-1.2-1.2v-7.6a1.2 1.2 0 0 1 1.2-1.2zM10.9 8.4L7.9 12.6h2l-.7 3 3.2-4.3h-2zM16.3 7h1.4a0.8 0.8 0 0 1 0.8 0.8v2.6a0.8 0.8 0 0 1-0.8 0.8h-1.4a0.8 0.8 0 0 1-0.8-0.8v-2.6a0.8 0.8 0 0 1 0.8-0.8zM16.3 12.8h1.4a0.8 0.8 0 0 1 0.8 0.8v2.6a0.8 0.8 0 0 1-0.8 0.8h-1.4a0.8 0.8 0 0 1-0.8-0.8v-2.6a0.8 0.8 0 0 1 0.8-0.8z"/></g></symbol><symbol id="d-flash" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M9.2 2h5.6A1.2 1.2 0 0 1 16 3.2V9H8V3.2A1.2 1.2 0 0 1 9.2 2zM10.100000000000001 4.4h0.9a0.3 0.3 0 0 1 0.3 0.3v1.2000000000000002a0.3 0.3 0 0 1-0.3 0.3h-0.9a0.3 0.3 0 0 1-0.3-0.3v-1.2000000000000002a0.3 0.3 0 0 1 0.3-0.3zM13.0 4.4h0.9a0.3 0.3 0 0 1 0.3 0.3v1.2000000000000002a0.3 0.3 0 0 1-0.3 0.3h-0.9a0.3 0.3 0 0 1-0.3-0.3v-1.2000000000000002a0.3 0.3 0 0 1 0.3-0.3zM7.2 9h9.6A1.2 1.2 0 0 1 18 10.2V19a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-8.8A1.2 1.2 0 0 1 7.2 9zM11.0 17.2h2.0a0.8 0.8 0 0 1 0.8 0.8v0.0a0.8 0.8 0 0 1-0.8 0.8h-2.0a0.8 0.8 0 0 1-0.8-0.8v-0.0a0.8 0.8 0 0 1 0.8-0.8z"/></g></symbol><symbol id="d-sas" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M4.7 3h14.6a2.2 2.2 0 0 1 2.2 2.2v3.799999999999999a2.2 2.2 0 0 1-2.2 2.2h-14.6a2.2 2.2 0 0 1-2.2-2.2v-3.799999999999999a2.2 2.2 0 0 1 2.2-2.2zM7.8999999999999995 7.1a1.3 1.3 0 1 0-2.6 0a1.3 1.3 0 1 0 2.6 0zM10.8 6.3h6.4a0.8 0.8 0 0 1 0.8 0.8v0.0a0.8 0.8 0 0 1-0.8 0.8h-6.4a0.8 0.8 0 0 1-0.8-0.8v-0.0a0.8 0.8 0 0 1 0.8-0.8zM4.7 12.8h14.6a2.2 2.2 0 0 1 2.2 2.2v3.799999999999999a2.2 2.2 0 0 1-2.2 2.2h-14.6a2.2 2.2 0 0 1-2.2-2.2v-3.799999999999999a2.2 2.2 0 0 1 2.2-2.2zM7.8999999999999995 16.9a1.3 1.3 0 1 0-2.6 0a1.3 1.3 0 1 0 2.6 0zM10.8 16.1h6.4a0.8 0.8 0 0 1 0.8 0.8v0.0a0.8 0.8 0 0 1-0.8 0.8h-6.4a0.8 0.8 0 0 1-0.8-0.8v-0.0a0.8 0.8 0 0 1 0.8-0.8z"/></g></symbol></svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span>Disk Guardian</span></a>
+    <div id="nav-links" class="nav-links">
+      <a href="#features">Features</a><a href="#drives">Drives</a><a href="#download">Download</a><a href="#guide">Guide</a><a href="#faq">FAQ</a><a href="manual/">Manual</a>
+    </div>
+    <div class="nav-end">
+      <details class="lang-menu"><summary class="icon-btn" aria-label="Language"><svg aria-hidden="true"><use href="#i-lang"/></svg></summary><ul><li><a href="./" lang="en" hreflang="en" aria-current="true">English</a></li><li><a href="fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="ru/" lang="ru" hreflang="ru">Русский</a></li><li><a href="zh/" lang="zh-CN" hreflang="zh-CN">简体中文</a></li></ul></details>
+      <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg aria-hidden="true"><use href="#i-sun"/></svg><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <a class="btn btn-sm nav-gh" href="https://github.com/cyruspg/disk-guardian" aria-label="Star on GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg><span>Star</span><em data-stars hidden></em></a>
+      <a class="btn btn-sm nav-demo" href="demo/"><svg aria-hidden="true"><use href="#i-cursor"/></svg><span>Try it live</span></a>
+      <a class="btn btn-sm nav-give" href="#support" aria-label="Support the project"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Support</span></a>
+      <a class="btn btn-sm btn-primary nav-dl" href="#download">Download</a>
+      <button class="icon-btn nav-menu" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+  <canvas id="platter" aria-hidden="true"></canvas>
+  <div class="wrap hero-text">
+    <a class="news" href="#history"><b>New</b> SMART history, SSD life estimate and health reports <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <h1 id="hero-title"><span class="ln">Know your disks</span> <span class="hl">before they fail.</span></h1>
+    <p class="tagline">The free, open-source disk health monitor for Windows, macOS and Linux.</p>
+    <p class="lede">Disk Guardian reads what your drives report about themselves, turns it into one health score in plain words, and warns you when something changes.</p>
+    <div class="cta">
+      <a class="btn btn-primary btn-xl" href="#download" data-dl><svg aria-hidden="true"><use href="#i-down"/></svg><span>Download Disk Guardian</span></a>
+      <a class="btn btn-xl" href="#download">All downloads</a>
+      <a class="btn btn-xl" href="https://github.com/cyruspg/disk-guardian"><svg aria-hidden="true"><use href="#i-star"/></svg>Star on GitHub<em data-stars hidden></em></a>
+      <a class="btn btn-xl" href="#support"><svg aria-hidden="true"><use href="#i-heart"/></svg>Support the project</a>
+    </div>
+    <p class="dl-note"><span data-dl-note>v1.10.0 · Windows, macOS and Linux</span></p>
+    <ul class="ticks">
+      <li><svg aria-hidden="true"><use href="#i-check"/></svg>Free and open source (GPL-3.0)</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Windows, macOS, Linux</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>No ads, no telemetry</li>
+    </ul>
+  </div>
+  <div class="wrap">
+    <div class="shot">
+      <div class="shot-window">
+        <img class="only-dark" src="assets/img/dash-dark.webp" width="2170" height="973" alt="The dashboard: five drives with their health scores, temperatures, hours of use and data written per day." decoding="async" loading="lazy"><img class="only-light" src="assets/img/dash-light.webp" width="2170" height="973" alt="" decoding="async" loading="lazy">
+      </div>
+      <div class="toast" aria-hidden="true"><svg aria-hidden="true"><use href="#mark"/></svg><div><b>WD Blue 2TB</b><span>11 sectors pending reallocation</span></div></div>
+      <img class="shot-widget" src="assets/img/widget-dark.webp" width="680" height="763" alt="The floating widget with the health, temperature and live speed of three drives." loading="lazy" decoding="async">
+      <a class="btn btn-xl shot-cta" href="demo/" data-demo><svg aria-hidden="true"><use href="#i-cursor"/></svg>Click through it in the live demo</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap stats" aria-label="Disk Guardian in numbers">
+  <div><b>0–100</b><strong>one score per drive</strong><span>with every reason behind it in plain words</span></div>
+  <div><b><span data-size="Windows-Setup-x64.exe">4.2 MB</span></b><strong>Windows installer</strong><span>the background service is included</span></div>
+  <div><b>19</b><strong>languages</strong><span>with full right-to-left support</span></div>
+  <div><b>0</b><strong>ads, accounts or trackers</strong><span>the only request is the update check, and you can turn it off</span></div>
+</section>
+
+<section class="wrap section" id="features" aria-labelledby="features-title">
+  <h2 id="features-title"><span class="ln">Drives usually warn you first.</span> <span class="dim">Now you’ll hear them.</span></h2>
+
+  <article class="row">
+    <div class="row-text">
+      <p class="kicker">Health score</p>
+      <h3>One number, and the reasons behind it.</h3>
+      <p>Reallocated sectors, rising error counters and worn-out flash often show up in a drive’s own SMART data weeks before something breaks. Change the values and see how Disk Guardian would judge the drive.</p>
+      <ul class="list">
+        <li><b>Good, warning or critical</b> for every disk, never by color alone.</li>
+        <li><b>Only the drive’s own data counts.</b> A bad cable or a hot day is listed apart and does not lower the score.</li>
+        <li><b>The full picture</b> is one tab away: SMART attributes, NVMe health log and SAS counters.</li>
+      </ul>
+    </div>
+    <div class="row-art">
+      <form class="lab" id="score-lab" data-level="warn" aria-label="Try the health score">
+        <div class="lab-top"><output class="lab-score">81</output><span class="chip chip-warn"><i></i><span>Warning</span></span>
+          <div class="meter"><i style="inline-size:81%"></i></div></div>
+        <ul class="lab-issues" aria-live="polite"><li class="warn">48 reallocated sectors</li></ul>
+        <fieldset class="seg"><legend>Reallocated sectors</legend><div><label><input type="radio" name="realloc" value="0"><span>0</span></label><label><input type="radio" name="realloc" value="4"><span>4</span></label><label><input type="radio" name="realloc" value="48" checked><span>48</span></label><label><input type="radio" name="realloc" value="160"><span>160</span></label></div></fieldset>
+        <fieldset class="seg"><legend>Pending sectors</legend><div><label><input type="radio" name="pending" value="0" checked><span>0</span></label><label><input type="radio" name="pending" value="3"><span>3</span></label><label><input type="radio" name="pending" value="12"><span>12</span></label></div></fieldset>
+        <fieldset class="seg"><legend>SSD life left</legend><div><label><input type="radio" name="life" value="98" checked><span>98%</span></label><label><input type="radio" name="life" value="60"><span>60%</span></label><label><input type="radio" name="life" value="8"><span>8%</span></label></div></fieldset>
+        <fieldset class="seg"><legend>Cable (CRC) errors</legend><div><label><input type="radio" name="crc" value="0" checked><span>0</span></label><label><input type="radio" name="crc" value="12"><span>12</span></label><label><input type="radio" name="crc" value="80"><span>80</span></label></div></fieldset>
+        <p class="fine">This runs the app’s own scoring code, for an SSD.</p>
+      </form>
+    </div>
+  </article>
+
+  <article class="row flip" id="history">
+    <div class="row-text">
+      <p class="kicker">SMART history</p>
+      <h3>See the day it started to go wrong.</h3>
+      <p>A single reading says little. Disk Guardian records every drive once a day and whenever an error counter changes, then draws months and years of it.</p>
+      <ul class="list">
+        <li><b>Charts</b> of health, SSD life, temperature, data written, hours of use and errors.</li>
+        <li><b>What changed</b> lists every new error with its date.</li>
+        <li><b>SSD life estimate:</b> how much can still be written, and about how long that lasts at your pace.</li>
+      </ul>
+    </div>
+    <div class="row-art"><figure class="frame"><img class="only-dark" src="assets/img/smart-dark.webp" width="1281" height="797" alt="A chart of one year: the health score of a failing hard disk falls from 100 to 30 in steps." loading="lazy" decoding="async"><img class="only-light" src="assets/img/smart-light.webp" width="1281" height="797" alt="" loading="lazy" decoding="async"></figure></div>
+  </article>
+
+  <article class="row">
+    <div class="row-text">
+      <p class="kicker">Surface tests <span class="tag">Windows and Linux</span></p>
+      <h3>Read every sector. Repair what can be saved.</h3>
+      <p>Watch the whole surface block by block: fast, slow, unreadable, repaired. If a test finds bad sectors, Quick Fix reads them again to save their data, then rewrites them so the drive can replace them.</p>
+      <ul class="list">
+        <li><b>Seven tests,</b> from a read test that changes nothing to a full overwrite.</li>
+        <li><b>Which files were hit:</b> the files on repaired sectors are listed as saved or damaged (NTFS and ext2/3/4).</li>
+        <li><b>Safeguards:</b> writing needs administrator approval, deleting needs the word DELETE, and the system drive can only be read.</li>
+      </ul>
+    </div>
+    <div class="row-art"><figure class="frame"><img class="only-dark" src="assets/img/surface-dark.webp" width="1330" height="1190" alt="A surface test at 68 percent: a grid of blocks, most of them fast, some slow and three unreadable." loading="lazy" decoding="async"><img class="only-light" src="assets/img/surface-light.webp" width="1330" height="1190" alt="" loading="lazy" decoding="async"></figure></div>
+  </article>
+
+  <article class="row flip">
+    <div class="row-text">
+      <p class="kicker">Benchmark <span class="tag">Windows and Linux</span></p>
+      <h3>Is it as fast as the box says?</h3>
+      <p>Sequential and random speed tests, a real copy of large and small files, and a plain explanation of what the numbers mean and what holds the drive back.</p>
+      <ul class="list">
+        <li><b>Sustained write</b> finds the size of the SSD’s fast cache, and the speed that is left when it is full.</li>
+        <li><b>Earlier results</b> are kept and compared, and can be saved as a picture.</li>
+        <li><b>Your files stay as they are:</b> it works in a temporary file that is deleted afterwards.</li>
+      </ul>
+    </div>
+    <div class="row-art"><figure class="frame"><img class="only-dark" src="assets/img/bench-dark.webp" width="1715" height="1435" alt="Benchmark of an NVMe SSD: 7,403 MB/s sequential read and 6,851 MB/s sequential write, with a dial and result bars." loading="lazy" decoding="async"><img class="only-light" src="assets/img/bench-light.webp" width="1715" height="1435" alt="" loading="lazy" decoding="async"></figure></div>
+  </article>
+
+  <article class="row">
+    <div class="row-text">
+      <p class="kicker">Alerts</p>
+      <h3>Hear about it your way.</h3>
+      <p>Choose a notification, a sound or an e-mail for each event: a failing disk, low health, high temperature, new errors, low free space, a finished test, a disk that disappeared.</p>
+      <ul class="list">
+        <li><b>E-mail through any SMTP server,</b> to several people, with an optional daily status.</li>
+        <li><b>Each drive’s own temperature limits,</b> or limits you set per type.</li>
+        <li><b>The password</b> of your mail account stays encrypted on your computer.</li>
+      </ul>
+    </div>
+    <div class="row-art"><figure class="frame"><img class="only-dark" src="assets/img/alerts-dark.webp" width="1575" height="1085" alt="Alert settings: a table of events with check boxes for notification, sound and e-mail." loading="lazy" decoding="async"><img class="only-light" src="assets/img/alerts-light.webp" width="1575" height="1085" alt="" loading="lazy" decoding="async"></figure></div>
+  </article>
+
+  <div class="cards">
+    <article class="card wide card-img"><div><h3>Live performance</h3><p>Read and write speed and disk activity in real time, with averages and peaks.</p></div><img class="only-dark" src="assets/img/perf-dark.webp" width="1281" height="529" alt="Live transfer rate and disk activity of an SSD." loading="lazy" decoding="async"><img class="only-light" src="assets/img/perf-light.webp" width="1281" height="529" alt="" loading="lazy" decoding="async"></article>
+    <article class="card wide card-img"><div><h3>Health report</h3><p>Save the health of a disk as a PDF or picture, for a sale or a warranty claim. The serial number is left out unless you ask for it.</p></div><img class="only-dark" src="assets/img/report-dark.webp" width="1260" height="1505" alt="A one-page health report of an SSD." loading="lazy" decoding="async"><img class="only-light" src="assets/img/report-light.webp" width="1260" height="1505" alt="" loading="lazy" decoding="async"></article>
+    <article class="card"><h3>Always in view</h3><p>Temperatures in the tray, the menu bar or the Windows taskbar, a floating widget, health badges in File Explorer and a GNOME panel extension.</p></article>
+    <article class="card"><h3>Fake flash drives</h3><p>USB sticks and SD cards have no SMART data, so Disk Guardian tests them itself: fake capacity, read-back, speed and SD speed class.</p><p class="fine">Windows and Linux</p></article>
+    <article class="card"><h3>RAID</h3><p>Arrays are recognised, and each disk in them gets its own health: HPE, LSI / Broadcom, Dell PERC and more, plus mdadm and ZFS on Linux.</p></article>
+    <article class="card"><h3>Secure erase</h3><p>NVMe SSDs erase themselves with sanitize or format, and the result is checked afterwards.</p><p class="fine">Experimental, Windows and Linux</p></article>
+    <article class="card card-lang"><h3>It speaks your language</h3><p>Pick one to open the live demo in it.</p><div class="langs"><a href="demo/?lang=en" lang="en" hreflang="en">English</a><a href="demo/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="demo/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="demo/?lang=es" lang="es" hreflang="es">Español</a><a href="demo/?lang=fa" lang="fa" hreflang="fa">فارسی</a><a href="demo/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="demo/?lang=hi" lang="hi" hreflang="hi">हिन्दी</a><a href="demo/?lang=id" lang="id" hreflang="id">Indonesia</a><a href="demo/?lang=it" lang="it" hreflang="it">Italiano</a><a href="demo/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="demo/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="demo/?lang=nl" lang="nl" hreflang="nl">Nederlands</a><a href="demo/?lang=pl" lang="pl" hreflang="pl">Polski</a><a href="demo/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="demo/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="demo/?lang=tr" lang="tr" hreflang="tr">Türkçe</a><a href="demo/?lang=uk" lang="uk" hreflang="uk">Українська</a><a href="demo/?lang=vi" lang="vi" hreflang="vi">Tiếng Việt</a><a href="demo/?lang=zh" lang="zh" hreflang="zh">简体中文</a></div></article>
+  </div>
+</section>
+
+<section class="wrap section" id="drives" aria-labelledby="drives-title">
+  <h2 id="drives-title"><span class="ln">Whatever you store it on.</span> <span class="dim">With the limits spelled out.</span></h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="drives-title">
+  <table>
+    <thead><tr><th scope="col">Drive</th><th scope="col">Health</th><th scope="col">Temperature</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-nvme"/></svg>NVMe SSD</span></th><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Yes</span></td><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Yes</span></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-ssd"/></svg>SATA SSD</span></th><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Yes</span></td><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Yes</span></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-hdd"/></svg>SATA hard disk</span></th><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Yes</span></td><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Yes</span></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-sas"/></svg>SAS and SCSI</span></th><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Yes</span></td><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Yes</span></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-hdd"/></svg>USB disk</span></th><td>With most adapters <sup>1</sup></td><td>With most adapters <sup>1</sup></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-flash"/></svg>USB flash drive, SD card</span></th><td>With its own tests <sup>2</sup></td><td class="no">Not available</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="fine"><sup>1</sup> When the USB adapter passes SMART data through; most do. <sup>2</sup> Flash drives and memory cards have no SMART data. The tests run on Windows and Linux.</p>
+</section>
+
+<section class="wrap section" id="download" aria-labelledby="download-title">
+  <h2 id="download-title">Free, for every desktop.</h2>
+  <p class="sub">Version <span data-version>1.10.0</span>, straight from <a href="https://github.com/cyruspg/disk-guardian/releases/latest">GitHub</a>.</p>
+  <div class="dl">
+    <article class="dl-card" data-os="windows"><span class="mine-tag">Your system</span>
+      <h3>Windows</h3><p>Windows 10 and 11</p>
+      <ul>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe"><span><b>Installer, 64-bit</b><em>Recommended</em><small><span data-size="Windows-Setup-x64.exe">4.2 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe" title="Installer for Windows on ARM">ARM64</a><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe" title="Installer for 32-bit Windows">32-bit</a></div></li>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip"><span><b>Portable, 64-bit</b><small><span data-size="Windows-Portable-x64.zip">5.2 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip" title="Portable for Windows on ARM">ARM64</a><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip" title="Portable for 32-bit Windows">32-bit</a></div></li>
+      </ul>
+      <p class="dl-tip">The installer sets up the background service and updates itself. The portable version runs from any folder or USB stick and does not update itself.</p>
+    </article>
+    <article class="dl-card" data-os="mac"><span class="mine-tag">Your system</span>
+      <h3>macOS</h3><p>macOS 10.15 or later</p>
+      <ul>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg"><span><b>Apple silicon</b><em>M1 and newer</em><small><span data-size="macOS-aarch64.dmg">4.4 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a></li>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg"><span><b>Intel</b><small><span data-size="macOS-x64.dmg">4.5 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a></li>
+      </ul>
+      <p class="dl-tip">Not sure which one? Open the Apple menu → <b>About This Mac</b>. If it shows a chip named Apple M…, take the first.</p>
+    </article>
+    <article class="dl-card" data-os="linux"><span class="mine-tag">Your system</span>
+      <h3>Linux</h3><p>x86-64 and ARM64</p>
+      <ul>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-amd64.deb"><span><b>Debian, Ubuntu, Mint (.deb)</b><small><span data-size="Linux-amd64.deb">6.0 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-arm64.deb" title=".deb for ARM64">ARM64</a></div></li>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.rpm"><span><b>Fedora, openSUSE (.rpm)</b><small><span data-size="Linux-x86_64.rpm">6.0 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.rpm" title=".rpm for ARM64">ARM64</a></div></li>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.AppImage"><span><b>Any distribution (AppImage)</b><small><span data-size="Linux-x86_64.AppImage">84 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.AppImage" title="AppImage for ARM64">ARM64</a></div></li>
+      </ul>
+      <p class="dl-tip">The packages include the service and the GNOME panel extension. For the AppImage, install <code>smartmontools</code> first.</p>
+    </article>
+  </div>
+  <div class="verify"><div><h3>Verify your download</h3><p>Every release has a signed <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>. Compare it with the hash of your file.</p></div>
+    <div class="code"><pre><span class="c"># Windows (PowerShell)</span>
+Get-FileHash .\Disk-Guardian-*.exe
+<span class="c"># macOS</span>
+shasum -a 256 Disk-Guardian-*.dmg
+<span class="c"># Linux</span>
+sha256sum -c SHA256SUMS.txt --ignore-missing</pre></div></div>
+</section>
+
+<section class="wrap section" id="guide" aria-labelledby="guide-title">
+  <div class="guide-head"><div><h2 id="guide-title">Up and running in two minutes.</h2><p class="sub">Every page and every test, with pictures: <a href="manual/">the full manual</a>.</p></div>
+    <div class="tabs" role="tablist" aria-label="Your system">
+      <button role="tab" type="button" id="tab-windows" aria-controls="panel-windows" aria-selected="true">Windows</button>
+      <button role="tab" type="button" id="tab-mac" aria-controls="panel-mac" aria-selected="false" tabindex="-1">macOS</button>
+      <button role="tab" type="button" id="tab-linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1">Linux</button>
+    </div></div>
+  <div class="panel" role="tabpanel" id="panel-windows" aria-labelledby="tab-windows">
+    <ol class="steps">
+      <li><h3>Run the installer</h3><p>Open <code>Disk-Guardian-Windows-Setup-x64.exe</code>.</p></li>
+      <li><h3>If SmartScreen appears, choose More info → Run anyway</h3><p>The builds are not code-signed yet, so Windows may ask once. The source and the build pipeline are public.</p></li>
+      <li><h3>Confirm the administrator prompt</h3><p>Reading SMART data needs these rights. Only the small background service gets them; the app runs as your normal user.</p></li>
+      <li><h3>Your drives appear</h3><p>Disk Guardian stays in the tray and tells you when something changes.</p></li>
+    </ol>
+    <div class="mock mock-win" aria-hidden="true"><b>Windows protected your PC</b><p>Microsoft Defender SmartScreen prevented an unrecognised app from starting. Running this app might put your PC at risk.</p><u>More info</u><p>App: Disk-Guardian-Windows-Setup-x64.exe<br>Publisher: Unknown publisher</p><div><span class="hot">Run anyway</span><span>Don’t run</span></div><small>Illustration of the one-time prompt</small></div>
+  </div>
+  <div class="panel" role="tabpanel" id="panel-mac" aria-labelledby="tab-mac" hidden>
+    <ol class="steps">
+      <li><h3>Drag Disk Guardian into Applications</h3><p>Open the <code>.dmg</code> for your Mac first.</p></li>
+      <li><h3>Right-click the app and choose Open</h3><p>The builds are not notarized by Apple yet, so macOS may block the first start. If it still does, use <b>System Settings → Privacy &amp; Security → Open Anyway</b>.</p></li>
+      <li><h3>Press Install service once</h3><p>The app asks for your password to set up the background service that reads the drives.</p></li>
+    </ol>
+    <div class="mock mock-term"><p>Or let the script do it. It checks the download against its checksum and installs it. Run it again to update.</p><div class="code"><pre>curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash</pre></div></div>
+  </div>
+  <div class="panel" role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" hidden>
+    <ol class="steps">
+      <li><h3>Run the install command</h3><p>It picks the .deb, .rpm or AppImage for your system, checks it against its checksum and installs it.</p></li>
+      <li><h3>Open Disk Guardian from the applications menu</h3><p>With the AppImage, press <b>Start service</b> once.</p></li>
+      <li><h3>On GNOME, log out and back in once</h3><p>After that the disk temperatures are in the top panel.</p></li>
+    </ol>
+    <div class="mock mock-term"><p>Install or update:</p><div class="code"><pre>curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash</pre></div><p>Live I/O per disk and process, in the terminal:</p><div class="code"><pre>sudo dg-top</pre></div></div>
+  </div>
+</section>
+
+<section class="wrap section" id="support" aria-labelledby="support-title">
+  <div class="give-card">
+    <div class="give-text">
+      <h2 id="support-title">It costs nothing. It can use your help.</h2>
+      <p>Disk Guardian has no paid version and no ads. If it warned you in time, you can give something back.</p>
+      <ul>
+        <li><svg aria-hidden="true"><use href="#i-star"/></svg><a href="https://github.com/cyruspg/disk-guardian">Star the project on GitHub</a></li>
+        <li><svg aria-hidden="true"><use href="#i-bug"/></svg><a href="https://github.com/cyruspg/disk-guardian/issues">Report a bug or suggest an idea</a></li>
+        <li><svg aria-hidden="true"><use href="#i-lang"/></svg><a href="https://github.com/cyruspg/disk-guardian#contributing">Improve a translation</a></li>
+      </ul>
+    </div>
+    <div id="donate" class="give-list" hidden></div>
+  </div>
+</section>
+
+<section class="wrap section faq" id="faq" aria-labelledby="faq-title">
+  <div><h2 id="faq-title">Questions, answered.</h2><p class="sub">Something else? <a href="https://github.com/cyruspg/disk-guardian/issues">Open an issue</a>.</p></div>
+  <div class="acc-list">
+<details open><summary>Is Disk Guardian really free?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Yes. It is open source under the GPL-3.0 license, with no paid version, no ads and no account.</p></div></details>
+<details><summary>Is it safe to install?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>The source is public and GitHub Actions builds the files from it. Every release has a <code>SHA256SUMS.txt</code> signed with the project’s key, and the app installs an update only if the signature and the file’s hash both match.</p><p>The builds are not code-signed yet, so Windows SmartScreen or macOS Gatekeeper may ask for confirmation on first start. The <a href="#guide">guide</a> shows what to click.</p></div></details>
+<details><summary>How reliable is the health score?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>It reflects what the drive reports about itself: reallocated and pending sectors, media errors, failed self-tests and, for SSDs, remaining life. That catches most slow failures early. Sudden failures, such as a dead controller, can still happen without warning, so keep backups of important data.</p></div></details>
+<details><summary>Will it keep my hard disks from sleeping?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>No. Sleeping hard disks are skipped and read again once they wake up on their own. The one exception is a disk that has never been read at all: it is woken once so it does not stay empty.</p></div></details>
+<details><summary>Can it change or delete my files?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Monitoring only reads. Something is written only when you start a test, repair or erase that says so. Tests that write to the whole drive need administrator approval every time, and those that delete everything also ask you to type DELETE.</p></div></details>
+<details><summary>Why does a disk show “unknown”?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>The drive does not provide SMART data. This is typical for virtual machine disks and some USB adapters. Disks behind a hardware RAID controller need the controller’s own tool on Windows: HPE ssacli, or Broadcom StorCLI / Dell PERCCLI.</p></div></details>
+<details><summary>Can it unlock a drive with a password?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>No. It recognises a drive locked with a password and explains what helps, but it cannot remove the password or get at the data. It can remove a write protection set by the system, and reset a self-encrypting (Opal) drive with the PSID on its label, which deletes everything on it. These two are experimental and work on Windows and Linux.</p></div></details>
+<details><summary>How do updates work?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>The app checks for a new version at start and every few hours, and installs it after one administrator prompt. You can turn the check off in <b>Settings → Updates</b>. The portable version does not update itself.</p></div></details>
+<details><summary>What isn’t supported yet?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Windows Storage Spaces and Linux LVM RAID (their disks are shown, the array is not), and 32-bit ARM Linux. On macOS there are no surface tests, benchmark or flash drive tests. The GNOME panel extension needs GNOME 45 or newer.</p></div></details>
+<details><summary>How do I uninstall it?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><ul><li><b>Windows:</b> Settings → Apps → Disk Guardian → Uninstall.</li><li><b>Linux:</b> <code>sudo apt remove disk-guardian</code>, or <code>purge</code> to also remove history and settings.</li><li><b>macOS:</b> run the command below, then move the app to the Trash.</li></ul><div class="code"><pre>sudo "/Applications/Disk Guardian.app/Contents/MacOS/disk-guardian" --uninstall-service</pre></div></div></details>
+  </div>
+</section>
+
+<section class="wrap final" aria-labelledby="cta-title">
+  <svg class="beat" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" fill="#D4F25A"/><rect x="28" y="62" width="200" height="132" rx="30" fill="#0E0E10"/><polyline points="54,121 92,121 110,87 135,155 155,101 171,121 202,121" fill="none" stroke="#D4F25A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="196" cy="164" r="12" fill="#D4F25A"/></svg>
+  <h2 id="cta-title">Know your disks <span class="hl">before they fail.</span></h2>
+  <div class="cta">
+    <a class="btn btn-primary btn-xl" href="#download" data-dl><svg aria-hidden="true"><use href="#i-down"/></svg><span>Download Disk Guardian</span></a>
+    <a class="btn btn-xl" href="https://github.com/cyruspg/disk-guardian"><svg aria-hidden="true"><use href="#i-star"/></svg>Star on GitHub<em data-stars hidden></em></a>
+    <a class="btn btn-xl" href="#support"><svg aria-hidden="true"><use href="#i-heart"/></svg>Support the project</a>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div><a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span>Disk Guardian</span></a><p>Keeps an eye on the health and temperature of every disk. Built with Rust and Tauri.</p></div>
+    <div><h3>Product</h3><ul><li><a href="#features">Features</a></li><li><a href="#drives">Supported drives</a></li><li><a href="#download">Download</a></li><li><a href="demo/">Live demo</a></li><li><a href="manual/">Manual</a></li></ul></div>
+    <div><h3>Project</h3><ul><li><a href="https://github.com/cyruspg/disk-guardian">GitHub</a></li><li><a href="https://github.com/cyruspg/disk-guardian/releases">Releases</a></li><li><a href="https://github.com/cyruspg/disk-guardian/issues">Issues</a></li><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/docs/DEVELOPMENT.md">Development</a></li><li><a href="#support">Support the project</a></li></ul></div>
+    <div><h3>Read me</h3><ul><li><a href="https://github.com/cyruspg/disk-guardian#readme">English</a></li><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/docs/readme/README_fa.md" lang="fa">فارسی</a></li><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/docs/readme/README_zh.md" lang="zh">简体中文</a></li><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/docs/readme/README_ru.md" lang="ru">Русский</a></li></ul></div>
+    <div><h3>Legal</h3><ul><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/LICENSE">GPL-3.0 license</a></li><li><a href="https://github.com/cyruspg/disk-guardian#privacy-and-safety">Privacy and safety</a></li></ul></div>
+  </div>
+  <div class="wrap footer-end"><span dir="ltr">© 2026 Reza Ardi</span><span>The drives in the pictures and the demo are samples. Product names belong to their owners.</span></div>
+</footer>
+</body>
+</html>

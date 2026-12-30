@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disk Guardian</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" id="brand-mark"></span>
+      <div><h1 data-i18n="Disk Guardian">Disk Guardian</h1><p id="status-line"></p></div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-refresh" class="round-btn" data-i18n-title="Refresh now"><span class="ico" style="--i:url(../icons/refresh.svg)"></span></button>
+      <button id="btn-theme" class="round-btn"><span class="ico" style="--i:url(../icons/dark-mode.svg)"></span></button>
+      <button id="btn-settings" class="round-btn" data-i18n-title="Settings"><span class="ico" style="--i:url(../icons/settings.svg)"></span></button>
+    </div>
+    <div class="win-ctl">
+      <button id="win-min" data-i18n-title="Minimize"><span class="ico" style="--i:url(../icons/win-min.svg)"></span></button>
+      <button id="win-max" data-i18n-title="Maximize"><span class="ico" style="--i:url(../icons/win-max.svg)"></span></button>
+      <button id="win-close" class="win-close" data-i18n-title="Close"><span class="ico" style="--i:url(../icons/close.svg)"></span></button>
+    </div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <div id="notices" class="notices" hidden></div>
+  <main id="view" class="view"></main>
+  <dialog id="settings-dlg"></dialog>
+  <dialog id="surface-dlg"></dialog>
+  <dialog id="report-dlg"></dialog>
+  <script src="../../mock.js"></script>
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

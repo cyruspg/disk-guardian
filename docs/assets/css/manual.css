@@ -1,0 +1,118 @@
+/* The manual (docs/manual). Comes after site.css, which has the colours, buttons and the bar at the top. */
+
+.man-menu { display: none; }
+.man .nav-links a[aria-current] { background: none; }
+.man-grid { display: grid; grid-template-columns: 264px minmax(0, 800px); justify-content: center; gap: 72px; width: min(1240px, 100% - 48px); margin-inline: auto; padding-top: 112px; }
+
+/* ---------------------------------------------------------------- contents */
+.man-nav { position: sticky; top: 96px; align-self: start; max-height: calc(100vh - 112px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 4px 24px; font-size: 15px; line-height: 1.45; scrollbar-width: thin; }
+#find { position: sticky; top: 0; z-index: 1; width: 100%; height: 42px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 99px; background: var(--card); color: var(--text); font: inherit; box-shadow: 0 0 0 6px var(--bg); }
+#find::placeholder { color: var(--muted); }
+.man-nav > p { margin: 22px 12px 6px; color: var(--muted); font-size: 13.5px; }
+.man-nav a { display: block; padding: 6px 12px; border-radius: 10px; color: var(--text-2); text-decoration: none; }
+.man-nav a:hover { color: var(--text); background: var(--card); }
+.man-nav a[aria-current] { color: var(--on-accent); background: var(--accent); font-weight: 600; }
+.man-nav ul ul { display: none; margin: 2px 0 6px; padding-inline-start: 14px; }
+.man-nav li.open > ul, .man-nav.finding ul ul { display: block; }
+.man-nav ul ul a { padding-block: 4px; font-size: 14px; }
+.man-nav ul ul a[aria-current] { color: var(--text); background: var(--card-2); }
+
+/* ---------------------------------------------------------------- text */
+.man-head { padding-bottom: 8px; }
+.man h1 { margin: 0; font-size: clamp(40px, 5.4vw, 64px); }
+.man-head p { margin-top: 14px; color: var(--text-2); font-size: 20px; }
+.ch { padding-top: 40px; margin-top: 56px; border-top: 1px solid var(--line); scroll-margin-top: -10px; }
+.man h2 { font-size: clamp(28px, 3.2vw, 38px); line-height: 1.15; letter-spacing: -.028em; }
+.sub-ch { margin-top: 40px; scroll-margin-top: 0; }
+.man h3 { font-size: 22px; }
+.self { margin-inline-start: 10px; color: var(--dim); font-weight: 400; text-decoration: none; opacity: 0; }
+h2:hover .self, h3:hover .self, .self:focus-visible { opacity: 1; }
+@media (hover: none) { .self { display: none; } }
+.only-on { display: flex; gap: 6px; margin-top: 12px; }
+.only-on li { padding: 1px 12px; border: 1px solid var(--line-2); border-radius: 99px; color: var(--text-2); font-size: 14px; }
+.man main p, .man main > section ul:not(.only-on), .man main ol { margin-top: 16px; max-width: 68ch; }
+.man main p, .man main li, .man main td { text-wrap: pretty; }
+.man main ul:not(.only-on), .man main ol { padding-inline-start: 24px; }
+.man main ul:not(.only-on) { list-style: disc; }
+.man main ol { list-style: decimal; }
+.man main :is(ol, ul:not(.only-on)) li + li { margin-top: 8px; }
+.man main li::marker { color: var(--muted); }
+.man main a:not(.self, .btn) { color: var(--link); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.man b { font-weight: 600; }
+.man .ui { padding: .1em .42em; border-radius: 6px; background: var(--card-2); }
+html[data-theme="light"] .man .ui, html[data-theme="light"] .man main :not(pre) > code { background: #DFE1E5; }
+.man td code { font-size: .86em; padding: .15em .4em; border-radius: 6px; background: var(--card-2); }
+kbd { padding: .1em .5em; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 6px; background: var(--card); font: 600 .82em var(--mono); }
+
+.man main .note { display: flex; gap: 12px; margin-top: 22px; max-width: none; padding: 14px 18px; border-radius: var(--r-s); background: var(--card); }
+.note svg { margin-top: 3px; color: var(--good); }
+.man main .note.warn { background: var(--warn-bg); }
+.note.warn svg { color: var(--warn); }
+.man main .note.danger { background: var(--crit-bg); }
+.note.danger svg { color: var(--crit); }
+
+.tbl { margin-top: 22px; overflow-x: auto; border-radius: var(--r-s); background: var(--card); }
+.tbl table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+.tbl th, .tbl td { padding: 11px 18px; text-align: start; vertical-align: top; font-weight: 400; }
+.tbl thead th { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.tbl tbody tr { border-top: 1px solid var(--line); }
+.tbl tbody th { font-weight: 600; }
+.tbl .ui { padding: 0; background: none !important; }
+.ticks th:not(:first-child), .ticks td:not(:first-child) { text-align: center; }
+.ticks .y svg { display: inline-block; vertical-align: -4px; color: var(--good); }
+.ticks .n { color: var(--dim); }
+
+.man main .code { margin-top: 18px; }
+.man main .code pre { margin: 0; line-height: 1.7; }
+
+.man figure { margin-top: 26px; }
+.man figure.m { max-width: 560px; }
+.man figure.s { max-width: 330px; }
+.zoom { display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid var(--line-2); border-radius: 16px; background: var(--card); cursor: zoom-in; }
+.zoom:hover { border-color: var(--dim); }
+.zoom img { width: 100%; }
+.man figcaption { margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+.duo > div { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; }
+.duo .zoom { width: min(300px, 100%); border: 0; border-radius: 24px; background: none; }
+
+.qa { margin-top: 10px; border-radius: var(--r-s); background: var(--card); }
+.qa summary { padding: 13px 18px; font-weight: 600; cursor: pointer; }
+.man main .qa p { margin: 0; padding: 0 18px 16px; color: var(--text-2); }
+
+.man-bug { margin-top: 64px !important; padding-top: 24px; border-top: 1px solid var(--line); color: var(--text-2); }
+.man-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; width: min(1136px, 100% - 48px); margin: 56px auto 40px; color: var(--muted); font-size: 14px; }
+
+.man-zoom { width: min(1500px, 100vw - 32px); max-width: none; max-height: calc(100vh - 32px); padding: 0; border: 0; background: none; color: var(--text); overflow: visible; }
+.man-zoom::backdrop { background: rgba(0, 0, 0, .82); }
+.man-zoom div { max-height: calc(100vh - 90px); overflow: auto; outline: none; }
+.man-zoom img { margin-inline: auto; max-width: 100%; max-height: calc(100vh - 90px); width: auto; border-radius: 14px; cursor: zoom-out; }
+.man-zoom .btn { display: flex; margin: 0 auto 10px; }
+
+/* ---------------------------------------------------------------- right to left */
+[dir="rtl"] .man-nav { line-height: 1.7; }
+[dir="rtl"] .man h1, [dir="rtl"] .man h2 { line-height: 1.35; }
+[dir="rtl"] .tbl table { line-height: 1.75; }
+[dir="rtl"] .note svg { margin-top: 6px; }
+
+@media (max-width: 1100px) { .man-grid { grid-template-columns: 232px minmax(0, 800px); gap: 40px; } }
+@media (max-width: 859px) {
+  .man-grid { display: block; padding-top: 104px; }
+  .man-menu { display: grid; }
+  .man .nav-links, .man-dl { display: none; }
+  .man-nav { position: fixed; z-index: 40; inset: 80px 12px auto; max-height: calc(100dvh - 96px); padding: 0 14px 14px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--bg); box-shadow: var(--shadow); visibility: hidden; opacity: 0; }
+  #find { top: 14px; margin-top: 14px; box-shadow: 0 0 0 14px var(--bg); }
+  .man-nav.show { visibility: visible; opacity: 1; }
+  .man-nav a { padding-block: 9px; }
+  .man-nav ul ul a { padding-block: 8px; }
+}
+@media (max-width: 640px) {
+  .man-grid, .man-foot { width: calc(100% - 32px); }
+  .ch { margin-top: 44px; padding-top: 32px; }
+  .tbl th, .tbl td { padding: 10px 13px; }
+  .zoom { border-radius: 12px; }
+  .man-zoom img { max-width: none; max-height: none; width: 200vw; }
+  .man-zoom img.narrow { width: 100%; }
+}
+@media (max-width: 400px) { .man .brand span { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print { .top, .man-nav, .man-foot, .skip, .copy { display: none; } .man-grid { display: block; padding: 0; } .ch { break-inside: auto; } figure, .tbl { break-inside: avoid; } }

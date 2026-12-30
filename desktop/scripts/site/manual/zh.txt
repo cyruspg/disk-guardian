@@ -1,0 +1,380 @@
+=== 开始使用
+# what | | Disk Guardian 能做什么
+硬盘很少会毫无征兆地损坏。坏扇区、不断增加的错误计数和磨损的闪存，通常在故障发生前几周就会出现在硬盘自身的数据（SMART）中。Disk Guardian 读取电脑中每块硬盘的这些数据，把它们换算成一个 0 到 100 的评分，并在情况变化时提醒你。
+它免费、开源（GPL-3.0），可在 Windows 10 和 11、macOS 10.15 或更高版本以及 Linux 上运行。
+@ dashboard | 仪表盘：所有硬盘的评分和温度都在一个页面上。
+## tools | 全部功能一览
+| 你想做什么 | 在哪里 |
+| 查看硬盘是否健康 | [仪表盘](#dashboard)、[健康评分](#health) |
+| 关注温度 | [温度](#temperature)、[小部件和托盘](#desktop) |
+| 查看 SMART 原始值及其变化 | [SMART 与历史](#smart) |
+| 了解 SSD 还能用多久 | [SSD 寿命](#ssd-life) |
+| 测试硬盘 | [自检](#self-tests)、[表面测试](#surface) |
+| 修复坏扇区 | [快速修复和磁盘修复](#repair) |
+| 测量速度 | [基准测试](#benchmark)、[实时性能](#performance) |
+| 识别假 U 盘或假存储卡 | [U 盘和存储卡](#flash) |
+| 出售前擦除硬盘 | [擦除](#erase) |
+| 让锁定或写保护的硬盘重新可用 | [锁定的硬盘](#unlock) |
+| 查看 RAID 卡后面的硬盘 | [RAID](#raid) |
+| 通过通知、声音或电子邮件收到警告 | [警报](#alerts) |
+| 向买家或商家证明硬盘状况 | [健康报告](#report) |
+> 图片中的硬盘是[在线演示](../../demo/?lang=zh)里的示例，名称、数字和问题都是虚构的。
+
+# install | | 安装
+所有文件都在[发布页面](https://github.com/cyruspg/disk-guardian/releases/latest)。日常使用请选择安装程序：它会设置后台服务，并自动保持更新。
+## install-windows | Windows
+1. 下载适合你电脑的安装程序：几乎所有电脑都用 [x64](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe)，骁龙笔记本用 [ARM64](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe)，旧的 32 位 Windows 用 [x86](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe)。
+2. 运行它。安装包尚未进行代码签名，SmartScreen 可能会询问一次：选择**更多信息**，再选择**仍要运行**。
+3. 确认管理员提示。只有小型后台服务会获得这些权限，应用本身以普通用户身份运行。
+另有便携版（[x64](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip)、[ARM64](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip)、[x86](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip)）。它可以从任意文件夹或 U 盘运行，但不会自动更新。
+## install-mac | macOS
+1. 下载适用于 [Apple 芯片](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg)（M1 或更新）或 [Intel](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg) 的 .dmg，打开后把 Disk Guardian 拖到“应用程序”文件夹。
+2. 第一次请右键点击应用并选择**打开**。如果 macOS 仍然阻止，请前往**系统设置 → 隐私与安全性 → 仍要打开**。
+3. 点击一次 [[Install service]]，设置用来读取硬盘的后台服务。
+## install-linux | Linux
+一条命令即可安装或更新。脚本会选择合适的软件包，用校验和检查后再安装：
+```
+curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash
+```
+也可以自己选择软件包：Debian、Ubuntu 和 Mint 用 **.deb**，Fedora 和 openSUSE 用 **.rpm**，其他发行版用 **AppImage**。使用 AppImage 时，请先用包管理器安装 `smartmontools`，再在应用中点击 [[Start service]]。
+> 在 GNOME 中，安装后请注销并重新登录一次。之后面板扩展会在屏幕顶部显示温度。
+
+# first-start | | 最初几分钟
+1. **硬盘会在几秒内出现。**后台服务会把它们都读取一次。休眠中的硬盘不会被唤醒，除非它从未被读取过。
+2. **看颜色。**绿色表示正常，黄色值得留意，红色表示：现在就备份。
+3. **关闭窗口。**应用会留在时钟旁边继续监测。要完全退出，请在托盘菜单中选择 [[Quit]]。在 Linux 上，托盘图标默认是关闭的：请在设置中打开它或悬浮小部件，否则关闭窗口就会退出应用。
+4. **打开你需要的功能。**在 [[Settings]] 中可以设置登录时启动、显示悬浮小部件，并选择哪些情况要提醒你。
+> 只有应用正在运行时才会收到警报。如果你依赖警报，请在 [[Settings]] → [[General]] 中打开 [[Start at login]]。它默认是关闭的。
+
+=== 了解你的硬盘
+# dashboard | | 仪表盘
+仪表盘只回答一个问题：一切正常吗？顶部是各种状态的硬盘数量。下面每块硬盘一张卡片，状况最差的排在最前，显示评分、状态和温度。点击卡片即可打开该硬盘。
+- 筛选按钮只显示一类硬盘：NVMe、HDD、SSD 或 U 盘。
+- [[Temperature]] 把每块硬盘与它自己的警告上限作比较，也就是条形上的小竖线。
+- [[Hours per day]] 显示每块硬盘在最近 14 天里的运行时长。
+- [[Written per day]] 汇总最近 7 天写入的数据。
+- [[Short test on all disks]] 会在每块支持的硬盘上启动两分钟的自检。
+标题栏中的圆形按钮可以重新读取所有硬盘（也可以按 <kbd>F5</kbd> 或 <kbd>Ctrl</kbd>+<kbd>R</kbd>）、切换浅色和深色主题以及打开设置。
+
+# drive | | 硬盘页面
+@ drive | 硬盘页面：顶部是工具，下面是各个详情页。其他硬盘仍在侧边的列表中。
+大按钮是会对硬盘执行操作的工具，下面一排页面只显示信息。每块硬盘只显示适用于它的工具：
+| 按钮 | 适用于 |
+| [[Health test]]（U 盘显示为 [[Tests]]） | 带 SMART 的硬盘；U 盘和存储卡 |
+| [[Surface test]] | 所有硬盘，Windows 和 Linux |
+| [[Benchmark]] | 有可用分区的硬盘，Windows 和 Linux |
+| [[Erase]] | 允许擦除的硬盘。系统启动所用的硬盘上为灰色 |
+| [[Remove lock]] | 仅限检测到锁定的硬盘 |
+按钮上的圆点表示那里正在运行测试。一块硬盘同一时间只运行一项测试。
+## drive-menu | ⋯ 菜单
+@ drive-menu | 硬盘页面右上角的菜单。
+- [[Set as default disk]]：在小部件和任务栏中优先显示这块硬盘，同时会打开悬浮小部件。
+- [[Health report]]：把硬盘状况保存为 PDF 或图片，参见[健康报告](#report)。
+- [[Display name]]：用“照片”这样的名字代替型号。
+
+# health | | 健康评分
+@ health | 一块需要更换的硬盘。每个原因都用通俗的语言列出。 | m
+评分从 100 开始。硬盘报告的每个问题都会扣分，页面会告诉你是哪一个。旁边的颜色是结论：
+| 状态 | 含义 | 该怎么做 |
+| [[Good]] | 没有报告令人担心的情况 | 无需处理 |
+| [[Warning]] | 问题已经开始：出现少量坏扇区，或 SSD 接近寿命终点 | 先备份，再观察数字是否继续上升 |
+| [[Critical]] | 硬盘正在损坏，或部分数据已无法读取 | 立即备份并更换。评分最高为 30 |
+| [[Unknown]] | 硬盘不提供 SMART 数据 | 在虚拟机和部分 USB 转接器上很常见 |
+## score-rules | 哪些问题会扣分
+| 问题 | 分数 |
+| 硬盘自身的 SMART 检查未通过 | −100 |
+| 某个 SMART 值现在低于厂商阈值 / 过去曾经低于 | −40 / −10 |
+| 重新分配的扇区 | −10 至 −40，达到 100 个扇区为严重 |
+| 等待重新分配或无法纠正的扇区 | −15 至 −45，达到 10 个扇区为严重 |
+| 无法纠正的错误 | −10 至 −30 |
+| NVMe：严重警告 / 备用存储耗尽 / 介质错误 | −50 / −40 / −10 至 −40 |
+| 最近一次自检失败 | −40，严重 |
+| 表面测试：无法读取的区域 / 已修复的扇区 | −50，严重 / −10，直到读取测试不再发现问题 |
+| SSD 磨损 | 评分不会高于剩余寿命 |
+## other-problems | 其他问题
+数据线不良、系统日志中的错误、损坏的文件系统或过热会列在 [[Other problems]] 中。它们不会降低评分，因为硬盘本身可能没有问题。例如，CRC 错误通常说明数据线或接口有问题。
+! 评分高并不是保证。控制器可能在毫无征兆的情况下突然损坏。请为所有重要数据保留备份。
+## ssd-life | SSD 还能用多久
+@ life | 剩余寿命，以及对时间和数据量的估算。 | s
+闪存会随着写入而磨损。圆环显示还剩多少寿命。[[Estimated time left]] 和 [[Can still be written]] 根据你自己的使用情况计算，因此需要先记录大约一周。它们只反映磨损。
+
+# temperature | | 温度
+@ temperature | 最近 24 小时、最低值和最高值，以及这块硬盘的限值。 | m
+SSD 和 NVMe 的温度每隔几秒读取一次。机械硬盘的读取频率较低，休眠中的硬盘绝不会为此被唤醒。底部的条形显示警告区间和严重区间从哪里开始。
+如果硬盘自己报告这些限值，就采用它的数值。否则应用按类型使用以下限值：
+| 类型 | 警告 | 严重 |
+| HDD | 50 °C | 58 °C |
+| SSD | 60 °C | 70 °C |
+| NVMe | 65 °C | 78 °C |
+@ settings-temps | 设置 → 温度限值：修改每种类型的限值，并查看当前采用的是哪一个。
+如果硬盘经常进入警告区间：清理灰尘，保持通风，拉开机械硬盘之间的距离，或为 NVMe SSD 装上散热片。
+
+# smart | | SMART 与历史
+[[SMART]] 页面适合想看具体数字的人。这里有硬盘报告的所有数值：SATA 硬盘的属性表、NVMe 硬盘的健康日志，或 SAS 硬盘的错误计数器。U 盘没有 SMART，也就没有这个页面。
+@ smart | 属性表。带标记的行就是这块硬盘评分低的原因。
+| 列 | 含义 |
+| [[Value]] | 硬盘给这项属性打的分，越高越好 |
+| [[Worst]] | 到目前为止的最低分 |
+| [[Threshold]] | 低于此值，厂商就认为硬盘已经失效。即条形上的白线 |
+| [[Raw]] | 真实的计数，例如 96 个重新分配的扇区 |
+| [[Status]] | 应用的结论：正常、关注、故障或信息 |
+值得记住：**5**（重新分配的扇区）、**197**（等待中的扇区）、**198**（无法纠正）和 **187**（已报告的错误）是最好的早期信号。**199**（CRC）指向数据线。
+## history | 历史
+@ history | 一块逐渐损坏的硬盘的一年：早在彻底失效之前，评分就一级一级地下降。
+应用每天记录一次，错误计数发生变化时会再记录一次。可以选择 30 天、一年或全部，以及要绘制的内容：健康评分、SSD 寿命、温度、写入量、通电时间或错误。[[What changed]] 会列出每个新错误及其日期。有两天的数据可比较后，图表就会出现。
+! 稳定不变的数字远比不断上升的数字好。一块三年来一直是 8 个重新分配扇区的硬盘，比上周刚出现第一批 8 个的硬盘状况更好。
+
+# performance | | 实时性能
+@ performance | 传输速率和活动，逐秒显示。
+[[Performance]] 显示硬盘此刻在做什么：读写速度以及繁忙程度。图表上方是总量、平均值和出现过的最高速度。这个页面只是观察；想知道硬盘的能力，请使用[基准测试](#benchmark)。
+
+# information | | 信息
+@ information | 型号、固件、连接方式和分区。
+[[Information]] 列出型号、序列号、固件、容量、接口以及硬盘支持的功能。请比较 [[Highest possible transfer rate]] 和 [[Negotiated transfer rate]]：如果后者更低，说明硬盘插在了比它自身更慢的插槽或接口上。
+=== 测试与修复
+# self-tests | | 自检
+@ self-test | 正在进行扩展测试。你可以继续工作。
+每块带 SMART 的硬盘都能自我检测。应用只负责启动测试并读取结果，不会动你的文件。
+- [[Run short test]]：约 2 分钟，适合定期检查。
+- [[Run extended test]]：检查整个表面，大容量机械硬盘需要很多小时。
+测试期间硬盘可以照常使用，[[Abort test]] 随时可以停止。以前的结果在下方的测试历史中。如果测试失败，硬盘就会被判为严重。
+> 不能对整个 RAID 阵列启动自检，也不能对通过 HPE ssacli 工具读取的硬盘启动自检。
+
+# surface | win lin | 表面测试
+表面测试会逐块检查整块硬盘。它能找出速度慢或无法读取的位置，其中一些模式还能进行修复。
+@ surface | 正在进行的读取测试，已发现三个无法读取的区域。柱形显示硬盘各处的速度。
+请先运行 [[Read test]]。它不会改变任何内容，只告诉你到底有没有问题。[[All surface tests]] 会打开包含所有模式的窗口。
+@ surface-test | 选择硬盘和测试。中间的一行说明你的数据会怎样。
+## surface-modes | 七种测试
+| 测试 | 你的数据 | 用途 |
+| [[Read test]] | 安全 | 找出无法读取和速度慢的区域 |
+| [[Quick Fix (repairs only the known bad sectors)]] | 保留 | 只修复已知的坏扇区，需要几秒到几分钟 |
+| [[Disk repair (read test with sector repair)]] | 保留 | 读取整块硬盘，并修复遇到的每个坏扇区 |
+| [[Read + write + read test (refreshes the data)]] | 保留 | 重新写入薄弱区域和旧数据，使其恢复稳定 |
+| [[Write test]] | **删除** | 用图案填满硬盘 |
+| [[Write + read test]] | **删除** | 同上，然后全部读回并比较 |
+| [[Reinitialize the disk surface]] | **删除** | 把所有内容覆盖 1 到 10 次，最后得到一块空硬盘 |
+!! “保留”并不是承诺。无法读取的扇区在修复时会被零覆盖，其中的内容会丢失。写入过程中断电也可能造成数据丢失。请先备份。
+会写入的测试需要管理员批准，会删除全部数据的测试还要求输入 DELETE。系统启动所用的硬盘、RAID 成员和写保护的硬盘只能读取。
+## surface-config | 选项
+@ surface-config | 配置：默认值几乎适合所有人。
+你可以只测试硬盘的一部分，改变块的顺序（向前、向后、随机或蝶式），选择图案和覆盖次数，并在发现一定数量的坏区后停止。[[Extensive refresh]] 会把每个块写入两次：更彻底，但期间断电会损坏数据。[[Multiple disk drives]] 可同时测试多块硬盘。
+## surface-view | 看懂块视图
+@ surface-view | 每个方块代表硬盘的一部分。深色表示慢，红色表示无法读取。
+旧机械硬盘上有几个慢方块很正常，红色方块则不正常。方块下方的表格列出每个坏区的位置和大小。
+## repair | 修复坏扇区
+1. 把重要文件复制到另一块硬盘。
+2. 完整运行一次 [[Read test]]，它会记录坏区的位置。
+3. 运行 [[Quick Fix]]。它会反复读取每个坏扇区以挽救数据，然后重新写入，让硬盘用备用扇区替换它。
+4. 查看结果，然后再运行一次读取测试。
+@ quick-fix | 快速修复之后：挽救了多少扇区，以及上面有哪些文件。 | m
+[[Files on the bad sectors]] 列表支持 Windows 上的 NTFS 以及 Linux 上的 ext2、ext3 和 ext4。标有 [[Damaged]] 的文件请从备份中恢复。
+! 修复只能争取时间，不能让硬盘焕然一新。如果不断出现新的坏扇区，请更换硬盘。
+
+# benchmark | win lin | 基准测试
+@ benchmark | 测试结果：速度、每秒请求数和等待时间。
+基准测试在一个临时文件中进行，结束后会删除该文件。你的文件不会改变。它至少需要 5 GB 可用空间；要得到准确的数字，请关闭其他程序。
+- [[Quick]]：运行一轮，在快速 SSD 上最多写入约 25 GB。
+- [[Standard]]：运行三轮，最多约 65 GB。
+| 测试 | 相当于 |
+| SEQ1M Q8T1 | 满负荷复制大文件，也就是包装盒上的数字 |
+| SEQ1M Q1T1 | 复制一个大文件 |
+| RND4K Q32T1 | 同时处理许多小请求 |
+| RND4K Q1T1 | 启动 Windows 和程序。**这是你感受最明显的数字** |
+之后，它会实际复制一个大文件和 1500 个小文件。应用会用文字解释这些数字对系统、应用和游戏以及视频和备份意味着什么，以及是什么拖慢了硬盘：接口慢、发热或可用空间太少。以前的结果会保留以供比较，[[Save as picture]] 会把结果保存到“下载”文件夹。
+## sustained | 持续写入
+@ sustained | 开始很快，随后才是真实速度：这块 SSD 的缓存为 112 GB。 | m
+许多 SSD 只有在缓存写满之前才写得快。[[Sustained write]] 最多写入 200 GB 或持续 150 秒，并显示速度从哪里开始下降。如果你经常复制非常大的文件，这一点很重要。它也会消耗一点 SSD 的寿命，所以测一次就够了。
+
+# flash | win lin | U 盘和存储卡
+U 盘和存储卡没有 SMART，因此应用会自己测试它们，评分就来自这些测试。
+@ flash | 一个已通过测试的 U 盘。
+@ flash-tests | U 盘的各项测试及结果。
+| 测试 | 时间 | 能发现什么 |
+| [[Quick check]] | 几秒 | 虚假容量，空盘也能发现 |
+| [[Capacity test]] | 相当于把可用空间复制两遍 | 虚假容量、会丢数据的存储、缓存大小及缓存用完后的速度 |
+| [[Speed test]] | 约一分钟 | 读写速度，以及达到哪些 SD 速度等级（Class 10、U1、U3、V30、A1、A2 …） |
+| [[Read test]] | 几分钟到几小时 | 整个盘上无法读取和速度慢的区域 |
+你的文件保持原样。快速检查会在整个盘上写入小块数据，但会先保存原有内容，之后再放回去。
+## fake | 是假货吗？
+@ flash-fake | 标称 1 TB，实际只有 31 GB。应用几秒就查了出来。
+假 U 盘报告的容量比实际的大。超出真实容量的数据会悄悄丢失。在把文件交给新 U 盘之前，请先测试。如果是假货，请要求退款。如果想留着用，[[Repair: limit to the real size]] 会擦除它并创建一个与真实存储大小相符的卷，这样就不会再丢数据。
+> 页面还会显示在这台电脑上写入了多少数据、插入过多少次，并在 USB ID 与品牌不符时发出警告。
+=== 擦除、解锁、RAID
+# erase | win lin | 擦除硬盘
+!! 本章的所有操作都会永久删除数据。没有人能恢复，包括本应用的作者。请再三确认选对了硬盘。
+@ erase | 安全擦除 NVMe SSD，可选择方法。
+**NVMe SSD** 可以自行擦除存储。这比覆盖写入快得多，磨损也更小。应用会提供硬盘支持的方法：
+| 方法 | 会发生什么 |
+| Sanitize，所有存储块 | 最彻底，包括备用区域。Windows 11 和 Linux |
+| Sanitize，加密密钥 | 更换密钥，所有数据随即无法读取。只需几秒 |
+| Format | 较旧的命令，可能不包括备用区域。Windows 10（1903）或更高版本以及 Linux |
+**其他所有硬盘**通过覆盖写入来擦除（[[Erase the whole drive]]），需要数小时。
+@ erase-confirm | 输入 DELETE 之前，什么都不会开始。 | s
+1. 选择方法并点击红色按钮。
+2. 再次核对硬盘名称，然后输入 DELETE。
+3. 确认管理员提示。从这里开始就无法停止了。
+4. 应用会比较擦除前后的样本，如果硬盘只是谎报成功，会告诉你。
+电脑启动所用的硬盘受到保护，无法擦除。硬盘密码（BIOS 或 Opal）不会被移除。
+! 安全擦除是实验性功能。它已在虚拟机中测试，但尚未在真实的 SSD 上测试。
+
+# unlock | win lin | 锁定的硬盘
+如果硬盘拒绝写入或打开，就会出现 [[Remove lock]]。它绝不会让你访问锁定硬盘中的数据，只是让硬盘重新可用。
+@ unlock | 一个被 BitLocker 锁定、密码已丢失的 U 盘。
+| 锁定类型 | 应用能做什么 | 你的数据 |
+| 系统设置的写保护 | 解除 | 可以保留 |
+| BitLocker，密码和恢复密钥都已丢失 | 删除全部内容并格式化 | **删除** |
+| 自加密硬盘（Opal） | 用标签上印的 32 位 PSID 重置 | **删除** |
+| 硬盘密码（ATA） | 识别出来并告诉你什么办法有用。应用无法移除它 | 不受影响 |
+> 如果你还有 BitLocker 密码或恢复密钥，请改为在 Windows 中解锁硬盘，这样数据会保留。
+! 解除锁定是实验性功能。它需要管理员权限，凡是会删除数据的操作还需要输入 DELETE。
+
+# raid | win lin | RAID
+@ raid | 一个阵列及其硬盘。其中一块正在损坏，因此阵列显示警告。
+阵列显示为一块硬盘。它的页面列出其中的各块硬盘，每块都有自己的页面和健康状况。
+| 系统 | 支持的内容 |
+| Linux | HPE Smart Array、LSI / Broadcom MegaRAID、Dell PERC、3ware、Areca、Adaptec、软件 RAID（md）和 ZFS |
+| Windows | 已安装 ssacli 的 HPE Smart Array；已安装 StorCLI 或 PERCCLI 的 Broadcom 和 Dell；Areca 和 Adaptec |
+在 Windows 上，阵列页面会告诉你缺少哪个工具。如果 RAID 0 中的一块硬盘损坏，整个阵列就是严重状态，因为没有第二份副本。有冗余的阵列（RAID 1、5、6、10）则显示警告。
+尚不支持 Windows 存储空间和 LVM RAID：会显示其中的硬盘，但不显示阵列本身。
+
+# report | | 健康报告
+@ report | 可以直接保存的报告。 | m
+要出售硬盘，或送回保修？[[Health report]] 把状态、寿命、使用时间、测试结果和主要数值放在一页上。[[Save as PDF]] 或 [[Save as picture]] 会把它保存到“下载”文件夹。只有你主动打开时才会包含序列号。
+
+=== 日常使用
+# alerts | | 警报
+@ settings-alerts | 设置 → 警报：发生什么，以及如何通知你。
+每个事件都可以勾选通知、声音、电子邮件，或都不选。初始设置如下：
+| 事件 | 通知 | 声音 | 电子邮件 |
+| [[Failure expected]] | ✓ | ✓ | ✓ |
+| 健康度低于 50% | ✓ | | |
+| 健康度低于 25% | ✓ | ✓ | ✓ |
+| 温度高于警告上限 | ✓ | | |
+| 温度高于危险上限 | ✓ | ✓ | ✓ |
+| [[New disk errors]] | ✓ | | ✓ |
+| 可用空间低于 10% | ✓ | | |
+| [[Test finished]] | ✓ | | |
+| [[Disk connected]] | | | |
+| [[Disk disconnected]] | ✓ | | |
+百分比可以修改。警报只发送一次；如果希望在问题持续期间收到提醒，可以设为每小时、每 6 小时或每天重复。
+## email | 电子邮件
+@ settings-email | 设置 → 电子邮件，填入了示例值。
+1. 填写邮件服务商的服务器、端口和加密方式。大多数情况下用端口 587 和 STARTTLS。
+2. 填写用户名和密码。Gmail 和 Outlook 需要**应用专用密码**，可在账户设置中创建。
+3. 填写收件人。多个地址用逗号分隔。
+4. 点击 [[Send test e-mail]]。
+你还可以在指定时间收到每日状态邮件，从而确认监测仍在运行。密码只保存在这台电脑上：在 Windows 上加密保存，在 macOS 和 Linux 上保存在只有你能读取的文件中。
+
+# desktop | | 在桌面上
+## widget | 悬浮小部件
+@@ widget | widget-many | 显示一块硬盘和多块硬盘的小部件。
+一个始终置顶的小窗口，可以拖到任何位置。它的按钮可以切换到下一块硬盘、打开详情、变为紧凑模式和关闭。在 [[Settings]] → [[Floating widget]] 中可以选择显示哪些硬盘、透明程度以及是否锁定位置。
+@ settings-widget | 设置 → 悬浮小部件。
+## tray | 托盘图标和菜单栏
+温度显示在时钟旁边，在 Mac 上显示在菜单栏中。可以选择温度最高的磁盘、默认磁盘或所有磁盘。单击打开应用，右键单击打开菜单，其中有小部件、[[Refresh now]] 和 [[Quit]]。
+## taskbar | Windows 任务栏和文件资源管理器
+@ windows | Windows 示意图，使用应用真实绘制的图标：文件资源管理器中的健康状况，时钟旁的温度。
+在 Windows 上，最多两块硬盘的温度还会直接显示在任务栏中。在文件资源管理器中，每个驱动器都有对应类型的图片和健康标记。两者都可以在设置中关闭，退出应用后也会消失。
+## gnome | GNOME 面板
+在 GNOME 45 或更高版本上，.deb 和 .rpm 软件包带有面板扩展。它可以显示所有磁盘、温度最高的磁盘或默认磁盘，还可以显示名称和颜色，位置可选面板的左侧、中间或右侧。
+
+# settings | | 所有设置
+@ settings-general | 设置 → 常规。 | m
+| 页面 | 可以设置什么 |
+| [[General]] | 主题、19 种语言、°C 或 °F、登录时启动 |
+| [[Tray icon]] | 是否显示；温度最高的、默认的或所有磁盘 |
+| [[Taskbar]] | 任务栏中的温度（Windows） |
+| [[File Explorer]] | “此电脑”中驱动器上的健康状况（Windows） |
+| [[Floating widget]] | 开关、不透明度、锁定位置、显示的硬盘 |
+| [[Alerts]] | 事件、限值、重复提醒 |
+| [[E-mail]] | 服务器、收件人、每日状态 |
+| [[Temperature limits]] | 硬盘自身的限值，或你为每种类型设置的限值 |
+| [[Disks]] | 名称，以及监测哪些硬盘 |
+| [[Updates]] | 自动检查、立即检查 |
+| [[About]] | 版本和许可证 |
+@ settings-disks | 设置 → 磁盘：名称，以及停止监测某块硬盘的开关。
+
+=== 参考
+# systems | | 各系统支持的功能
+| | Windows | macOS | Linux |
+| 健康、SMART、温度、历史 | ✓ | ✓ | ✓ |
+| 自检 | ✓ | ✓ | ✓ |
+| 实时性能 | ✓ | ✓ | ✓ |
+| 警报、电子邮件、健康报告 | ✓ | ✓ | ✓ |
+| 悬浮小部件、托盘图标 | ✓ | ✓ | ✓ |
+| 表面测试和修复 | ✓ | | ✓ |
+| 基准测试 | ✓ | | ✓ |
+| U 盘和存储卡测试 | ✓ | | ✓ |
+| 安全擦除、锁定的硬盘 | ✓ | | ✓ |
+| RAID | 需要厂商工具 | | ✓ |
+| 任务栏、文件资源管理器 | ✓ | | |
+| GNOME 面板、分区图、btrfs、dg-top | | | ✓ |
+USB 移动硬盘和 SSD 的转接器如果能传递 SMART 数据，就可以使用。大多数都能。
+
+# linux | lin | Linux 与命令行
+```
+sudo dg-top                           # 按磁盘和进程显示实时活动
+journalctl -u disk-guardian -f        # 跟踪服务日志
+sudo disk-guardian --once             # 读取一次所有磁盘，输出原始 JSON
+sudo systemctl restart disk-guardian  # 应用修改后的服务设置
+```
+在 `dg-top` 中，按 <kbd>q</kbd> 退出，按 <kbd>+</kbd> 或 <kbd>-</kbd> 改变刷新频率。
+硬盘页面还有分区图，显示文件系统、加密和挂载点；对于 btrfs，还会显示错误和 scrub 状态。
+## collector | 服务设置
+服务读取 `/etc/diskguardian/collector.conf`：
+| 键 | 默认值 | 含义 |
+| `smart_interval` | 300 | 两次完整读取 SMART 之间的秒数 |
+| `temp_interval` | 3 | 两次读取温度之间的秒数（SSD、NVMe） |
+| `hdd_temp_interval` | 60 | 同上，用于机械硬盘 |
+| `hdd_use_hwmon` | false | 通过内核传感器读取机械硬盘。有些硬盘会因此不再休眠 |
+| `wake_for_first_scan` | true | 唤醒从未被读取过的休眠硬盘 |
+| `request_group` | sudo | 哪个组的成员可以启动测试 |
+| `ignore_devices` | | 服务不处理的硬盘，例如 `sdc sdd` |
+
+# updates | | 更新
+应用在启动时以及每 6 小时检查一次新版本。如果有新版本，会出现横幅，点击 [[Download and install]]，经过一次管理员确认后即可完成。每次更新都会先核对项目签名和校验和。便携版只会通知你，需要自己替换。
+**检查失败？**应用还会尝试镜像，并使用系统代理。如果都不通，请打开 VPN 的系统代理或 TUN 模式，或者从[发布页面](https://github.com/cyruspg/disk-guardian/releases/latest)下载新版本并覆盖安装。设置和历史记录会保留。
+
+# privacy | | 隐私与安全
+- 没有账户、广告和统计。应用只会为检查更新而访问互联网，而且可以关闭。
+- 如果设置了电子邮件警报，邮件会直接发送到你自己的邮件服务器。
+- 监测只读取硬盘。只有当你自己启动相应操作时，才会写入或删除。
+- 只有小型后台服务拥有管理员权限。它把读数放在本地文件中，应用再读取该文件。
+
+# help | | 遇到问题时
+?? 硬盘显示“未知”
+它不提供 SMART 数据。这在虚拟机和部分 USB 转接器上很正常。在 Windows 上，RAID 卡后面的硬盘需要厂商工具，参见 [RAID](#raid)。
+?? 少了一块硬盘
+点击 [[Refresh now]]。然后在 [[Settings]] → [[Disks]] 中查看它是否被关闭。
+?? “收集服务未运行”
+后台服务已停止或从未设置。点击窗口顶部的 [[Install service]]（Linux 上为 [[Start service]]），或重新安装应用。在 Linux 上，`systemctl status disk-guardian` 会说明原因。
+?? 没有表面测试或基准测试按钮
+macOS 上没有这两项功能。基准测试还需要系统能使用的分区，并且不适用于阵列中的单块硬盘。
+?? 无法启动写入测试
+这块硬盘是系统盘、RAID 成员或处于写保护状态。这是有意的设计。请从另一块硬盘启动电脑，或把它接到另一台电脑上。
+?? 它会让我的硬盘无法休眠吗？
+不会。休眠中的硬盘不会被打扰，等它们自行醒来后再读取。只有从未被读取过的硬盘会被唤醒一次。
+?? 评分很好，但电脑很慢
+评分反映的是健康，而不是速度。请运行[基准测试](#benchmark)，并查看可用空间和温度。
+?? 我发现了错误
+请在 [GitHub](https://github.com/cyruspg/disk-guardian/issues) 上告诉我们，并附上硬盘型号和不含序列号的健康报告。
+
+# uninstall | | 卸载
+- **Windows：**设置 → 应用 → Disk Guardian → 卸载。
+- **macOS：**运行下面的命令，然后把应用移到废纸篓。
+- **Linux：**`sudo apt remove disk-guardian`，或使用 `sudo apt purge disk-guardian` 同时删除历史记录和设置。如果安装的是 .rpm，请用包管理器卸载。
+```
+sudo "/Applications/Disk Guardian.app/Contents/MacOS/disk-guardian" --uninstall-service
+```
+
+# words | | 词汇表
+| 词语 | 含义 |
+| SMART | 硬盘对自身状态的记录：错误、使用时间、温度 |
+| 扇区 | 硬盘上最小的单位，512 或 4096 字节 |
+| 重新分配的扇区 | 硬盘已用备用扇区替换的坏扇区 |
+| 等待中的扇区 | 硬盘未能读取、将在下次写入时检查的扇区 |
+| CRC 错误 | 数据在经过数据线时受损 |
+| 缓存 | SSD 中一小块快速区域，新数据先写入这里 |
+| IOPS | 硬盘每秒响应的请求数 |
+| 校验和 | 文件的“指纹”，可以看出文件是否被改动 |

@@ -1,0 +1,565 @@
+<!doctype html>
+<!-- Written by desktop/scripts/build-site.mjs: edit desktop/scripts/site/manual/fa.txt instead -->
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>راهنمای کامل Disk Guardian</title>
+<meta name="description" content="راهنمای تصویری Disk Guardian: امتیاز سلامت، دما، SMART، تست سطح دیسک، بنچمارک، فلش تقلبی، پاک‌سازی امن، RAID، هشدارها و تنظیمات.">
+<link rel="canonical" href="https://cyruspg.github.io/disk-guardian/manual/fa/">
+<link rel="alternate" hreflang="en" href="https://cyruspg.github.io/disk-guardian/manual/">
+<link rel="alternate" hreflang="fa" href="https://cyruspg.github.io/disk-guardian/manual/fa/">
+<link rel="alternate" hreflang="ru" href="https://cyruspg.github.io/disk-guardian/manual/ru/">
+<link rel="alternate" hreflang="zh-CN" href="https://cyruspg.github.io/disk-guardian/manual/zh/">
+<link rel="alternate" hreflang="x-default" href="https://cyruspg.github.io/disk-guardian/manual/">
+<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ECEDEF" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Disk Guardian">
+<meta property="og:title" content="راهنمای کامل Disk Guardian">
+<meta property="og:description" content="راهنمای تصویری Disk Guardian: امتیاز سلامت، دما، SMART، تست سطح دیسک، بنچمارک، فلش تقلبی، پاک‌سازی امن، RAID، هشدارها و تنظیمات.">
+<meta property="og:url" content="https://cyruspg.github.io/disk-guardian/manual/fa/">
+<meta property="og:image" content="https://cyruspg.github.io/disk-guardian/og.png">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preload" href="../../assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/Vazirmatn-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  /* Theme before the first paint: saved choice, else the system's. */
+  (function () {
+    var t;
+    try { t = localStorage.getItem("dg-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/manual.css">
+<script src="../../assets/js/manual.js" defer></script>
+</head>
+<body class="man">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="mark" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#D4F25A"/><rect x="28" y="62" width="200" height="132" rx="30" fill="#0E0E10"/><polyline points="54,121 92,121 110,87 135,155 155,101 171,121 202,121" fill="none" stroke="#D4F25A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="196" cy="164" r="12" fill="#D4F25A"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500"/></g></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/></g></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.500v4.500M12 16.500v.1M10.300 4.500 3.200 17a2 2 0 0 0 1.700 3h14.200a2 2 0 0 0 1.700-3L13.700 4.500a2 2 0 0 0-3.400 0z"/></g></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100"/></g></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700z"/></g></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></g></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.400 3.700 5.200 3.700 8.500S14.500 18.100 12 20.500C9.500 18.100 8.300 15.300 8.300 12S9.500 5.900 12 3.500z"/></g></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></g></symbol>
+<symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.610.070-.610 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.560-1.110-4.560-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.940.360.310.680.920.680 1.850v2.740c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></symbol>
+</svg>
+<a class="skip" href="#text">رفتن به متن</a>
+<header class="top"><div class="nav">
+  <a class="brand" href="../../fa/"><svg aria-hidden="true"><use href="#mark"/></svg><span dir="ltr">Disk Guardian</span></a>
+  <nav class="nav-links" aria-label="Disk Guardian"><a href="../../fa/">صفحه‌ی اصلی</a><a href="../../demo/?lang=fa">نسخه‌ی نمایشی</a></nav>
+  <div class="nav-end">
+    <details class="lang-menu"><summary class="icon-btn" aria-label="زبان"><svg aria-hidden="true"><use href="#i-lang"/></svg></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="./" lang="fa" hreflang="fa" aria-current="true">فارسی</a></li><li><a href="../ru/" lang="ru" hreflang="ru">Русский</a></li><li><a href="../zh/" lang="zh-CN" hreflang="zh-CN">简体中文</a></li></ul></details>
+    <button class="icon-btn theme-toggle" type="button" aria-label="پوسته‌ی روشن یا تیره"><svg aria-hidden="true"><use href="#i-sun"/></svg><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <a class="btn btn-primary btn-sm man-dl" href="../../fa/#download"><svg aria-hidden="true"><use href="#i-down"/></svg><span>دانلود</span></a>
+    <button class="icon-btn man-menu" type="button" aria-controls="contents" aria-expanded="false" aria-label="فهرست"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+  </div>
+</div></header>
+<div class="man-grid">
+<nav class="man-nav" id="contents" aria-label="فهرست">
+<input type="search" id="find" placeholder="جست‌وجو در راهنما" aria-label="جست‌وجو در راهنما" autocomplete="off">
+<p class="man-none" role="status" hidden>چیزی پیدا نشد</p>
+<p>شروع کار</p><ul><li><a href="#what">Disk Guardian چه کار می‌کند</a><ul><li><a href="#tools">همه‌ی امکانات در یک نگاه</a></li></ul></li><li><a href="#install">نصب</a><ul><li><a href="#install-windows">ویندوز</a></li><li><a href="#install-mac">مک</a></li><li><a href="#install-linux">لینوکس</a></li></ul></li><li><a href="#first-start">چند دقیقه‌ی اول</a></li></ul><p>شناخت دیسک‌ها</p><ul><li><a href="#dashboard">داشبورد</a></li><li><a href="#drive">صفحه‌ی هر دیسک</a><ul><li><a href="#drive-menu">منوی ⋯</a></li></ul></li><li><a href="#health">امتیاز سلامت</a><ul><li><a href="#score-rules">چه چیزهایی امتیاز را کم می‌کنند</a></li><li><a href="#other-problems">مشکلات دیگر</a></li><li><a href="#ssd-life">عمر SSD</a></li></ul></li><li><a href="#temperature">دما</a></li><li><a href="#smart">SMART و تاریخچه</a><ul><li><a href="#history">تاریخچه</a></li></ul></li><li><a href="#performance">کارایی لحظه‌ای</a></li><li><a href="#information">مشخصات</a></li></ul><p>تست و تعمیر</p><ul><li><a href="#self-tests">خودآزمایی</a></li><li><a href="#surface">تست سطح دیسک</a><ul><li><a href="#surface-modes">هفت نوع تست</a></li><li><a href="#surface-config">گزینه‌ها</a></li><li><a href="#surface-view">نمای بلوک‌ها</a></li><li><a href="#repair">تعمیر سکتورهای خراب</a></li></ul></li><li><a href="#benchmark">بنچمارک</a><ul><li><a href="#sustained">نوشتن طولانی</a></li></ul></li><li><a href="#flash">فلش و کارت حافظه</a><ul><li><a href="#fake">آیا فلش تقلبی است؟</a></li></ul></li></ul><p>پاک‌سازی، قفل، RAID</p><ul><li><a href="#erase">پاک‌سازی دیسک</a></li><li><a href="#unlock">درایوهای قفل‌شده</a></li><li><a href="#raid">RAID</a></li><li><a href="#report">گزارش سلامت</a></li></ul><p>استفاده‌ی روزمره</p><ul><li><a href="#alerts">هشدارها</a><ul><li><a href="#email">ایمیل</a></li></ul></li><li><a href="#desktop">روی دسکتاپ شما</a><ul><li><a href="#widget">ویجت شناور</a></li><li><a href="#tray">آیکون کنار ساعت و نوار منو</a></li><li><a href="#taskbar">نوار وظیفه و فایل اکسپلورر ویندوز</a></li><li><a href="#gnome">پنل GNOME</a></li></ul></li><li><a href="#settings">همه‌ی تنظیمات</a></li></ul><p>مرجع</p><ul><li><a href="#systems">چه چیزی کجا کار می‌کند</a></li><li><a href="#linux">لینوکس و خط فرمان</a><ul><li><a href="#collector">تنظیمات سرویس</a></li></ul></li><li><a href="#updates">به‌روزرسانی</a></li><li><a href="#privacy">حریم خصوصی و امنیت</a></li><li><a href="#help">وقتی چیزی درست کار نمی‌کند</a></li><li><a href="#uninstall">حذف برنامه</a></li><li><a href="#words">واژه‌ها</a></li></ul>
+</nav>
+<main id="text">
+<header class="man-head"><h1>راهنمای کامل</h1><p>هر کاری که Disk Guardian می‌کند، با عکس همه‌ی صفحه‌ها. برای نسخه‌ی ۱.۱۰.</p></header>
+<section class="ch" id="what" aria-labelledby="what-t">
+<h2 id="what-t">Disk Guardian چه کار می‌کند<a class="self" href="#what" aria-label="پیوند به این بخش: Disk Guardian چه کار می‌کند">#</a></h2>
+<p>دیسک‌ها به‌ندرت بی‌خبر خراب می‌شوند. سکتورهای خراب، بالا رفتن شمارنده‌ی خطاها و فرسوده شدن حافظه‌ی فلش معمولاً هفته‌ها پیش از خرابی در اطلاعات خود دیسک (SMART) دیده می‌شوند. Disk Guardian این اطلاعات را از همه‌ی دیسک‌های کامپیوتر شما می‌خواند، آن را به یک امتیاز از ۰ تا ۱۰۰ تبدیل می‌کند و هر وقت چیزی تغییر کند خبر می‌دهد.</p>
+<p>برنامه رایگان و متن‌باز (GPL-3.0) است و روی ویندوز ۱۰ و ۱۱، مک ۱۰.۱۵ به بالا و لینوکس اجرا می‌شود.</p>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: داشبورد: همه‌ی دیسک‌ها با امتیاز و دما در یک صفحه."><img class="only-dark" src="../img/fa/dashboard-dark.webp" width="1860" height="834" alt="داشبورد: همه‌ی دیسک‌ها با امتیاز و دما در یک صفحه." decoding="async"><img class="only-light" src="../img/fa/dashboard-light.webp" width="1860" height="834" alt="داشبورد: همه‌ی دیسک‌ها با امتیاز و دما در یک صفحه." decoding="async"></button><figcaption>داشبورد: همه‌ی دیسک‌ها با امتیاز و دما در یک صفحه.</figcaption></figure>
+<section class="sub-ch" id="tools" aria-labelledby="tools-t">
+<h3 id="tools-t">همه‌ی امکانات در یک نگاه<a class="self" href="#tools" aria-label="پیوند به این بخش: همه‌ی امکانات در یک نگاه">#</a></h3>
+<div class="tbl" tabindex="0" role="region" aria-label="چه می‌خواهید"><table><thead><tr><th scope="col">چه می‌خواهید</th><th scope="col">کجاست</th></tr></thead><tbody>
+<tr><th scope="row">ببینید دیسک سالم است یا نه</th><td><a href="#dashboard">داشبورد</a>، <a href="#health">امتیاز سلامت</a></td></tr>
+<tr><th scope="row">دما را زیر نظر بگیرید</th><td><a href="#temperature">دما</a>، <a href="#desktop">ویجت و آیکون کنار ساعت</a></td></tr>
+<tr><th scope="row">مقدارهای خام SMART و تغییرشان را ببینید</th><td><a href="#smart">SMART و تاریخچه</a></td></tr>
+<tr><th scope="row">بدانید SSD تا کی دوام می‌آورد</th><td><a href="#ssd-life">عمر SSD</a></td></tr>
+<tr><th scope="row">دیسک را تست کنید</th><td><a href="#self-tests">خودآزمایی</a>، <a href="#surface">تست سطح دیسک</a></td></tr>
+<tr><th scope="row">سکتورهای خراب را تعمیر کنید</th><td><a href="#repair">تعمیر سکتورهای خراب</a></td></tr>
+<tr><th scope="row">سرعت را اندازه بگیرید</th><td><a href="#benchmark">بنچمارک</a>، <a href="#performance">کارایی لحظه‌ای</a></td></tr>
+<tr><th scope="row">فلش یا کارت حافظه‌ی تقلبی را پیدا کنید</th><td><a href="#flash">فلش و کارت حافظه</a></td></tr>
+<tr><th scope="row">دیسک را پیش از فروش پاک کنید</th><td><a href="#erase">پاک‌سازی</a></td></tr>
+<tr><th scope="row">درایو قفل‌شده را دوباره قابل استفاده کنید</th><td><a href="#unlock">درایوهای قفل‌شده</a></td></tr>
+<tr><th scope="row">دیسک‌های پشت کارت RAID را ببینید</th><td><a href="#raid">RAID</a></td></tr>
+<tr><th scope="row">با اعلان، صدا یا ایمیل باخبر شوید</th><td><a href="#alerts">هشدارها</a></td></tr>
+<tr><th scope="row">وضعیت دیسک را به خریدار یا فروشگاه نشان دهید</th><td><a href="#report">گزارش سلامت</a></td></tr>
+</tbody></table></div>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>دیسک‌های این عکس‌ها نمونه‌اند و از <a href="../../demo/?lang=fa">نسخه‌ی نمایشی برنامه</a> گرفته شده‌اند. نام‌ها، عددها و مشکلات واقعی نیستند.</span></p>
+</section>
+</section>
+
+<section class="ch" id="install" aria-labelledby="install-t">
+<h2 id="install-t">نصب<a class="self" href="#install" aria-label="پیوند به این بخش: نصب">#</a></h2>
+<p>همه‌ی فایل‌ها در <a href="https://github.com/cyruspg/disk-guardian/releases/latest">صفحه‌ی انتشارها</a> هستند. برای استفاده‌ی روزمره نصب‌کننده را بگیرید: سرویس پس‌زمینه را راه می‌اندازد و خودش را به‌روز نگه می‌دارد.</p>
+<section class="sub-ch" id="install-windows" aria-labelledby="install-windows-t">
+<h3 id="install-windows-t">ویندوز<a class="self" href="#install-windows" aria-label="پیوند به این بخش: ویندوز">#</a></h3>
+<ol><li>نصب‌کننده‌ی مناسب را بگیرید: <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe">x64</a> برای تقریباً همه‌ی کامپیوترها، <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe">ARM64</a> برای لپ‌تاپ‌های Snapdragon و <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe">x86</a> برای ویندوزهای قدیمی ۳۲ بیتی.</li>
+<li>اجرایش کنید. برنامه هنوز امضای دیجیتال ندارد، پس شاید SmartScreen یک بار بپرسد: <b>More info</b> و بعد <b>Run anyway</b> را بزنید.</li>
+<li>درخواست دسترسی مدیر را تأیید کنید. این دسترسی فقط به سرویس کوچک پس‌زمینه داده می‌شود و خود برنامه با کاربر عادی اجرا می‌شود.</li></ol>
+<p>نسخه‌ی پرتابل هم هست (<a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip">x64</a>، <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip">ARM64</a>، <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip">x86</a>). از هر پوشه یا فلشی اجرا می‌شود، ولی خودش را به‌روز نمی‌کند.</p>
+</section>
+<section class="sub-ch" id="install-mac" aria-labelledby="install-mac-t">
+<h3 id="install-mac-t">مک<a class="self" href="#install-mac" aria-label="پیوند به این بخش: مک">#</a></h3>
+<ol><li>فایل dmg را برای <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg">Apple silicon</a> (M1 و جدیدتر) یا <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg">اینتل</a> بگیرید، بازش کنید و Disk Guardian را به پوشه‌ی Applications بکشید.</li>
+<li>بار اول روی برنامه راست‌کلیک کنید و <b>Open</b> را بزنید. اگر باز هم اجازه نداد، به <b>System Settings → Privacy &amp; Security → Open Anyway</b> بروید.</li>
+<li>یک بار <b class="ui">نصب سرویس</b> را بزنید تا سرویسی که دیسک‌ها را می‌خواند راه بیفتد.</li></ol>
+</section>
+<section class="sub-ch" id="install-linux" aria-labelledby="install-linux-t">
+<h3 id="install-linux-t">لینوکس<a class="self" href="#install-linux" aria-label="پیوند به این بخش: لینوکس">#</a></h3>
+<p>یک دستور برنامه را نصب یا به‌روز می‌کند. بسته‌ی مناسب سیستم شما را انتخاب می‌کند، با هش آن می‌سنجد و نصب می‌کند:</p>
+<div class="code" dir="ltr"><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash</code></pre></div>
+<p>یا خودتان بسته را بگیرید: <b>deb</b> برای دبیان، اوبونتو و مینت، <b>rpm</b> برای فدورا و اوپن‌سوزه و <b>AppImage</b> برای بقیه. برای AppImage اول <code dir="ltr">smartmontools</code> را با مدیر بسته‌ی سیستم نصب کنید و بعد در برنامه <b class="ui">اجرای سرویس</b> را بزنید.</p>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>در GNOME بعد از نصب یک بار خارج و دوباره وارد شوید تا افزونه‌ی پنل، دماها را بالای صفحه نشان دهد.</span></p>
+</section>
+</section>
+
+<section class="ch" id="first-start" aria-labelledby="first-start-t">
+<h2 id="first-start-t">چند دقیقه‌ی اول<a class="self" href="#first-start" aria-label="پیوند به این بخش: چند دقیقه‌ی اول">#</a></h2>
+<ol><li><b>دیسک‌ها در چند ثانیه پیدا می‌شوند.</b> سرویس پس‌زمینه همه را یک بار می‌خواند. هارد خواب بیدار نمی‌شود، مگر آن‌که تا حالا هیچ‌وقت خوانده نشده باشد.</li>
+<li><b>به رنگ‌ها نگاه کنید.</b> سبز یعنی خوب، نارنجی یعنی بررسی کنید و قرمز یعنی همین حالا نسخه‌ی پشتیبان بگیرید.</li>
+<li><b>پنجره را ببندید.</b> برنامه کنار ساعت می‌ماند و به کارش ادامه می‌دهد. برای بستن کامل، در منوی آیکون کنار ساعت <b class="ui">خروج</b> را بزنید. در لینوکس این آیکون در ابتدا خاموش است: آن را یا ویجت شناور را در تنظیمات روشن کنید، وگرنه با بستن پنجره برنامه هم بسته می‌شود.</li>
+<li><b>آنچه می‌خواهید روشن کنید.</b> در <b class="ui">تنظیمات</b> می‌توانید اجرا هنگام ورود و ویجت شناور را روشن کنید و بگویید چه چیزی هشدار بدهد.</li></ol>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>هشدارها فقط وقتی می‌رسند که برنامه در حال اجرا باشد. اگر رویشان حساب می‌کنید، <b class="ui">اجرا هنگام ورود به سیستم</b> را در <b class="ui">تنظیمات</b> ← <b class="ui">عمومی</b> روشن کنید. این گزینه در ابتدا خاموش است.</span></p>
+</section>
+
+<section class="ch" id="dashboard" aria-labelledby="dashboard-t">
+<h2 id="dashboard-t">داشبورد<a class="self" href="#dashboard" aria-label="پیوند به این بخش: داشبورد">#</a></h2>
+<p>داشبورد به یک پرسش جواب می‌دهد: همه‌چیز مرتب است؟ بالای صفحه تعداد دیسک‌ها در هر وضعیت آمده. پایین‌تر برای هر دیسک یک کارت هست، از بدترین به بهترین، با امتیاز، وضعیت و دما. روی کارت بزنید تا صفحه‌ی آن دیسک باز شود.</p>
+<ul><li>فیلترها فقط یک نوع دیسک را نشان می‌دهند: NVMe، هارد، SSD یا فلش.</li>
+<li><b class="ui">دما</b> هر دیسک را با محدوده‌ی هشدار خودش می‌سنجد؛ خط کوچک روی هر نوار همان محدوده است.</li>
+<li><b class="ui">ساعت کارکرد در روز</b> نشان می‌دهد هر دیسک در ۱۴ روز گذشته چقدر روشن بوده.</li>
+<li><b class="ui">نوشتن در روز</b> حجم نوشته‌شده در ۷ روز گذشته را نشان می‌دهد.</li>
+<li><b class="ui">تست کوتاه همه‌ی دیسک‌ها</b> روی هر دیسکی که پشتیبانی کند یک خودآزمایی دودقیقه‌ای شروع می‌کند.</li></ul>
+<p>دکمه‌های گرد نوار بالا همه‌ی دیسک‌ها را دوباره می‌خوانند (با <kbd>F5</kbd> یا <kbd>Ctrl</kbd>+<kbd>R</kbd> هم می‌شود)، پوسته را روشن یا تیره می‌کنند و تنظیمات را باز می‌کنند.</p>
+</section>
+
+<section class="ch" id="drive" aria-labelledby="drive-t">
+<h2 id="drive-t">صفحه‌ی هر دیسک<a class="self" href="#drive" aria-label="پیوند به این بخش: صفحه‌ی هر دیسک">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: صفحه‌ی یک دیسک: بالا ابزارها، زیرش صفحه‌های جزئیات. بقیه‌ی دیسک‌ها در فهرست کناری می‌مانند."><img class="only-dark" src="../img/fa/drive-dark.webp" width="1860" height="1428" alt="صفحه‌ی یک دیسک: بالا ابزارها، زیرش صفحه‌های جزئیات. بقیه‌ی دیسک‌ها در فهرست کناری می‌مانند." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/drive-light.webp" width="1860" height="1428" alt="صفحه‌ی یک دیسک: بالا ابزارها، زیرش صفحه‌های جزئیات. بقیه‌ی دیسک‌ها در فهرست کناری می‌مانند." loading="lazy" decoding="async"></button><figcaption>صفحه‌ی یک دیسک: بالا ابزارها، زیرش صفحه‌های جزئیات. بقیه‌ی دیسک‌ها در فهرست کناری می‌مانند.</figcaption></figure>
+<p>دکمه‌های بزرگ ابزارهایی‌اند که کاری روی دیسک انجام می‌دهند. ردیف پایینی فقط اطلاعات نشان می‌دهد. هر دیسک فقط ابزارهایی را دارد که به کارش می‌آید:</p>
+<div class="tbl" tabindex="0" role="region" aria-label="دکمه"><table><thead><tr><th scope="col">دکمه</th><th scope="col">برای کدام دیسک</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">تست سلامت</b> (برای فلش: <b class="ui">آزمایش‌ها</b>)</th><td>دیسک‌های دارای SMART، فلش و کارت حافظه</td></tr>
+<tr><th scope="row"><b class="ui">تست سطح دیسک</b></th><td>همه‌ی درایوها در ویندوز و لینوکس</td></tr>
+<tr><th scope="row"><b class="ui">بنچمارک</b></th><td>درایوی که پارتیشن قابل استفاده دارد، در ویندوز و لینوکس</td></tr>
+<tr><th scope="row"><b class="ui">پاک‌سازی</b></th><td>درایوی که پاک کردنش مجاز است. روی درایو سیستم خاکستری است</td></tr>
+<tr><th scope="row"><b class="ui">رفع قفل</b></th><td>فقط درایوی که قفلی روی آن پیدا شده</td></tr>
+</tbody></table></div>
+<p>نقطه روی دکمه یعنی آنجا تستی در حال اجراست. هر درایو در هر لحظه یک تست را اجرا می‌کند.</p>
+<section class="sub-ch" id="drive-menu" aria-labelledby="drive-menu-t">
+<h3 id="drive-menu-t">منوی ⋯<a class="self" href="#drive-menu" aria-label="پیوند به این بخش: منوی ⋯">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: منوی بالای صفحه‌ی هر دیسک."><img class="only-dark" src="../img/fa/drive-menu-dark.webp" width="1500" height="495" alt="منوی بالای صفحه‌ی هر دیسک." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/drive-menu-light.webp" width="1500" height="495" alt="منوی بالای صفحه‌ی هر دیسک." loading="lazy" decoding="async"></button><figcaption>منوی بالای صفحه‌ی هر دیسک.</figcaption></figure>
+<ul><li><b class="ui">انتخاب به‌عنوان دیسک پیش‌فرض</b>: این دیسک در ویجت و نوار وظیفه اول نشان داده می‌شود. ویجت شناور را هم روشن می‌کند.</li>
+<li><b class="ui">گزارش سلامت</b>: وضعیت دیسک را به‌صورت PDF یا تصویر ذخیره می‌کند؛ <a href="#report">گزارش سلامت</a> را ببینید.</li>
+<li><b class="ui">نام نمایشی</b>: به‌جای شماره‌ی مدل، نامی مثل «عکس‌ها» بگذارید.</li></ul>
+</section>
+</section>
+
+<section class="ch" id="health" aria-labelledby="health-t">
+<h2 id="health-t">امتیاز سلامت<a class="self" href="#health" aria-label="پیوند به این بخش: امتیاز سلامت">#</a></h2>
+<figure class="m"><button class="zoom" type="button" aria-label="بزرگ کردن عکس: دیسکی که باید عوض شود. هر دلیل با زبان ساده نوشته شده."><img class="only-dark" src="../img/fa/health-dark.webp" width="805" height="669" alt="دیسکی که باید عوض شود. هر دلیل با زبان ساده نوشته شده." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/health-light.webp" width="805" height="669" alt="دیسکی که باید عوض شود. هر دلیل با زبان ساده نوشته شده." loading="lazy" decoding="async"></button><figcaption>دیسکی که باید عوض شود. هر دلیل با زبان ساده نوشته شده.</figcaption></figure>
+<p>امتیاز از ۱۰۰ شروع می‌شود. هر مشکلی که خود دیسک گزارش کند از آن کم می‌کند و برنامه می‌گوید کدام مشکل. رنگ کنارش نتیجه‌گیری برنامه است:</p>
+<div class="tbl" tabindex="0" role="region" aria-label="وضعیت"><table><thead><tr><th scope="col">وضعیت</th><th scope="col">یعنی چه</th><th scope="col">چه کنید</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">سالم</b></th><td>چیز نگران‌کننده‌ای گزارش نشده</td><td>هیچ</td></tr>
+<tr><th scope="row"><b class="ui">هشدار</b></th><td>چیزی شروع شده: چند سکتور خراب، یا SSD نزدیک به پایان عمر</td><td>نسخه‌ی پشتیبان بگیرید و ببینید عددها بالا می‌روند یا نه</td></tr>
+<tr><th scope="row"><b class="ui">بحرانی</b></th><td>دیسک در حال خرابی است یا بخشی از داده دیگر خوانده نمی‌شود</td><td>همین حالا پشتیبان بگیرید و دیسک را عوض کنید. امتیاز حداکثر ۳۰ است</td></tr>
+<tr><th scope="row"><b class="ui">نامشخص</b></th><td>دیسک اطلاعات SMART نمی‌دهد</td><td>در ماشین مجازی و بعضی مبدل‌های USB معمول است</td></tr>
+</tbody></table></div>
+<section class="sub-ch" id="score-rules" aria-labelledby="score-rules-t">
+<h3 id="score-rules-t">چه چیزهایی امتیاز را کم می‌کنند<a class="self" href="#score-rules" aria-label="پیوند به این بخش: چه چیزهایی امتیاز را کم می‌کنند">#</a></h3>
+<div class="tbl" tabindex="0" role="region" aria-label="مشکل"><table><thead><tr><th scope="col">مشکل</th><th scope="col">امتیاز</th></tr></thead><tbody>
+<tr><th scope="row">خود دیسک در بررسی SMART رد شده</th><td>۱۰۰−</td></tr>
+<tr><th scope="row">یکی از مقدارهای SMART الان زیر حد سازنده است / قبلاً بوده</th><td>۴۰− / ۱۰−</td></tr>
+<tr><th scope="row">سکتورهای جایگزین‌شده</th><td>۱۰− تا ۴۰−، از ۱۰۰ سکتور بحرانی</td></tr>
+<tr><th scope="row">سکتورهای در انتظار یا غیرقابل اصلاح</th><td>۱۵− تا ۴۵−، از ۱۰ سکتور بحرانی</td></tr>
+<tr><th scope="row">خطاهایی که اصلاح نشده‌اند</th><td>۱۰− تا ۳۰−</td></tr>
+<tr><th scope="row">NVMe: هشدار بحرانی / تمام شدن حافظه‌ی یدکی / خطاهای رسانه</th><td>۵۰− / ۴۰− / ۱۰− تا ۴۰−</td></tr>
+<tr><th scope="row">آخرین خودآزمایی رد شده</th><td>۴۰−، بحرانی</td></tr>
+<tr><th scope="row">تست سطح: بخش غیرقابل‌خواندن / سکتور تعمیرشده</th><td>۵۰−، بحرانی / ۱۰− تا تست خواندن بعدیِ بدون خطا</td></tr>
+<tr><th scope="row">فرسودگی SSD</th><td>امتیاز هیچ‌وقت از عمر باقی‌مانده بیشتر نمی‌شود</td></tr>
+</tbody></table></div>
+</section>
+<section class="sub-ch" id="other-problems" aria-labelledby="other-problems-t">
+<h3 id="other-problems-t">مشکلات دیگر<a class="self" href="#other-problems" aria-label="پیوند به این بخش: مشکلات دیگر">#</a></h3>
+<p>کابل خراب، خطاهای گزارش سیستم، فایل‌سیستم آسیب‌دیده یا گرما در بخش <b class="ui">مشکلات دیگر</b> می‌آیند. امتیاز را کم نمی‌کنند، چون شاید خود دیسک سالم باشد. مثلاً خطای CRC معمولاً یعنی کابل یا درگاه خراب است.</p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>امتیاز خوب تضمین نیست. کنترلر دیسک ممکن است بی هیچ نشانه‌ای ناگهان از کار بیفتد. از هر چه برایتان مهم است نسخه‌ی پشتیبان داشته باشید.</span></p>
+</section>
+<section class="sub-ch" id="ssd-life" aria-labelledby="ssd-life-t">
+<h3 id="ssd-life-t">عمر SSD<a class="self" href="#ssd-life" aria-label="پیوند به این بخش: عمر SSD">#</a></h3>
+<figure class="s"><button class="zoom" type="button" aria-label="بزرگ کردن عکس: عمر باقی‌مانده، با تخمین زمان و حجم داده."><img class="only-dark" src="../img/fa/life-dark.webp" width="394" height="401" alt="عمر باقی‌مانده، با تخمین زمان و حجم داده." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/life-light.webp" width="394" height="401" alt="عمر باقی‌مانده، با تخمین زمان و حجم داده." loading="lazy" decoding="async"></button><figcaption>عمر باقی‌مانده، با تخمین زمان و حجم داده.</figcaption></figure>
+<p>حافظه‌ی فلش با نوشتن فرسوده می‌شود. حلقه نشان می‌دهد چقدر از عمرش مانده. <b class="ui">زمان تقریبی باقی‌مانده</b> و <b class="ui">هنوز قابل نوشتن</b> از روی استفاده‌ی خود شما حساب می‌شوند، پس اول به حدود یک هفته اطلاعات نیاز دارند. این عددها فقط درباره‌ی فرسودگی‌اند.</p>
+</section>
+</section>
+
+<section class="ch" id="temperature" aria-labelledby="temperature-t">
+<h2 id="temperature-t">دما<a class="self" href="#temperature" aria-label="پیوند به این بخش: دما">#</a></h2>
+<figure class="m"><button class="zoom" type="button" aria-label="بزرگ کردن عکس: ۲۴ ساعت گذشته، کمترین و بیشترین دما و محدوده‌های همین دیسک."><img class="only-dark" src="../img/fa/temperature-dark.webp" width="969" height="544" alt="۲۴ ساعت گذشته، کمترین و بیشترین دما و محدوده‌های همین دیسک." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/temperature-light.webp" width="969" height="544" alt="۲۴ ساعت گذشته، کمترین و بیشترین دما و محدوده‌های همین دیسک." loading="lazy" decoding="async"></button><figcaption>۲۴ ساعت گذشته، کمترین و بیشترین دما و محدوده‌های همین دیسک.</figcaption></figure>
+<p>دمای SSD و NVMe هر چند ثانیه خوانده می‌شود. هاردها کمتر خوانده می‌شوند و هاردِ خواب هیچ‌وقت برای این کار بیدار نمی‌شود. نوار پایین نشان می‌دهد محدوده‌ی هشدار و بحرانی از کجا شروع می‌شود.</p>
+<p>این محدوده‌ها را اگر خود دیسک اعلام کند، از خودش می‌گیریم. برای بقیه، برنامه از محدوده‌ی نوع دیسک استفاده می‌کند:</p>
+<div class="tbl" tabindex="0" role="region" aria-label="نوع"><table><thead><tr><th scope="col">نوع</th><th scope="col">هشدار</th><th scope="col">بحرانی</th></tr></thead><tbody>
+<tr><th scope="row">هارد (HDD)</th><td>۵۰ درجه</td><td>۵۸ درجه</td></tr>
+<tr><th scope="row">SSD</th><td>۶۰ درجه</td><td>۷۰ درجه</td></tr>
+<tr><th scope="row">NVMe</th><td>۶۵ درجه</td><td>۷۸ درجه</td></tr>
+</tbody></table></div>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: تنظیمات ← محدوده‌های دما: محدوده‌ی هر نوع را عوض کنید و ببینید برای هر دیسک کدام به کار می‌رود."><img class="only-dark" src="../img/fa/settings-temps-dark.webp" width="1350" height="930" alt="تنظیمات ← محدوده‌های دما: محدوده‌ی هر نوع را عوض کنید و ببینید برای هر دیسک کدام به کار می‌رود." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/settings-temps-light.webp" width="1350" height="930" alt="تنظیمات ← محدوده‌های دما: محدوده‌ی هر نوع را عوض کنید و ببینید برای هر دیسک کدام به کار می‌رود." loading="lazy" decoding="async"></button><figcaption>تنظیمات ← محدوده‌های دما: محدوده‌ی هر نوع را عوض کنید و ببینید برای هر دیسک کدام به کار می‌رود.</figcaption></figure>
+<p>اگر دیسکی زیاد به محدوده‌ی هشدار می‌رسد: گرد و خاک را پاک کنید، راه هوا را باز کنید، هاردها را از هم فاصله دهید یا روی SSD نوع NVMe هیت‌سینک بگذارید.</p>
+</section>
+
+<section class="ch" id="smart" aria-labelledby="smart-t">
+<h2 id="smart-t">SMART و تاریخچه<a class="self" href="#smart" aria-label="پیوند به این بخش: SMART و تاریخچه">#</a></h2>
+<p>صفحه‌ی <b class="ui">SMART</b> برای کسانی است که عددها را می‌خواهند. هر مقداری که دیسک گزارش می‌دهد اینجاست: جدول ویژگی‌ها برای دیسک‌های ساتا، گزارش سلامت برای NVMe یا شمارنده‌های خطا برای SAS. فلش‌ها SMART ندارند و این صفحه را هم ندارند.</p>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: جدول ویژگی‌ها. ردیف‌های رنگی دلیل امتیاز پایین این دیسک‌اند."><img class="only-dark" src="../img/fa/smart-dark.webp" width="1098" height="1028" alt="جدول ویژگی‌ها. ردیف‌های رنگی دلیل امتیاز پایین این دیسک‌اند." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/smart-light.webp" width="1098" height="1028" alt="جدول ویژگی‌ها. ردیف‌های رنگی دلیل امتیاز پایین این دیسک‌اند." loading="lazy" decoding="async"></button><figcaption>جدول ویژگی‌ها. ردیف‌های رنگی دلیل امتیاز پایین این دیسک‌اند.</figcaption></figure>
+<div class="tbl" tabindex="0" role="region" aria-label="ستون"><table><thead><tr><th scope="col">ستون</th><th scope="col">معنی</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">مقدار</b></th><td>نمره‌ای که خود دیسک به این ویژگی می‌دهد. بیشتر بهتر است</td></tr>
+<tr><th scope="row"><b class="ui">بدترین</b></th><td>کمترین نمره تا امروز</td></tr>
+<tr><th scope="row"><b class="ui">آستانه</b></th><td>پایین‌تر از این، سازنده دیسک را خراب می‌داند. همان خط سفید روی نوار</td></tr>
+<tr><th scope="row"><b class="ui">خام</b></th><td>عدد واقعی، مثلاً ۹۶ سکتور جایگزین‌شده</td></tr>
+<tr><th scope="row"><b class="ui">وضعیت</b></th><td>نظر برنامه: خوب، مراقبت، در حال خرابی یا اطلاعات</td></tr>
+</tbody></table></div>
+<p>خوب است بدانید: <b>۵</b> (سکتورهای جایگزین‌شده)، <b>۱۹۷</b> (در انتظار)، <b>۱۹۸</b> (غیرقابل اصلاح) و <b>۱۸۷</b> (خطاهای گزارش‌شده) بهترین نشانه‌های زودهنگام‌اند. <b>۱۹۹</b> (CRC) به کابل اشاره می‌کند.</p>
+<section class="sub-ch" id="history" aria-labelledby="history-t">
+<h3 id="history-t">تاریخچه<a class="self" href="#history" aria-label="پیوند به این بخش: تاریخچه">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: یک سال از عمر دیسکی رو به خرابی: امتیاز، مدت‌ها پیش از پایان، پله‌پله پایین می‌آید."><img class="only-dark" src="../img/fa/history-dark.webp" width="1098" height="687" alt="یک سال از عمر دیسکی رو به خرابی: امتیاز، مدت‌ها پیش از پایان، پله‌پله پایین می‌آید." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/history-light.webp" width="1098" height="687" alt="یک سال از عمر دیسکی رو به خرابی: امتیاز، مدت‌ها پیش از پایان، پله‌پله پایین می‌آید." loading="lazy" decoding="async"></button><figcaption>یک سال از عمر دیسکی رو به خرابی: امتیاز، مدت‌ها پیش از پایان، پله‌پله پایین می‌آید.</figcaption></figure>
+<p>برنامه روزی یک بار، و هر وقت شمارنده‌ی خطایی تغییر کند، وضعیت را ثبت می‌کند. بازه‌ی ۳۰ روز، یک سال یا همه را انتخاب کنید و بگویید چه رسم شود: امتیاز سلامت، عمر SSD، دما، داده‌ی نوشته‌شده، ساعت کارکرد یا خطاها. <b class="ui">چه چیزی تغییر کرد</b> هر خطای جدید را با تاریخش نشان می‌دهد. نمودارها وقتی می‌آیند که دو روز برای مقایسه باشد.</p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>عددِ ثابت خیلی بهتر از عددِ رو به افزایش است. دیسکی که سه سال است ۸ سکتور جایگزین‌شده دارد، حالش بهتر از دیسکی است که هفته‌ی پیش ۸ سکتور اولش خراب شده.</span></p>
+</section>
+</section>
+
+<section class="ch" id="performance" aria-labelledby="performance-t">
+<h2 id="performance-t">کارایی لحظه‌ای<a class="self" href="#performance" aria-label="پیوند به این بخش: کارایی لحظه‌ای">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: سرعت انتقال و فعالیت دیسک، ثانیه به ثانیه."><img class="only-dark" src="../img/fa/performance-dark.webp" width="1470" height="1500" alt="سرعت انتقال و فعالیت دیسک، ثانیه به ثانیه." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/performance-light.webp" width="1470" height="1500" alt="سرعت انتقال و فعالیت دیسک، ثانیه به ثانیه." loading="lazy" decoding="async"></button><figcaption>سرعت انتقال و فعالیت دیسک، ثانیه به ثانیه.</figcaption></figure>
+<p><b class="ui">کارایی</b> نشان می‌دهد دیسک همین حالا چه می‌کند: سرعت خواندن و نوشتن و این‌که چقدر مشغول است. بالای نمودارها مجموع، میانگین و بیشترین سرعت آمده. این صفحه فقط تماشا می‌کند؛ برای این‌که بدانید دیسک چه توانی دارد از <a href="#benchmark">بنچمارک</a> استفاده کنید.</p>
+</section>
+
+<section class="ch" id="information" aria-labelledby="information-t">
+<h2 id="information-t">مشخصات<a class="self" href="#information" aria-label="پیوند به این بخش: مشخصات">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: مدل، فریم‌ور، نوع اتصال و پارتیشن‌ها."><img class="only-dark" src="../img/fa/information-dark.webp" width="1470" height="1230" alt="مدل، فریم‌ور، نوع اتصال و پارتیشن‌ها." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/information-light.webp" width="1470" height="1230" alt="مدل، فریم‌ور، نوع اتصال و پارتیشن‌ها." loading="lazy" decoding="async"></button><figcaption>مدل، فریم‌ور، نوع اتصال و پارتیشن‌ها.</figcaption></figure>
+<p><b class="ui">مشخصات</b> مدل، شماره‌ی سریال، فریم‌ور، ظرفیت، رابط و قابلیت‌های دیسک را نشان می‌دهد. <b class="ui">بیشترین سرعت انتقال ممکن</b> را با <b class="ui">سرعت انتقال فعلی</b> مقایسه کنید: اگر دومی کمتر است، دیسک به اسلات یا درگاهی کندتر از توانش وصل شده.</p>
+</section>
+
+<section class="ch" id="self-tests" aria-labelledby="self-tests-t">
+<h2 id="self-tests-t">خودآزمایی<a class="self" href="#self-tests" aria-label="پیوند به این بخش: خودآزمایی">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: یک تست کامل در حال اجرا. در این مدت می‌توانید به کارتان برسید."><img class="only-dark" src="../img/fa/self-test-dark.webp" width="1470" height="1140" alt="یک تست کامل در حال اجرا. در این مدت می‌توانید به کارتان برسید." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/self-test-light.webp" width="1470" height="1140" alt="یک تست کامل در حال اجرا. در این مدت می‌توانید به کارتان برسید." loading="lazy" decoding="async"></button><figcaption>یک تست کامل در حال اجرا. در این مدت می‌توانید به کارتان برسید.</figcaption></figure>
+<p>هر دیسکی که SMART دارد می‌تواند خودش را تست کند. برنامه فقط تست را شروع می‌کند و نتیجه را می‌خواند؛ به فایل‌های شما دست زده نمی‌شود.</p>
+<ul><li><b class="ui">اجرای تست کوتاه</b>: حدود ۲ دقیقه. برای بررسی منظم خوب است.</li>
+<li><b class="ui">اجرای تست کامل</b>: همه‌ی سطح دیسک را بررسی می‌کند و روی هارد بزرگ چندین ساعت طول می‌کشد.</li></ul>
+<p>در طول تست می‌توانید از دیسک استفاده کنید و <b class="ui">توقف تست</b> هر لحظه متوقفش می‌کند. نتایج قبلی پایین صفحه در تاریخچه‌ی تست‌ها هستند. اگر تستی رد شود، دیسک بحرانی حساب می‌شود.</p>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>خودآزمایی را نمی‌شود برای کل یک آرایه‌ی RAID یا برای دیسک‌هایی که با ابزار ssacli شرکت HPE خوانده می‌شوند شروع کرد.</span></p>
+</section>
+
+<section class="ch" id="surface" aria-labelledby="surface-t">
+<h2 id="surface-t">تست سطح دیسک<a class="self" href="#surface" aria-label="پیوند به این بخش: تست سطح دیسک">#</a></h2>
+<ul class="only-on"><li>ویندوز</li><li>لینوکس</li></ul>
+<p>تست سطح، دیسک را بلوک به بلوک بررسی می‌کند. جاهایی را که کندند یا خوانده نمی‌شوند پیدا می‌کند و بعضی از حالت‌هایش آن‌ها را تعمیر هم می‌کنند.</p>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: تست خواندن در حال اجرا با سه بخش غیرقابل‌خواندن. میله‌ها سرعت را در طول دیسک نشان می‌دهند."><img class="only-dark" src="../img/fa/surface-dark.webp" width="1470" height="1050" alt="تست خواندن در حال اجرا با سه بخش غیرقابل‌خواندن. میله‌ها سرعت را در طول دیسک نشان می‌دهند." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/surface-light.webp" width="1470" height="1050" alt="تست خواندن در حال اجرا با سه بخش غیرقابل‌خواندن. میله‌ها سرعت را در طول دیسک نشان می‌دهند." loading="lazy" decoding="async"></button><figcaption>تست خواندن در حال اجرا با سه بخش غیرقابل‌خواندن. میله‌ها سرعت را در طول دیسک نشان می‌دهند.</figcaption></figure>
+<p>با <b class="ui">تست خواندن</b> شروع کنید. چیزی را تغییر نمی‌دهد و می‌گوید اصلاً مشکلی هست یا نه. <b class="ui">همه‌ی تست‌های سطح</b> پنجره‌ی همه‌ی حالت‌ها را باز می‌کند.</p>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: درایو و نوع تست را انتخاب کنید. خط وسط می‌گوید چه بر سر داده‌هایتان می‌آید."><img class="only-dark" src="../img/fa/surface-test-dark.webp" width="1140" height="1020" alt="درایو و نوع تست را انتخاب کنید. خط وسط می‌گوید چه بر سر داده‌هایتان می‌آید." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/surface-test-light.webp" width="1140" height="1020" alt="درایو و نوع تست را انتخاب کنید. خط وسط می‌گوید چه بر سر داده‌هایتان می‌آید." loading="lazy" decoding="async"></button><figcaption>درایو و نوع تست را انتخاب کنید. خط وسط می‌گوید چه بر سر داده‌هایتان می‌آید.</figcaption></figure>
+<section class="sub-ch" id="surface-modes" aria-labelledby="surface-modes-t">
+<h3 id="surface-modes-t">هفت نوع تست<a class="self" href="#surface-modes" aria-label="پیوند به این بخش: هفت نوع تست">#</a></h3>
+<div class="tbl" tabindex="0" role="region" aria-label="تست"><table><thead><tr><th scope="col">تست</th><th scope="col">داده‌های شما</th><th scope="col">به چه کار می‌آید</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">تست خواندن</b></th><td>بی‌خطر</td><td>بخش‌های کند و غیرقابل‌خواندن را پیدا می‌کند</td></tr>
+<tr><th scope="row"><b class="ui">تعمیر سریع (فقط سکتورهای خراب شناخته‌شده)</b></th><td>می‌ماند</td><td>چند ثانیه تا چند دقیقه طول می‌کشد</td></tr>
+<tr><th scope="row"><b class="ui">تعمیر دیسک (تست خواندن همراه با تعمیر سکتور)</b></th><td>می‌ماند</td><td>کل دیسک را می‌خواند و هر سکتور خرابی را که ببیند تعمیر می‌کند</td></tr>
+<tr><th scope="row"><b class="ui">تست خواندن + نوشتن + خواندن (تازه‌سازی داده‌ها)</b></th><td>می‌ماند</td><td>بخش‌های ضعیف و داده‌های قدیمی را دوباره می‌نویسد</td></tr>
+<tr><th scope="row"><b class="ui">تست نوشتن</b></th><td><b>پاک می‌شود</b></td><td>کل درایو را با یک الگو پر می‌کند</td></tr>
+<tr><th scope="row"><b class="ui">تست نوشتن + خواندن</b></th><td><b>پاک می‌شود</b></td><td>همان، و بعد همه را بازمی‌خواند و مقایسه می‌کند</td></tr>
+<tr><th scope="row"><b class="ui">راه‌اندازی دوباره‌ی سطح دیسک</b></th><td><b>پاک می‌شود</b></td><td>همه‌چیز را ۱ تا ۱۰ بار بازنویسی می‌کند و درایو خالی تحویل می‌دهد</td></tr>
+</tbody></table></div>
+<p class="note danger"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>«می‌ماند» قول قطعی نیست. سکتوری که خوانده نشود هنگام تعمیر با صفر پر می‌شود و محتوایش از دست می‌رود. قطع برق هنگام نوشتن هم می‌تواند به داده آسیب بزند. اول نسخه‌ی پشتیبان بگیرید.</span></p>
+<p>تست‌هایی که می‌نویسند تأیید مدیر سیستم می‌خواهند و تست‌هایی که همه‌چیز را پاک می‌کنند تایپ DELETE را هم. درایو سیستم، دیسک‌های عضو RAID و درایوهای محافظت‌شده در برابر نوشتن را فقط می‌شود خواند.</p>
+</section>
+<section class="sub-ch" id="surface-config" aria-labelledby="surface-config-t">
+<h3 id="surface-config-t">گزینه‌ها<a class="self" href="#surface-config" aria-label="پیوند به این بخش: گزینه‌ها">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: پیکربندی: مقدارهای پیش‌فرض تقریباً برای همه مناسب‌اند."><img class="only-dark" src="../img/fa/surface-config-dark.webp" width="1140" height="1020" alt="پیکربندی: مقدارهای پیش‌فرض تقریباً برای همه مناسب‌اند." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/surface-config-light.webp" width="1140" height="1020" alt="پیکربندی: مقدارهای پیش‌فرض تقریباً برای همه مناسب‌اند." loading="lazy" decoding="async"></button><figcaption>پیکربندی: مقدارهای پیش‌فرض تقریباً برای همه مناسب‌اند.</figcaption></figure>
+<p>می‌توانید فقط بخشی از درایو را تست کنید، ترتیب بلوک‌ها را عوض کنید (رو به جلو، رو به عقب، تصادفی یا پروانه‌ای)، الگو و تعداد دور بازنویسی را انتخاب کنید و بگویید پس از چند بخش خراب متوقف شود. <b class="ui">تازه‌سازی کامل‌تر</b> هر بلوک را دو بار می‌نویسد: دقیق‌تر است، ولی قطع برق در طول آن داده را از بین می‌برد. با <b class="ui">چند درایو</b> چند درایو هم‌زمان تست می‌شوند.</p>
+</section>
+<section class="sub-ch" id="surface-view" aria-labelledby="surface-view-t">
+<h3 id="surface-view-t">نمای بلوک‌ها<a class="self" href="#surface-view" aria-label="پیوند به این بخش: نمای بلوک‌ها">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: هر خانه بخشی از دیسک است. تیره یعنی کند و قرمز یعنی غیرقابل‌خواندن."><img class="only-dark" src="../img/fa/surface-view-dark.webp" width="1140" height="1020" alt="هر خانه بخشی از دیسک است. تیره یعنی کند و قرمز یعنی غیرقابل‌خواندن." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/surface-view-light.webp" width="1140" height="1020" alt="هر خانه بخشی از دیسک است. تیره یعنی کند و قرمز یعنی غیرقابل‌خواندن." loading="lazy" decoding="async"></button><figcaption>هر خانه بخشی از دیسک است. تیره یعنی کند و قرمز یعنی غیرقابل‌خواندن.</figcaption></figure>
+<p>چند خانه‌ی کند در هارد قدیمی عادی است. خانه‌ی قرمز عادی نیست. زیر خانه‌ها جدولی با جا و اندازه‌ی هر بخش خراب آمده است.</p>
+</section>
+<section class="sub-ch" id="repair" aria-labelledby="repair-t">
+<h3 id="repair-t">تعمیر سکتورهای خراب<a class="self" href="#repair" aria-label="پیوند به این بخش: تعمیر سکتورهای خراب">#</a></h3>
+<ol><li>فایل‌های مهم را روی دیسک دیگری کپی کنید.</li>
+<li><b class="ui">تست خواندن</b> را تا آخر اجرا کنید تا جای بخش‌های خراب ثبت شود.</li>
+<li><b class="ui">تعمیر سریع</b> را اجرا کنید. هر سکتور خراب را چند بار می‌خواند تا داده‌اش را نجات دهد و بعد دوباره می‌نویسد تا دیسک آن را با یک سکتور یدکی جایگزین کند.</li>
+<li>نتیجه را ببینید و یک بار دیگر تست خواندن را اجرا کنید.</li></ol>
+<figure class="m"><button class="zoom" type="button" aria-label="بزرگ کردن عکس: بعد از تعمیر سریع: چند سکتور نجات یافت و چه فایل‌هایی روی آن‌ها بود."><img class="only-dark" src="../img/fa/quick-fix-dark.webp" width="1074" height="879" alt="بعد از تعمیر سریع: چند سکتور نجات یافت و چه فایل‌هایی روی آن‌ها بود." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/quick-fix-light.webp" width="1074" height="879" alt="بعد از تعمیر سریع: چند سکتور نجات یافت و چه فایل‌هایی روی آن‌ها بود." loading="lazy" decoding="async"></button><figcaption>بعد از تعمیر سریع: چند سکتور نجات یافت و چه فایل‌هایی روی آن‌ها بود.</figcaption></figure>
+<p>بخش <b class="ui">فایل‌های روی سکتورهای خراب</b> برای NTFS در ویندوز و ext2، ext3 و ext4 در لینوکس کار می‌کند. فایل‌هایی را که برچسب <b class="ui">خراب</b> دارند از نسخه‌ی پشتیبان برگردانید.</p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>تعمیر زمان می‌خرد، دیسک را نو نمی‌کند. اگر باز هم سکتور خراب تازه پیدا شد، دیسک را عوض کنید.</span></p>
+</section>
+</section>
+
+<section class="ch" id="benchmark" aria-labelledby="benchmark-t">
+<h2 id="benchmark-t">بنچمارک<a class="self" href="#benchmark" aria-label="پیوند به این بخش: بنچمارک">#</a></h2>
+<ul class="only-on"><li>ویندوز</li><li>لینوکس</li></ul>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: نتیجه با سرعت، تعداد درخواست در ثانیه و زمان انتظار."><img class="only-dark" src="../img/fa/benchmark-dark.webp" width="1470" height="1290" alt="نتیجه با سرعت، تعداد درخواست در ثانیه و زمان انتظار." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/benchmark-light.webp" width="1470" height="1290" alt="نتیجه با سرعت، تعداد درخواست در ثانیه و زمان انتظار." loading="lazy" decoding="async"></button><figcaption>نتیجه با سرعت، تعداد درخواست در ثانیه و زمان انتظار.</figcaption></figure>
+<p>بنچمارک در یک فایل موقت اندازه می‌گیرد که در پایان حذف می‌شود. فایل‌های شما تغییر نمی‌کنند. دست‌کم ۵ گیگابایت فضای خالی لازم است؛ برای عدد دقیق، برنامه‌های دیگر را ببندید.</p>
+<ul><li><b class="ui">سریع</b>: یک دور، روی SSD سریع حداکثر حدود ۲۵ گیگابایت می‌نویسد.</li>
+<li><b class="ui">استاندارد</b>: سه دور، حداکثر حدود ۶۵ گیگابایت.</li></ul>
+<div class="tbl" tabindex="0" role="region" aria-label="تست"><table><thead><tr><th scope="col">تست</th><th scope="col">شبیه چه کاری است</th></tr></thead><tbody>
+<tr><th scope="row">SEQ1M Q8T1</th><td>کپی فایل‌های بزرگ با تمام توان. همان عدد روی جعبه</td></tr>
+<tr><th scope="row">SEQ1M Q1T1</th><td>کپی یک فایل بزرگ</td></tr>
+<tr><th scope="row">RND4K Q32T1</th><td>تعداد زیادی درخواست کوچک هم‌زمان</td></tr>
+<tr><th scope="row">RND4K Q1T1</th><td>بالا آمدن ویندوز و باز شدن برنامه‌ها. <b>عددی که بیشتر از همه حس می‌کنید</b></td></tr>
+</tbody></table></div>
+<p>بعد از آن، یک فایل بزرگ و ۱۵۰۰ فایل کوچک را واقعاً کپی می‌کند. برنامه با زبان ساده می‌گوید این عددها برای سیستم، برنامه‌ها و بازی‌ها و برای ویدیو و پشتیبان‌گیری یعنی چه و چه چیزی جلوی سرعت را گرفته: درگاه کند، گرما یا کمبود فضای خالی. نتایج قبلی برای مقایسه می‌مانند و <b class="ui">ذخیره به‌صورت تصویر</b> نتیجه را در پوشه‌ی دانلودها ذخیره می‌کند.</p>
+<section class="sub-ch" id="sustained" aria-labelledby="sustained-t">
+<h3 id="sustained-t">نوشتن طولانی<a class="self" href="#sustained" aria-label="پیوند به این بخش: نوشتن طولانی">#</a></h3>
+<figure class="m"><button class="zoom" type="button" aria-label="بزرگ کردن عکس: شروع سریع و بعد سرعت واقعی: این SSD کشی ۱۱۲ گیگابایتی دارد."><img class="only-dark" src="../img/fa/sustained-dark.webp" width="1074" height="469" alt="شروع سریع و بعد سرعت واقعی: این SSD کشی ۱۱۲ گیگابایتی دارد." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/sustained-light.webp" width="1074" height="469" alt="شروع سریع و بعد سرعت واقعی: این SSD کشی ۱۱۲ گیگابایتی دارد." loading="lazy" decoding="async"></button><figcaption>شروع سریع و بعد سرعت واقعی: این SSD کشی ۱۱۲ گیگابایتی دارد.</figcaption></figure>
+<p>خیلی از SSDها فقط تا پر شدن کش سریع می‌نویسند. <b class="ui">نوشتن طولانی</b> تا ۲۰۰ گیگابایت یا به مدت ۱۵۰ ثانیه می‌نویسد و نشان می‌دهد سرعت کجا می‌افتد. اگر زیاد فایل خیلی بزرگ کپی می‌کنید مهم است. کمی هم از عمر SSD کم می‌کند، پس یک بار کافی است.</p>
+</section>
+</section>
+
+<section class="ch" id="flash" aria-labelledby="flash-t">
+<h2 id="flash-t">فلش و کارت حافظه<a class="self" href="#flash" aria-label="پیوند به این بخش: فلش و کارت حافظه">#</a></h2>
+<ul class="only-on"><li>ویندوز</li><li>لینوکس</li></ul>
+<p>فلش و کارت حافظه SMART ندارند، پس برنامه خودش آن‌ها را آزمایش می‌کند و امتیاز از نتیجه‌ی همین آزمایش‌ها می‌آید.</p>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: فلشی که آزمایش‌هایش را با موفقیت گذرانده."><img class="only-dark" src="../img/fa/flash-dark.webp" width="1860" height="1050" alt="فلشی که آزمایش‌هایش را با موفقیت گذرانده." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/flash-light.webp" width="1860" height="1050" alt="فلشی که آزمایش‌هایش را با موفقیت گذرانده." loading="lazy" decoding="async"></button><figcaption>فلشی که آزمایش‌هایش را با موفقیت گذرانده.</figcaption></figure>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: آزمایش‌های یک فلش با نتیجه‌ی هرکدام."><img class="only-dark" src="../img/fa/flash-tests-dark.webp" width="1650" height="1740" alt="آزمایش‌های یک فلش با نتیجه‌ی هرکدام." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/flash-tests-light.webp" width="1650" height="1740" alt="آزمایش‌های یک فلش با نتیجه‌ی هرکدام." loading="lazy" decoding="async"></button><figcaption>آزمایش‌های یک فلش با نتیجه‌ی هرکدام.</figcaption></figure>
+<div class="tbl" tabindex="0" role="region" aria-label="آزمایش"><table><thead><tr><th scope="col">آزمایش</th><th scope="col">زمان</th><th scope="col">چه پیدا می‌کند</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">بررسی سریع</b></th><td>چند ثانیه</td><td>ظرفیت جعلی، حتی روی فلش خالی</td></tr>
+<tr><th scope="row"><b class="ui">آزمایش ظرفیت</b></th><td>به اندازه‌ی دو بار کپی کردن فضای خالی</td><td>ظرفیت جعلی، حافظه‌ای که داده از دست می‌دهد، اندازه‌ی کش و سرعت بعد از آن</td></tr>
+<tr><th scope="row"><b class="ui">آزمایش سرعت</b></th><td>حدود یک دقیقه</td><td>سرعت خواندن و نوشتن و کلاس‌های سرعت SD (Class 10، U1، U3، V30، A1، A2 و …)</td></tr>
+<tr><th scope="row"><b class="ui">تست خواندن</b></th><td>چند دقیقه تا چند ساعت</td><td>بخش‌های کند و غیرقابل‌خواندن در کل درایو</td></tr>
+</tbody></table></div>
+<p>فایل‌های شما دست‌نخورده می‌مانند. بررسی سریع در سراسر درایو بلوک‌های کوچکی می‌نویسد، ولی محتوای قبلی را اول نگه می‌دارد و بعد برمی‌گرداند.</p>
+<section class="sub-ch" id="fake" aria-labelledby="fake-t">
+<h3 id="fake-t">آیا فلش تقلبی است؟<a class="self" href="#fake" aria-label="پیوند به این بخش: آیا فلش تقلبی است؟">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: با برچسب ۱ ترابایت فروخته شده، در واقع ۳۱ گیگابایت است. برنامه در چند ثانیه فهمید."><img class="only-dark" src="../img/fa/flash-fake-dark.webp" width="1650" height="1050" alt="با برچسب ۱ ترابایت فروخته شده، در واقع ۳۱ گیگابایت است. برنامه در چند ثانیه فهمید." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/flash-fake-light.webp" width="1650" height="1050" alt="با برچسب ۱ ترابایت فروخته شده، در واقع ۳۱ گیگابایت است. برنامه در چند ثانیه فهمید." loading="lazy" decoding="async"></button><figcaption>با برچسب ۱ ترابایت فروخته شده، در واقع ۳۱ گیگابایت است. برنامه در چند ثانیه فهمید.</figcaption></figure>
+<p>فلش تقلبی ظرفیتی بیشتر از واقعیت اعلام می‌کند. هر چه بیشتر از ظرفیت واقعی رویش بریزید بی‌صدا از بین می‌رود. هر فلش نو را پیش از سپردن فایل‌ها آزمایش کنید. اگر تقلبی بود پولتان را پس بگیرید. اگر می‌خواهید نگهش دارید، <b class="ui">تعمیر: محدود کردن به ظرفیت واقعی</b> آن را پاک می‌کند و یک پارتیشن به اندازه‌ی حافظه‌ی واقعی می‌سازد تا دیگر داده از دست ندهد.</p>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>همین صفحه نشان می‌دهد چقدر روی این کامپیوتر نوشته شده، فلش چند بار وصل شده و اگر شناسه‌ی USB با برند نخواند هشدار می‌دهد.</span></p>
+</section>
+</section>
+
+<section class="ch" id="erase" aria-labelledby="erase-t">
+<h2 id="erase-t">پاک‌سازی دیسک<a class="self" href="#erase" aria-label="پیوند به این بخش: پاک‌سازی دیسک">#</a></h2>
+<ul class="only-on"><li>ویندوز</li><li>لینوکس</li></ul>
+<p class="note danger"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>هر کاری در این فصل داده‌ها را برای همیشه پاک می‌کند. هیچ‌کس نمی‌تواند برشان گرداند، حتی سازنده‌ی این برنامه. دو بار مطمئن شوید درایو درست را انتخاب کرده‌اید.</span></p>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: پاک‌سازی امن یک SSD نوع NVMe با انتخاب روش."><img class="only-dark" src="../img/fa/erase-dark.webp" width="1470" height="930" alt="پاک‌سازی امن یک SSD نوع NVMe با انتخاب روش." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/erase-light.webp" width="1470" height="930" alt="پاک‌سازی امن یک SSD نوع NVMe با انتخاب روش." loading="lazy" decoding="async"></button><figcaption>پاک‌سازی امن یک SSD نوع NVMe با انتخاب روش.</figcaption></figure>
+<p><b>SSDهای NVMe</b> می‌توانند حافظه‌ی خودشان را پاک کنند. این کار خیلی سریع‌تر از بازنویسی است و دیسک را کمتر فرسوده می‌کند. برنامه روش‌هایی را که دیسک پشتیبانی کند نشان می‌دهد:</p>
+<div class="tbl" tabindex="0" role="region" aria-label="روش"><table><thead><tr><th scope="col">روش</th><th scope="col">چه می‌شود</th></tr></thead><tbody>
+<tr><th scope="row">Sanitize، همه‌ی بلوک‌های حافظه</th><td>کامل‌ترین روش، همراه با بخش‌های یدکی. ویندوز ۱۱ و لینوکس</td></tr>
+<tr><th scope="row">Sanitize، کلید رمزنگاری</th><td>کلید عوض می‌شود و همه‌ی داده‌ها ناخوانا می‌شوند. چند ثانیه طول می‌کشد</td></tr>
+<tr><th scope="row">فرمت</th><td>فرمان قدیمی‌تر. شاید بخش‌های یدکی را شامل نشود. ویندوز ۱۰ (۱۹۰۳) به بعد و لینوکس</td></tr>
+</tbody></table></div>
+<p><b>بقیه‌ی درایوها</b> با بازنویسی پاک می‌شوند (<b class="ui">پاک کردن کل درایو</b>). این کار چند ساعت طول می‌کشد.</p>
+<figure class="s"><button class="zoom" type="button" aria-label="بزرگ کردن عکس: تا DELETE را تایپ نکنید چیزی شروع نمی‌شود."><img class="only-dark" src="../img/fa/erase-confirm-dark.webp" width="660" height="508" alt="تا DELETE را تایپ نکنید چیزی شروع نمی‌شود." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/erase-confirm-light.webp" width="660" height="508" alt="تا DELETE را تایپ نکنید چیزی شروع نمی‌شود." loading="lazy" decoding="async"></button><figcaption>تا DELETE را تایپ نکنید چیزی شروع نمی‌شود.</figcaption></figure>
+<ol><li>روش را انتخاب کنید و دکمه‌ی قرمز را بزنید.</li>
+<li>نام درایو را یک بار دیگر بخوانید و DELETE را تایپ کنید.</li>
+<li>درخواست دسترسی مدیر را تأیید کنید. از اینجا به بعد نمی‌شود متوقفش کرد.</li>
+<li>برنامه نمونه‌هایی از قبل و بعد را مقایسه می‌کند و اگر درایو فقط ادعای موفقیت کرده باشد، می‌گوید.</li></ol>
+<p>درایوی که کامپیوتر با آن روشن می‌شود محافظت شده و پاک نمی‌شود. رمز خود درایو (BIOS یا Opal) هم حذف نمی‌شود.</p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>پاک‌سازی امن آزمایشی است. در ماشین مجازی تست شده، ولی هنوز روی SSD واقعی نه.</span></p>
+</section>
+
+<section class="ch" id="unlock" aria-labelledby="unlock-t">
+<h2 id="unlock-t">درایوهای قفل‌شده<a class="self" href="#unlock" aria-label="پیوند به این بخش: درایوهای قفل‌شده">#</a></h2>
+<ul class="only-on"><li>ویندوز</li><li>لینوکس</li></ul>
+<p>اگر درایو اجازه‌ی نوشتن یا باز شدن ندهد، دکمه‌ی <b class="ui">رفع قفل</b> ظاهر می‌شود. این ابزار هیچ‌وقت به داده‌های درایو قفل‌شده دسترسی نمی‌دهد؛ فقط خود درایو را دوباره قابل استفاده می‌کند.</p>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: فلشی که با BitLocker قفل شده و رمزش در دست نیست."><img class="only-dark" src="../img/fa/unlock-dark.webp" width="1470" height="930" alt="فلشی که با BitLocker قفل شده و رمزش در دست نیست." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/unlock-light.webp" width="1470" height="930" alt="فلشی که با BitLocker قفل شده و رمزش در دست نیست." loading="lazy" decoding="async"></button><figcaption>فلشی که با BitLocker قفل شده و رمزش در دست نیست.</figcaption></figure>
+<div class="tbl" tabindex="0" role="region" aria-label="قفل"><table><thead><tr><th scope="col">قفل</th><th scope="col">کاری که از برنامه برمی‌آید</th><th scope="col">داده‌های شما</th></tr></thead><tbody>
+<tr><th scope="row">محافظت از نوشتن که سیستم گذاشته</th><td>برش می‌دارد</td><td>می‌تواند بماند</td></tr>
+<tr><th scope="row">BitLocker وقتی رمز و کلید بازیابی گم شده</th><td>همه را پاک و درایو را فرمت می‌کند</td><td><b>پاک می‌شود</b></td></tr>
+<tr><th scope="row">درایو خودرمزگذار (Opal)</th><td>با کد PSID ۳۲ حرفی روی برچسب، بازنشانی می‌کند</td><td><b>پاک می‌شود</b></td></tr>
+<tr><th scope="row">رمز خود درایو (ATA)</th><td>قفل را می‌شناسد و می‌گوید چه کاری کمک می‌کند. برنامه نمی‌تواند آن را بردارد</td><td>دست نمی‌خورد</td></tr>
+</tbody></table></div>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>اگر رمز یا کلید بازیابی BitLocker را دارید، قفل را در خود ویندوز باز کنید. این‌طور داده‌هایتان می‌ماند.</span></p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>رفع قفل آزمایشی است. تأیید مدیر سیستم لازم دارد و هر وقت داده‌ای پاک شود، تایپ DELETE هم.</span></p>
+</section>
+
+<section class="ch" id="raid" aria-labelledby="raid-t">
+<h2 id="raid-t">RAID<a class="self" href="#raid" aria-label="پیوند به این بخش: RAID">#</a></h2>
+<ul class="only-on"><li>ویندوز</li><li>لینوکس</li></ul>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: یک آرایه و دیسک‌هایش. یکی در حال خرابی است، پس آرایه هشدار گرفته."><img class="only-dark" src="../img/fa/raid-dark.webp" width="1860" height="1200" alt="یک آرایه و دیسک‌هایش. یکی در حال خرابی است، پس آرایه هشدار گرفته." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/raid-light.webp" width="1860" height="1200" alt="یک آرایه و دیسک‌هایش. یکی در حال خرابی است، پس آرایه هشدار گرفته." loading="lazy" decoding="async"></button><figcaption>یک آرایه و دیسک‌هایش. یکی در حال خرابی است، پس آرایه هشدار گرفته.</figcaption></figure>
+<p>آرایه مثل یک درایو نشان داده می‌شود. صفحه‌اش دیسک‌های داخل آن را فهرست می‌کند و هرکدام صفحه و سلامت خودش را دارد.</p>
+<div class="tbl" tabindex="0" role="region" aria-label="سیستم"><table><thead><tr><th scope="col">سیستم</th><th scope="col">چه چیزهایی پشتیبانی می‌شود</th></tr></thead><tbody>
+<tr><th scope="row">لینوکس</th><td>HPE Smart Array، LSI / Broadcom MegaRAID، Dell PERC، 3ware، Areca، Adaptec، RAID نرم‌افزاری (md) و ZFS</td></tr>
+<tr><th scope="row">ویندوز</th><td>HPE Smart Array با نصب ssacli، Broadcom و Dell با نصب StorCLI یا PERCCLI، و Areca و Adaptec</td></tr>
+</tbody></table></div>
+<p>در ویندوز صفحه‌ی آرایه می‌گوید کدام ابزار کم است. اگر یک دیسک در RAID 0 خراب شود کل آرایه بحرانی می‌شود، چون نسخه‌ی دومی وجود ندارد. آرایه‌های دارای افزونگی (RAID 1، 5، 6 و 10) هشدار می‌گیرند.</p>
+<p>هنوز پشتیبانی نمی‌شود: Storage Spaces ویندوز و LVM RAID. دیسک‌هایشان نمایش داده می‌شود، خود آرایه نه.</p>
+</section>
+
+<section class="ch" id="report" aria-labelledby="report-t">
+<h2 id="report-t">گزارش سلامت<a class="self" href="#report" aria-label="پیوند به این بخش: گزارش سلامت">#</a></h2>
+<figure class="m"><button class="zoom" type="button" aria-label="بزرگ کردن عکس: گزارش، آماده‌ی ذخیره."><img class="only-dark" src="../img/fa/report-dark.webp" width="1080" height="1290" alt="گزارش، آماده‌ی ذخیره." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/report-light.webp" width="1080" height="1290" alt="گزارش، آماده‌ی ذخیره." loading="lazy" decoding="async"></button><figcaption>گزارش، آماده‌ی ذخیره.</figcaption></figure>
+<p>دیسک را می‌فروشید یا برای گارانتی می‌فرستید؟ <b class="ui">گزارش سلامت</b> وضعیت، عمر، ساعت کارکرد، نتیجه‌ی تست‌ها و مقدارهای اصلی را در یک صفحه می‌آورد. <b class="ui">ذخیره به صورت PDF</b> یا <b class="ui">ذخیره به‌صورت تصویر</b> آن را در پوشه‌ی دانلودها می‌گذارد. شماره‌ی سریال فقط وقتی می‌آید که خودتان روشنش کنید.</p>
+</section>
+
+<section class="ch" id="alerts" aria-labelledby="alerts-t">
+<h2 id="alerts-t">هشدارها<a class="self" href="#alerts" aria-label="پیوند به این بخش: هشدارها">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: تنظیمات ← هشدارها: چه اتفاقی بیفتد و چطور باخبر شوید."><img class="only-dark" src="../img/fa/settings-alerts-dark.webp" width="1350" height="930" alt="تنظیمات ← هشدارها: چه اتفاقی بیفتد و چطور باخبر شوید." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/settings-alerts-light.webp" width="1350" height="930" alt="تنظیمات ← هشدارها: چه اتفاقی بیفتد و چطور باخبر شوید." loading="lazy" decoding="async"></button><figcaption>تنظیمات ← هشدارها: چه اتفاقی بیفتد و چطور باخبر شوید.</figcaption></figure>
+<p>برای هر رویداد اعلان، صدا، ایمیل یا هیچ‌کدام را انتخاب کنید. تنظیم اولیه این است:</p>
+<div class="tbl ticks" tabindex="0" role="region" aria-label="رویداد"><table><thead><tr><th scope="col">رویداد</th><th scope="col">اعلان</th><th scope="col">صدا</th><th scope="col">ایمیل</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">احتمال خرابی</b></th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">سلامت کمتر از ۵۰٪</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="n"><span aria-label="ندارد" role="img">–</span></td></tr>
+<tr><th scope="row">سلامت کمتر از ۲۵٪</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">دما بالاتر از محدوده‌ی هشدار</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="n"><span aria-label="ندارد" role="img">–</span></td></tr>
+<tr><th scope="row">دما بالاتر از محدوده‌ی بحرانی</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row"><b class="ui">خطاهای جدید دیسک</b></th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">فضای خالی کمتر از ۱۰٪</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="n"><span aria-label="ندارد" role="img">–</span></td></tr>
+<tr><th scope="row"><b class="ui">پایان تست</b></th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="n"><span aria-label="ندارد" role="img">–</span></td></tr>
+<tr><th scope="row"><b class="ui">وصل شدن دیسک</b></th><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="n"><span aria-label="ندارد" role="img">–</span></td></tr>
+<tr><th scope="row"><b class="ui">جدا شدن دیسک</b></th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="n"><span aria-label="ندارد" role="img">–</span></td></tr>
+</tbody></table></div>
+<p>درصدها را می‌توانید عوض کنید. هر هشدار یک بار می‌آید؛ اگر می‌خواهید تا وقتی مشکل هست یادآوری شود، تکرار را روی هر ساعت، هر ۶ ساعت یا هر روز بگذارید.</p>
+<section class="sub-ch" id="email" aria-labelledby="email-t">
+<h3 id="email-t">ایمیل<a class="self" href="#email" aria-label="پیوند به این بخش: ایمیل">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: تنظیمات ← ایمیل، با مقدارهای نمونه."><img class="only-dark" src="../img/fa/settings-email-dark.webp" width="1350" height="930" alt="تنظیمات ← ایمیل، با مقدارهای نمونه." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/settings-email-light.webp" width="1350" height="930" alt="تنظیمات ← ایمیل، با مقدارهای نمونه." loading="lazy" decoding="async"></button><figcaption>تنظیمات ← ایمیل، با مقدارهای نمونه.</figcaption></figure>
+<ol><li>سرور، پورت و نوع رمزنگاری سرویس ایمیلتان را وارد کنید. پورت ۵۸۷ با STARTTLS برای بیشتر سرویس‌ها درست است.</li>
+<li>نام کاربری و رمز را وارد کنید. جیمیل و Outlook <b>رمز برنامه</b> (App password) می‌خواهند که در حساب خودتان می‌سازید.</li>
+<li>گیرنده‌ها را بنویسید. چند نشانی را با کاما جدا کنید.</li>
+<li><b class="ui">ارسال ایمیل آزمایشی</b> را بزنید.</li></ol>
+<p>می‌توانید هر روز در ساعت دلخواه ایمیل وضعیت هم بگیرید تا مطمئن باشید پایش برقرار است. رمز روی همین کامپیوتر می‌ماند: در ویندوز رمزشده و در مک و لینوکس در فایلی که فقط خودتان می‌توانید بخوانید.</p>
+</section>
+</section>
+
+<section class="ch" id="desktop" aria-labelledby="desktop-t">
+<h2 id="desktop-t">روی دسکتاپ شما<a class="self" href="#desktop" aria-label="پیوند به این بخش: روی دسکتاپ شما">#</a></h2>
+<section class="sub-ch" id="widget" aria-labelledby="widget-t">
+<h3 id="widget-t">ویجت شناور<a class="self" href="#widget" aria-label="پیوند به این بخش: ویجت شناور">#</a></h3>
+<figure class="duo"><div><button class="zoom" type="button" aria-label="بزرگ کردن عکس: ویجت با یک دیسک و با چند دیسک."><img src="../img/fa/widget-dark.webp" width="680" height="1497" alt="ویجت با یک دیسک و با چند دیسک." loading="lazy" decoding="async"></button><button class="zoom" type="button" aria-label="بزرگ کردن عکس: ویجت با یک دیسک و با چند دیسک."><img src="../img/fa/widget-many-dark.webp" width="680" height="789" alt="ویجت با یک دیسک و با چند دیسک." loading="lazy" decoding="async"></button></div><figcaption>ویجت با یک دیسک و با چند دیسک.</figcaption></figure>
+<p>پنجره‌ی کوچکی که همیشه روی بقیه می‌ماند. هر جا خواستید بکشیدش. دکمه‌هایش به دیسک بعدی می‌روند، جزئیات را باز می‌کنند، ویجت را جمع‌وجور می‌کنند و می‌بندند. در <b class="ui">تنظیمات</b> ← <b class="ui">ویجت شناور</b> انتخاب کنید کدام دیسک‌ها را نشان دهد، چقدر شفاف باشد و جایش قفل باشد یا نه.</p>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: تنظیمات ← ویجت شناور."><img class="only-dark" src="../img/fa/settings-widget-dark.webp" width="1350" height="930" alt="تنظیمات ← ویجت شناور." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/settings-widget-light.webp" width="1350" height="930" alt="تنظیمات ← ویجت شناور." loading="lazy" decoding="async"></button><figcaption>تنظیمات ← ویجت شناور.</figcaption></figure>
+</section>
+<section class="sub-ch" id="tray" aria-labelledby="tray-t">
+<h3 id="tray-t">آیکون کنار ساعت و نوار منو<a class="self" href="#tray" aria-label="پیوند به این بخش: آیکون کنار ساعت و نوار منو">#</a></h3>
+<p>دما کنار ساعت و در مک در نوار منو دیده می‌شود. داغ‌ترین دیسک، دیسک پیش‌فرض یا همه‌ی دیسک‌ها را انتخاب کنید. با کلیک، برنامه باز می‌شود و با راست‌کلیک منویی با ویجت، <b class="ui">به‌روزرسانی فوری</b> و <b class="ui">خروج</b> می‌آید.</p>
+</section>
+<section class="sub-ch" id="taskbar" aria-labelledby="taskbar-t">
+<h3 id="taskbar-t">نوار وظیفه و فایل اکسپلورر ویندوز<a class="self" href="#taskbar" aria-label="پیوند به این بخش: نوار وظیفه و فایل اکسپلورر ویندوز">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: تصویرسازی از ویندوز با آیکون‌هایی که خود برنامه می‌کشد: سلامت در فایل اکسپلورر و دما کنار ساعت."><img class="only-dark" src="../img/fa/windows-dark.webp" width="1600" height="621" alt="تصویرسازی از ویندوز با آیکون‌هایی که خود برنامه می‌کشد: سلامت در فایل اکسپلورر و دما کنار ساعت." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/windows-light.webp" width="1600" height="621" alt="تصویرسازی از ویندوز با آیکون‌هایی که خود برنامه می‌کشد: سلامت در فایل اکسپلورر و دما کنار ساعت." loading="lazy" decoding="async"></button><figcaption>تصویرسازی از ویندوز با آیکون‌هایی که خود برنامه می‌کشد: سلامت در فایل اکسپلورر و دما کنار ساعت.</figcaption></figure>
+<p>در ویندوز دمای حداکثر دو دیسک داخل خود نوار وظیفه هم می‌آید. در فایل اکسپلورر هر درایو تصویر نوع خودش و نشان سلامت می‌گیرد. هر دو در تنظیمات خاموش‌شدنی‌اند و با بستن کامل برنامه برداشته می‌شوند.</p>
+</section>
+<section class="sub-ch" id="gnome" aria-labelledby="gnome-t">
+<h3 id="gnome-t">پنل GNOME<a class="self" href="#gnome" aria-label="پیوند به این بخش: پنل GNOME">#</a></h3>
+<p>بسته‌های deb و rpm برای GNOME 45 به بالا یک افزونه‌ی پنل دارند. همه‌ی دیسک‌ها، داغ‌ترین یا پیش‌فرض را نشان می‌دهد، اگر بخواهید با نام و رنگ، در چپ، وسط یا راست پنل.</p>
+</section>
+</section>
+
+<section class="ch" id="settings" aria-labelledby="settings-t">
+<h2 id="settings-t">همه‌ی تنظیمات<a class="self" href="#settings" aria-label="پیوند به این بخش: همه‌ی تنظیمات">#</a></h2>
+<figure class="m"><button class="zoom" type="button" aria-label="بزرگ کردن عکس: تنظیمات ← عمومی."><img class="only-dark" src="../img/fa/settings-general-dark.webp" width="1350" height="930" alt="تنظیمات ← عمومی." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/settings-general-light.webp" width="1350" height="930" alt="تنظیمات ← عمومی." loading="lazy" decoding="async"></button><figcaption>تنظیمات ← عمومی.</figcaption></figure>
+<div class="tbl" tabindex="0" role="region" aria-label="صفحه"><table><thead><tr><th scope="col">صفحه</th><th scope="col">چه چیزی را تنظیم می‌کند</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">عمومی</b></th><td>پوسته، یکی از ۱۹ زبان، سلسیوس یا فارنهایت، اجرا هنگام ورود</td></tr>
+<tr><th scope="row"><b class="ui">آیکون کنار ساعت</b></th><td>نمایش یا عدم نمایش؛ داغ‌ترین، پیش‌فرض یا همه‌ی دیسک‌ها</td></tr>
+<tr><th scope="row"><b class="ui">نوار وظیفه</b></th><td>دما در نوار وظیفه (ویندوز)</td></tr>
+<tr><th scope="row"><b class="ui">فایل اکسپلورر</b></th><td>سلامت روی درایوها در This PC (ویندوز)</td></tr>
+<tr><th scope="row"><b class="ui">ویجت شناور</b></th><td>روشن یا خاموش، شفافیت، قفل موقعیت، دیسک‌ها</td></tr>
+<tr><th scope="row"><b class="ui">هشدارها</b></th><td>رویدادها، حدها، تکرار</td></tr>
+<tr><th scope="row"><b class="ui">ایمیل</b></th><td>سرور، گیرنده‌ها، وضعیت روزانه</td></tr>
+<tr><th scope="row"><b class="ui">محدوده‌های دما</b></th><td>محدوده‌ی خود دیسک یا محدوده‌ی دلخواه برای هر نوع</td></tr>
+<tr><th scope="row"><b class="ui">دیسک‌ها</b></th><td>نام‌ها و این‌که کدام دیسک‌ها پایش شوند</td></tr>
+<tr><th scope="row"><b class="ui">به‌روزرسانی‌ها</b></th><td>بررسی خودکار، بررسی همین حالا</td></tr>
+<tr><th scope="row"><b class="ui">درباره</b></th><td>نسخه و مجوزها</td></tr>
+</tbody></table></div>
+<figure><button class="zoom" type="button" aria-label="بزرگ کردن عکس: تنظیمات ← دیسک‌ها: نام‌ها و کلیدی برای کنار گذاشتن یک دیسک از پایش."><img class="only-dark" src="../img/fa/settings-disks-dark.webp" width="1350" height="930" alt="تنظیمات ← دیسک‌ها: نام‌ها و کلیدی برای کنار گذاشتن یک دیسک از پایش." loading="lazy" decoding="async"><img class="only-light" src="../img/fa/settings-disks-light.webp" width="1350" height="930" alt="تنظیمات ← دیسک‌ها: نام‌ها و کلیدی برای کنار گذاشتن یک دیسک از پایش." loading="lazy" decoding="async"></button><figcaption>تنظیمات ← دیسک‌ها: نام‌ها و کلیدی برای کنار گذاشتن یک دیسک از پایش.</figcaption></figure>
+</section>
+
+<section class="ch" id="systems" aria-labelledby="systems-t">
+<h2 id="systems-t">چه چیزی کجا کار می‌کند<a class="self" href="#systems" aria-label="پیوند به این بخش: چه چیزی کجا کار می‌کند">#</a></h2>
+<div class="tbl ticks" tabindex="0" role="region" aria-label="راهنمای کامل Disk Guardian"><table><thead><tr><td></td><th scope="col">ویندوز</th><th scope="col">مک</th><th scope="col">لینوکس</th></tr></thead><tbody>
+<tr><th scope="row">سلامت، SMART، دما، تاریخچه</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">خودآزمایی</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">کارایی لحظه‌ای</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">هشدارها، ایمیل، گزارش سلامت</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">ویجت شناور، آیکون کنار ساعت</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">تست سطح دیسک و تعمیر</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">بنچمارک</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">آزمایش فلش و کارت حافظه</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">پاک‌سازی امن، رفع قفل</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">RAID</th><td class="y">با ابزار سازنده</td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">نوار وظیفه، فایل اکسپلورر</th><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="n"><span aria-label="ندارد" role="img">–</span></td></tr>
+<tr><th scope="row">پنل GNOME، نقشه‌ی پارتیشن‌ها، btrfs، dg-top</th><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="n"><span aria-label="ندارد" role="img">–</span></td><td class="y"><svg role="img" aria-label="دارد"><use href="#i-check"/></svg></td></tr>
+</tbody></table></div>
+<p>هارد و SSDهای USB به شرطی کار می‌کنند که مبدلشان اطلاعات SMART را عبور دهد. بیشترشان می‌دهند.</p>
+</section>
+
+<section class="ch" id="linux" aria-labelledby="linux-t">
+<h2 id="linux-t">لینوکس و خط فرمان<a class="self" href="#linux" aria-label="پیوند به این بخش: لینوکس و خط فرمان">#</a></h2>
+<ul class="only-on"><li>لینوکس</li></ul>
+<div class="code" dir="ltr"><pre tabindex="0"><code>sudo dg-top                           # فعالیت زنده‌ی هر دیسک و هر پردازه
+journalctl -u disk-guardian -f        # دنبال کردن لاگ سرویس
+sudo disk-guardian --once             # خواندن یک‌باره‌ی همه‌ی دیسک‌ها، JSON خام
+sudo systemctl restart disk-guardian  # اعمال تنظیمات تازه‌ی سرویس</code></pre></div>
+<p>در <code dir="ltr">dg-top</code> کلید <kbd>q</kbd> خارج می‌شود و <kbd>+</kbd> و <kbd>-</kbd> سرعت تازه شدن را عوض می‌کنند.</p>
+<p>صفحه‌ی هر دیسک در لینوکس نقشه‌ی پارتیشن‌ها را هم با فایل‌سیستم، رمزگذاری و محل اتصال دارد، و برای btrfs خطاها و وضعیت scrub را.</p>
+<section class="sub-ch" id="collector" aria-labelledby="collector-t">
+<h3 id="collector-t">تنظیمات سرویس<a class="self" href="#collector" aria-label="پیوند به این بخش: تنظیمات سرویس">#</a></h3>
+<p>سرویس فایل <code dir="ltr">/etc/diskguardian/collector.conf</code> را می‌خواند:</p>
+<div class="tbl" tabindex="0" role="region" aria-label="کلید"><table><thead><tr><th scope="col">کلید</th><th scope="col">پیش‌فرض</th><th scope="col">معنی</th></tr></thead><tbody>
+<tr><th scope="row"><code dir="ltr">smart_interval</code></th><td>300</td><td>فاصله‌ی خواندن کامل SMART به ثانیه</td></tr>
+<tr><th scope="row"><code dir="ltr">temp_interval</code></th><td>3</td><td>فاصله‌ی خواندن دمای SSD و NVMe به ثانیه</td></tr>
+<tr><th scope="row"><code dir="ltr">hdd_temp_interval</code></th><td>60</td><td>همان برای هاردها</td></tr>
+<tr><th scope="row"><code dir="ltr">hdd_use_hwmon</code></th><td>false</td><td>خواندن دمای هارد از سنسور کرنل. بعضی هاردها دیگر نمی‌خوابند</td></tr>
+<tr><th scope="row"><code dir="ltr">wake_for_first_scan</code></th><td>true</td><td>بیدار کردن یک‌باره‌ی هاردی که هیچ‌وقت خوانده نشده</td></tr>
+<tr><th scope="row"><code dir="ltr">request_group</code></th><td>sudo</td><td>اعضای کدام گروه بتوانند تست را شروع کنند</td></tr>
+<tr><th scope="row"><code dir="ltr">ignore_devices</code></th><td></td><td>درایوهایی که سرویس کاری به آن‌ها ندارد، مثلاً <code dir="ltr">sdc sdd</code></td></tr>
+</tbody></table></div>
+</section>
+</section>
+
+<section class="ch" id="updates" aria-labelledby="updates-t">
+<h2 id="updates-t">به‌روزرسانی<a class="self" href="#updates" aria-label="پیوند به این بخش: به‌روزرسانی">#</a></h2>
+<p>برنامه هنگام اجرا و هر ۶ ساعت دنبال نسخه‌ی جدید می‌گردد. اگر باشد، بنری نشان می‌دهد و <b class="ui">دانلود و نصب</b> با یک بار تأیید مدیر سیستم بقیه‌ی کار را انجام می‌دهد. هر به‌روزرسانی اول با امضای پروژه و هش فایل سنجیده می‌شود. نسخه‌ی پرتابل فقط خبر می‌دهد و خودتان باید جایگزینش کنید.</p>
+<p><b>بررسی خطا می‌دهد؟</b> برنامه سراغ آینه‌ها هم می‌رود و از پراکسی سیستم استفاده می‌کند. اگر هیچ راهی جواب نداد، پراکسی سیستم یا حالت TUN را در VPN روشن کنید، یا نسخه‌ی جدید را از <a href="https://github.com/cyruspg/disk-guardian/releases/latest">صفحه‌ی انتشارها</a> بگیرید و روی نسخه‌ی قبلی نصب کنید. تنظیمات و تاریخچه می‌مانند.</p>
+</section>
+
+<section class="ch" id="privacy" aria-labelledby="privacy-t">
+<h2 id="privacy-t">حریم خصوصی و امنیت<a class="self" href="#privacy" aria-label="پیوند به این بخش: حریم خصوصی و امنیت">#</a></h2>
+<ul><li>بدون حساب کاربری، تبلیغات و آمارگیری. تنها چیزی که برنامه از اینترنت می‌گیرد بررسی به‌روزرسانی است و آن هم خاموش‌شدنی است.</li>
+<li>اگر هشدار ایمیلی را راه بیندازید، ایمیل مستقیم به سرور ایمیل خودتان می‌رود.</li>
+<li>پایش فقط می‌خواند. تنها وقتی چیزی نوشته یا پاک می‌شود که خودتان آن کار را شروع کنید.</li>
+<li>فقط سرویس کوچک پس‌زمینه دسترسی مدیر دارد. نتیجه را در یک فایل محلی می‌گذارد و برنامه همان را می‌خواند.</li></ul>
+</section>
+
+<section class="ch" id="help" aria-labelledby="help-t">
+<h2 id="help-t">وقتی چیزی درست کار نمی‌کند<a class="self" href="#help" aria-label="پیوند به این بخش: وقتی چیزی درست کار نمی‌کند">#</a></h2>
+<details class="qa"><summary>دیسکی «نامشخص» است</summary><p>اطلاعات SMART نمی‌دهد. در ماشین مجازی و بعضی مبدل‌های USB عادی است. دیسک‌های پشت کارت RAID در ویندوز به ابزار سازنده نیاز دارند؛ <a href="#raid">RAID</a> را ببینید.</p></details>
+<details class="qa"><summary>یک دیسک در فهرست نیست</summary><p><b class="ui">به‌روزرسانی فوری</b> را بزنید. بعد در <b class="ui">تنظیمات</b> ← <b class="ui">دیسک‌ها</b> ببینید خاموش نشده باشد.</p></details>
+<details class="qa"><summary>«سرویس جمع‌آوری اطلاعات اجرا نمی‌شود»</summary><p>سرویس پس‌زمینه متوقف شده یا هیچ‌وقت راه نیفتاده. بالای پنجره <b class="ui">نصب سرویس</b> (در لینوکس <b class="ui">اجرای سرویس</b>) را بزنید یا برنامه را دوباره نصب کنید. در لینوکس <code dir="ltr">systemctl status disk-guardian</code> دلیلش را می‌گوید.</p></details>
+<details class="qa"><summary>دکمه‌ی تست سطح یا بنچمارک نیست</summary><p>این دو در مک وجود ندارند. بنچمارک به پارتیشنی هم نیاز دارد که سیستم بتواند از آن استفاده کند و برای تک‌تک دیسک‌های یک آرایه در دسترس نیست.</p></details>
+<details class="qa"><summary>تستی که می‌نویسد شروع نمی‌شود</summary><p>درایو، درایو سیستم یا عضو RAID است یا در برابر نوشتن محافظت شده. این عمدی است. کامپیوتر را با درایو دیگری روشن کنید یا این درایو را به کامپیوتر دیگری وصل کنید.</p></details>
+<details class="qa"><summary>جلوی خواب رفتن هارد را می‌گیرد؟</summary><p>نه. با هاردهای خواب کاری ندارد و وقتی خودشان بیدار شدند دوباره می‌خواندشان. فقط هاردی که هیچ‌وقت خوانده نشده یک بار بیدار می‌شود.</p></details>
+<details class="qa"><summary>امتیاز خوب است، ولی کامپیوتر کند است</summary><p>امتیاز درباره‌ی سلامت است، نه سرعت. <a href="#benchmark">بنچمارک</a> را اجرا کنید و به فضای خالی و دما نگاه کنید.</p></details>
+<details class="qa"><summary>ایرادی پیدا کردم</summary><p>لطفاً در <a href="https://github.com/cyruspg/disk-guardian/issues">گیت‌هاب</a> بنویسید، همراه با مدل دیسک و یک گزارش سلامت بدون شماره‌ی سریال.</p></details>
+</section>
+
+<section class="ch" id="uninstall" aria-labelledby="uninstall-t">
+<h2 id="uninstall-t">حذف برنامه<a class="self" href="#uninstall" aria-label="پیوند به این بخش: حذف برنامه">#</a></h2>
+<ul><li><b>ویندوز:</b> Settings → Apps → Disk Guardian → Uninstall</li>
+<li><b>مک:</b> دستور زیر را اجرا کنید و بعد برنامه را به سطل زباله ببرید.</li>
+<li><b>لینوکس:</b> <code dir="ltr">sudo apt remove disk-guardian</code>، یا <code dir="ltr">sudo apt purge disk-guardian</code> برای حذف تاریخچه و تنظیمات. اگر بسته‌ی rpm را نصب کرده‌اید، با مدیر بسته‌ی سیستم حذفش کنید.</li></ul>
+<div class="code" dir="ltr"><pre tabindex="0"><code>sudo "/Applications/Disk Guardian.app/Contents/MacOS/disk-guardian" --uninstall-service</code></pre></div>
+</section>
+
+<section class="ch" id="words" aria-labelledby="words-t">
+<h2 id="words-t">واژه‌ها<a class="self" href="#words" aria-label="پیوند به این بخش: واژه‌ها">#</a></h2>
+<div class="tbl" tabindex="0" role="region" aria-label="واژه"><table><thead><tr><th scope="col">واژه</th><th scope="col">معنی</th></tr></thead><tbody>
+<tr><th scope="row">SMART</th><td>گزارشی که خود دیسک از وضعیتش نگه می‌دارد: خطاها، ساعت کارکرد، دما</td></tr>
+<tr><th scope="row">سکتور</th><td>کوچک‌ترین تکه‌ی دیسک، ۵۱۲ یا ۴۰۹۶ بایت</td></tr>
+<tr><th scope="row">سکتور جایگزین‌شده</th><td>سکتور خرابی که دیسک یک سکتور یدکی جایش گذاشته</td></tr>
+<tr><th scope="row">سکتور در انتظار</th><td>سکتوری که دیسک نتوانسته بخواند و در نوشتن بعدی بررسی‌اش می‌کند</td></tr>
+<tr><th scope="row">خطای CRC</th><td>داده‌ای که در راه، داخل کابل، خراب شده</td></tr>
+<tr><th scope="row">کش</th><td>بخش کوچک و سریع SSD که داده‌ی تازه اول آنجا می‌رود</td></tr>
+<tr><th scope="row">IOPS</th><td>تعداد درخواست‌هایی که دیسک در هر ثانیه جواب می‌دهد</td></tr>
+<tr><th scope="row">هش</th><td>اثر انگشت فایل که نشان می‌دهد تغییر کرده یا نه</td></tr>
+</tbody></table></div>
+</section>
+
+<p class="man-bug">چیزی اشتباه است یا جا افتاده؟ <a href="https://github.com/cyruspg/disk-guardian/issues">در گیت‌هاب بگویید</a>.</p>
+</main>
+</div>
+<footer class="man-foot"><span dir="ltr">© 2026 Reza Ardi</span><span>دیسک‌های این عکس‌ها نمونه‌اند. نام محصولات متعلق به صاحبانشان است.</span></footer>
+<dialog class="man-zoom" aria-label="بزرگ کردن عکس"><button class="btn btn-sm" type="button">بستن</button><div tabindex="0"></div></dialog>
+<script type="application/json" id="man-words">{"copy":"کپی","copied":"کپی شد"}</script>
+</body>
+</html>

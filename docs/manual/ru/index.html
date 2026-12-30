@@ -1,0 +1,563 @@
+<!doctype html>
+<!-- Written by desktop/scripts/build-site.mjs: edit desktop/scripts/site/manual/ru.txt instead -->
+<html lang="ru" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Руководство Disk Guardian</title>
+<meta name="description" content="Полное иллюстрированное руководство Disk Guardian: оценка здоровья, температура, SMART, тесты поверхности, бенчмарк, поддельные флешки, безопасное стирание, RAID, оповещения и настройки.">
+<link rel="canonical" href="https://cyruspg.github.io/disk-guardian/manual/ru/">
+<link rel="alternate" hreflang="en" href="https://cyruspg.github.io/disk-guardian/manual/">
+<link rel="alternate" hreflang="fa" href="https://cyruspg.github.io/disk-guardian/manual/fa/">
+<link rel="alternate" hreflang="ru" href="https://cyruspg.github.io/disk-guardian/manual/ru/">
+<link rel="alternate" hreflang="zh-CN" href="https://cyruspg.github.io/disk-guardian/manual/zh/">
+<link rel="alternate" hreflang="x-default" href="https://cyruspg.github.io/disk-guardian/manual/">
+<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ECEDEF" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Disk Guardian">
+<meta property="og:title" content="Руководство Disk Guardian">
+<meta property="og:description" content="Полное иллюстрированное руководство Disk Guardian: оценка здоровья, температура, SMART, тесты поверхности, бенчмарк, поддельные флешки, безопасное стирание, RAID, оповещения и настройки.">
+<meta property="og:url" content="https://cyruspg.github.io/disk-guardian/manual/ru/">
+<meta property="og:image" content="https://cyruspg.github.io/disk-guardian/og.png">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<script>
+  /* Theme before the first paint: saved choice, else the system's. */
+  (function () {
+    var t;
+    try { t = localStorage.getItem("dg-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/manual.css">
+<script src="../../assets/js/manual.js" defer></script>
+</head>
+<body class="man">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="mark" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#D4F25A"/><rect x="28" y="62" width="200" height="132" rx="30" fill="#0E0E10"/><polyline points="54,121 92,121 110,87 135,155 155,101 171,121 202,121" fill="none" stroke="#D4F25A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="196" cy="164" r="12" fill="#D4F25A"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500"/></g></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/></g></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.500v4.500M12 16.500v.1M10.300 4.500 3.200 17a2 2 0 0 0 1.700 3h14.200a2 2 0 0 0 1.700-3L13.700 4.500a2 2 0 0 0-3.400 0z"/></g></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100"/></g></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700z"/></g></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></g></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.400 3.700 5.200 3.700 8.500S14.500 18.100 12 20.500C9.500 18.100 8.300 15.300 8.300 12S9.500 5.900 12 3.500z"/></g></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></g></symbol>
+<symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.610.070-.610 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.560-1.110-4.560-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.940.360.310.680.920.680 1.850v2.740c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></symbol>
+</svg>
+<a class="skip" href="#text">Перейти к тексту</a>
+<header class="top"><div class="nav">
+  <a class="brand" href="../../ru/"><svg aria-hidden="true"><use href="#mark"/></svg><span dir="ltr">Disk Guardian</span></a>
+  <nav class="nav-links" aria-label="Disk Guardian"><a href="../../ru/">Главная</a><a href="../../demo/?lang=ru">Демоверсия</a></nav>
+  <div class="nav-end">
+    <details class="lang-menu"><summary class="icon-btn" aria-label="Язык"><svg aria-hidden="true"><use href="#i-lang"/></svg></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="./" lang="ru" hreflang="ru" aria-current="true">Русский</a></li><li><a href="../zh/" lang="zh-CN" hreflang="zh-CN">简体中文</a></li></ul></details>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Светлая или тёмная тема"><svg aria-hidden="true"><use href="#i-sun"/></svg><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <a class="btn btn-primary btn-sm man-dl" href="../../ru/#download"><svg aria-hidden="true"><use href="#i-down"/></svg><span>Скачать</span></a>
+    <button class="icon-btn man-menu" type="button" aria-controls="contents" aria-expanded="false" aria-label="Содержание"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+  </div>
+</div></header>
+<div class="man-grid">
+<nav class="man-nav" id="contents" aria-label="Содержание">
+<input type="search" id="find" placeholder="Поиск по руководству" aria-label="Поиск по руководству" autocomplete="off">
+<p class="man-none" role="status" hidden>Ничего не найдено</p>
+<p>Начало работы</p><ul><li><a href="#what">Что делает Disk Guardian</a><ul><li><a href="#tools">Все возможности</a></li></ul></li><li><a href="#install">Установка</a><ul><li><a href="#install-windows">Windows</a></li><li><a href="#install-mac">macOS</a></li><li><a href="#install-linux">Linux</a></li></ul></li><li><a href="#first-start">Первые минуты</a></li></ul><p>Знакомство с дисками</p><ul><li><a href="#dashboard">Сводка</a></li><li><a href="#drive">Страница диска</a><ul><li><a href="#drive-menu">Меню ⋯</a></li></ul></li><li><a href="#health">Оценка здоровья</a><ul><li><a href="#score-rules">За что снижается оценка</a></li><li><a href="#other-problems">Другие проблемы</a></li><li><a href="#ssd-life">На сколько хватит SSD</a></li></ul></li><li><a href="#temperature">Температура</a></li><li><a href="#smart">SMART и история</a><ul><li><a href="#history">История</a></li></ul></li><li><a href="#performance">Производительность в реальном времени</a></li><li><a href="#information">Сведения</a></li></ul><p>Проверка и ремонт</p><ul><li><a href="#self-tests">Самотесты</a></li><li><a href="#surface">Тест поверхности</a><ul><li><a href="#surface-modes">Семь тестов</a></li><li><a href="#surface-config">Параметры</a></li><li><a href="#surface-view">Как читать карту блоков</a></li><li><a href="#repair">Ремонт плохих секторов</a></li></ul></li><li><a href="#benchmark">Бенчмарк</a><ul><li><a href="#sustained">Длительная запись</a></li></ul></li><li><a href="#flash">USB-флешки и карты памяти</a><ul><li><a href="#fake">Это подделка?</a></li></ul></li></ul><p>Стирание, блокировки, RAID</p><ul><li><a href="#erase">Стирание диска</a></li><li><a href="#unlock">Заблокированные диски</a></li><li><a href="#raid">RAID</a></li><li><a href="#report">Отчёт о состоянии</a></li></ul><p>Каждый день</p><ul><li><a href="#alerts">Оповещения</a><ul><li><a href="#email">Эл. почта</a></li></ul></li><li><a href="#desktop">На рабочем столе</a><ul><li><a href="#widget">Плавающий виджет</a></li><li><a href="#tray">Трей и строка меню</a></li><li><a href="#taskbar">Панель задач Windows и Проводник</a></li><li><a href="#gnome">Панель GNOME</a></li></ul></li><li><a href="#settings">Все настройки</a></li></ul><p>Справочник</p><ul><li><a href="#systems">Что где работает</a></li><li><a href="#linux">Linux и командная строка</a><ul><li><a href="#collector">Настройки службы</a></li></ul></li><li><a href="#updates">Обновления</a></li><li><a href="#privacy">Конфиденциальность и безопасность</a></li><li><a href="#help">Если что-то не так</a></li><li><a href="#uninstall">Удаление программы</a></li><li><a href="#words">Словарик</a></li></ul>
+</nav>
+<main id="text">
+<header class="man-head"><h1>Руководство</h1><p>Всё, что умеет Disk Guardian, с картинками каждой страницы. Для версии 1.10.</p></header>
+<section class="ch" id="what" aria-labelledby="what-t">
+<h2 id="what-t">Что делает Disk Guardian<a class="self" href="#what" aria-label="Ссылка на этот раздел: Что делает Disk Guardian">#</a></h2>
+<p>Диски редко выходят из строя без предупреждения. Плохие сектора, растущие счётчики ошибок и изношенная флеш-память обычно видны в собственных данных диска (SMART) за недели до поломки. Disk Guardian читает эти данные со всех дисков компьютера, сводит их в одну оценку от 0 до 100 и сообщает, когда что-то меняется.</p>
+<p>Программа бесплатная, с открытым исходным кодом (GPL-3.0) и работает в Windows 10 и 11, macOS 10.15 и новее и в Linux.</p>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Сводка: все диски с оценкой и температурой на одной странице."><img class="only-dark" src="../img/ru/dashboard-dark.webp" width="1860" height="834" alt="Сводка: все диски с оценкой и температурой на одной странице." decoding="async"><img class="only-light" src="../img/ru/dashboard-light.webp" width="1860" height="834" alt="Сводка: все диски с оценкой и температурой на одной странице." decoding="async"></button><figcaption>Сводка: все диски с оценкой и температурой на одной странице.</figcaption></figure>
+<section class="sub-ch" id="tools" aria-labelledby="tools-t">
+<h3 id="tools-t">Все возможности<a class="self" href="#tools" aria-label="Ссылка на этот раздел: Все возможности">#</a></h3>
+<div class="tbl" tabindex="0" role="region" aria-label="Что вам нужно"><table><thead><tr><th scope="col">Что вам нужно</th><th scope="col">Где это найти</th></tr></thead><tbody>
+<tr><th scope="row">Узнать, здоров ли диск</th><td><a href="#dashboard">Сводка</a>, <a href="#health">оценка здоровья</a></td></tr>
+<tr><th scope="row">Следить за температурой</th><td><a href="#temperature">Температура</a>, <a href="#desktop">виджет и трей</a></td></tr>
+<tr><th scope="row">Посмотреть исходные значения SMART и их изменения</th><td><a href="#smart">SMART и история</a></td></tr>
+<tr><th scope="row">Узнать, на сколько хватит SSD</th><td><a href="#ssd-life">Ресурс SSD</a></td></tr>
+<tr><th scope="row">Проверить диск</th><td><a href="#self-tests">Самотесты</a>, <a href="#surface">тест поверхности</a></td></tr>
+<tr><th scope="row">Отремонтировать плохие сектора</th><td><a href="#repair">Быстрый ремонт и ремонт диска</a></td></tr>
+<tr><th scope="row">Измерить скорость</th><td><a href="#benchmark">Бенчмарк</a>, <a href="#performance">производительность в реальном времени</a></td></tr>
+<tr><th scope="row">Распознать поддельную флешку или карту памяти</th><td><a href="#flash">Флешки и карты памяти</a></td></tr>
+<tr><th scope="row">Стереть диск перед продажей</th><td><a href="#erase">Стирание</a></td></tr>
+<tr><th scope="row">Вернуть в строй заблокированный или защищённый от записи диск</th><td><a href="#unlock">Заблокированные диски</a></td></tr>
+<tr><th scope="row">Увидеть диски за RAID-контроллером</th><td><a href="#raid">RAID</a></td></tr>
+<tr><th scope="row">Получать предупреждения уведомлением, звуком или письмом</th><td><a href="#alerts">Оповещения</a></td></tr>
+<tr><th scope="row">Показать покупателю или магазину состояние диска</th><td><a href="#report">Отчёт о состоянии</a></td></tr>
+</tbody></table></div>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Диски на картинках взяты из <a href="../../demo/?lang=ru">живой демоверсии</a>. Названия, числа и проблемы вымышлены.</span></p>
+</section>
+</section>
+
+<section class="ch" id="install" aria-labelledby="install-t">
+<h2 id="install-t">Установка<a class="self" href="#install" aria-label="Ссылка на этот раздел: Установка">#</a></h2>
+<p>Все файлы лежат на <a href="https://github.com/cyruspg/disk-guardian/releases/latest">странице выпусков</a>. Для повседневной работы берите установщик: он настраивает фоновую службу и сам обновляет программу.</p>
+<section class="sub-ch" id="install-windows" aria-labelledby="install-windows-t">
+<h3 id="install-windows-t">Windows<a class="self" href="#install-windows" aria-label="Ссылка на этот раздел: Windows">#</a></h3>
+<ol><li>Скачайте установщик для своего компьютера: <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe">x64</a> почти для любого ПК, <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe">ARM64</a> для ноутбуков на Snapdragon, <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe">x86</a> для старых 32-битных Windows.</li>
+<li>Запустите его. Сборки пока не имеют цифровой подписи, поэтому SmartScreen может один раз переспросить: выберите <b>Подробнее</b>, затем <b>Выполнить в любом случае</b>.</li>
+<li>Подтвердите запрос прав администратора. Их получает только небольшая фоновая служба, а сама программа работает от имени обычного пользователя.</li></ol>
+<p>Есть и портативная версия (<a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip">x64</a>, <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip">ARM64</a>, <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip">x86</a>). Она запускается из любой папки или с флешки и сама не обновляется.</p>
+</section>
+<section class="sub-ch" id="install-mac" aria-labelledby="install-mac-t">
+<h3 id="install-mac-t">macOS<a class="self" href="#install-mac" aria-label="Ссылка на этот раздел: macOS">#</a></h3>
+<ol><li>Скачайте .dmg для <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg">Apple silicon</a> (M1 и новее) или <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg">Intel</a>, откройте его и перетащите Disk Guardian в папку «Программы».</li>
+<li>В первый раз щёлкните программу правой кнопкой и выберите <b>Открыть</b>. Если macOS всё равно её блокирует, откройте <b>Системные настройки → Конфиденциальность и безопасность → Все равно открыть</b>.</li>
+<li>Один раз нажмите <b class="ui">Установить службу</b>. Так настраивается фоновая служба, которая читает диски.</li></ol>
+</section>
+<section class="sub-ch" id="install-linux" aria-labelledby="install-linux-t">
+<h3 id="install-linux-t">Linux<a class="self" href="#install-linux" aria-label="Ссылка на этот раздел: Linux">#</a></h3>
+<p>Установить или обновить программу можно одной командой. Скрипт выбирает подходящий пакет, сверяет его контрольную сумму и устанавливает:</p>
+<div class="code" dir="ltr"><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash</code></pre></div>
+<p>Или возьмите пакет сами: <b>.deb</b> для Debian, Ubuntu и Mint, <b>.rpm</b> для Fedora и openSUSE, <b>AppImage</b> для всех остальных. Для AppImage сначала установите <code dir="ltr">smartmontools</code> через менеджер пакетов, затем нажмите в программе <b class="ui">Запустить службу</b>.</p>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>В GNOME после установки один раз выйдите из системы и войдите снова. После этого расширение панели покажет температуру вверху экрана.</span></p>
+</section>
+</section>
+
+<section class="ch" id="first-start" aria-labelledby="first-start-t">
+<h2 id="first-start-t">Первые минуты<a class="self" href="#first-start" aria-label="Ссылка на этот раздел: Первые минуты">#</a></h2>
+<ol><li><b>Диски появляются за несколько секунд.</b> Фоновая служба один раз читает их все. Спящий жёсткий диск не будится, если только его ещё ни разу не читали.</li>
+<li><b>Посмотрите на цвета.</b> Зелёный означает, что всё в порядке, жёлтый требует внимания, красный говорит: сделайте резервную копию прямо сейчас.</li>
+<li><b>Закройте окно.</b> Программа останется рядом с часами и продолжит следить. Чтобы завершить её полностью, выберите <b class="ui">Выход</b> в меню значка в трее. В Linux значок сначала выключен: включите в настройках его или плавающий виджет, иначе вместе с окном закроется и программа.</li>
+<li><b>Включите то, что нужно вам.</b> В разделе <b class="ui">Настройки</b> можно настроить запуск при входе, показать плавающий виджет и выбрать, о чём предупреждать.</li></ol>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Оповещения приходят, только пока программа запущена. Если вы на них рассчитываете, включите <b class="ui">Запускать при входе</b> в разделе <b class="ui">Настройки</b> → <b class="ui">Общие</b>. По умолчанию это выключено.</span></p>
+</section>
+
+<section class="ch" id="dashboard" aria-labelledby="dashboard-t">
+<h2 id="dashboard-t">Сводка<a class="self" href="#dashboard" aria-label="Ссылка на этот раздел: Сводка">#</a></h2>
+<p>Сводка отвечает на один вопрос: всё ли в порядке? Вверху показано, сколько дисков в каком состоянии. Ниже идут карточки дисков, начиная с худшего: оценка, состояние и температура. Щёлкните карточку, чтобы открыть диск.</p>
+<ul><li>Фильтры оставляют диски одного вида: NVMe, HDD, SSD или флешки.</li>
+<li><b class="ui">Температура</b> сравнивает каждый диск с его собственным пределом предупреждения, это маленькая черта на полосе.</li>
+<li><b class="ui">Часов в день</b> показывает, сколько каждый диск работал в последние 14 дней.</li>
+<li><b class="ui">Записано в день</b> складывает всё, что записано за последние 7 дней.</li>
+<li><b class="ui">Короткий тест всех дисков</b> запускает двухминутный самотест на каждом диске, который его поддерживает.</li></ul>
+<p>Круглые кнопки в заголовке заново читают все диски (также <kbd>F5</kbd> или <kbd>Ctrl</kbd>+<kbd>R</kbd>), переключают светлую и тёмную темы и открывают настройки.</p>
+</section>
+
+<section class="ch" id="drive" aria-labelledby="drive-t">
+<h2 id="drive-t">Страница диска<a class="self" href="#drive" aria-label="Ссылка на этот раздел: Страница диска">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Страница диска: сверху инструменты, под ними страницы с подробностями. Остальные диски остаются в списке сбоку."><img class="only-dark" src="../img/ru/drive-dark.webp" width="1860" height="1428" alt="Страница диска: сверху инструменты, под ними страницы с подробностями. Остальные диски остаются в списке сбоку." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/drive-light.webp" width="1860" height="1428" alt="Страница диска: сверху инструменты, под ними страницы с подробностями. Остальные диски остаются в списке сбоку." loading="lazy" decoding="async"></button><figcaption>Страница диска: сверху инструменты, под ними страницы с подробностями. Остальные диски остаются в списке сбоку.</figcaption></figure>
+<p>Большие кнопки сверху что-то делают с диском. Ряд под ними только показывает сведения. У каждого диска есть лишь те инструменты, которые ему подходят:</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Кнопка"><table><thead><tr><th scope="col">Кнопка</th><th scope="col">Для каких дисков</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">Тест здоровья</b> (у флешек <b class="ui">Тесты</b>)</th><td>Диски со SMART, флешки и карты памяти</td></tr>
+<tr><th scope="row"><b class="ui">Тест поверхности</b></th><td>Все диски, в Windows и Linux</td></tr>
+<tr><th scope="row"><b class="ui">Бенчмарк</b></th><td>Диски с доступным разделом, в Windows и Linux</td></tr>
+<tr><th scope="row"><b class="ui">Стирание</b></th><td>Диски, которые можно стереть. На системном диске кнопка серая</td></tr>
+<tr><th scope="row"><b class="ui">Снять блокировку</b></th><td>Только диски, на которых найдена блокировка</td></tr>
+</tbody></table></div>
+<p>Точка на кнопке означает, что там идёт тест. На одном диске одновременно выполняется один тест.</p>
+<section class="sub-ch" id="drive-menu" aria-labelledby="drive-menu-t">
+<h3 id="drive-menu-t">Меню ⋯<a class="self" href="#drive-menu" aria-label="Ссылка на этот раздел: Меню ⋯">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Меню в правом верхнем углу страницы диска."><img class="only-dark" src="../img/ru/drive-menu-dark.webp" width="1500" height="495" alt="Меню в правом верхнем углу страницы диска." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/drive-menu-light.webp" width="1500" height="495" alt="Меню в правом верхнем углу страницы диска." loading="lazy" decoding="async"></button><figcaption>Меню в правом верхнем углу страницы диска.</figcaption></figure>
+<ul><li><b class="ui">Сделать диском по умолчанию</b>: этот диск будет первым в виджете и на панели задач. Заодно включается плавающий виджет.</li>
+<li><b class="ui">Отчёт о состоянии</b>: сохраняет состояние диска в PDF или картинку, см. <a href="#report">Отчёт о состоянии</a>.</li>
+<li><b class="ui">Отображаемое имя</b>: назовите диск, например, «Фото» вместо номера модели.</li></ul>
+</section>
+</section>
+
+<section class="ch" id="health" aria-labelledby="health-t">
+<h2 id="health-t">Оценка здоровья<a class="self" href="#health" aria-label="Ссылка на этот раздел: Оценка здоровья">#</a></h2>
+<figure class="m"><button class="zoom" type="button" aria-label="Увеличить картинку: Диск, который пора менять. Каждая причина названа простыми словами."><img class="only-dark" src="../img/ru/health-dark.webp" width="805" height="682" alt="Диск, который пора менять. Каждая причина названа простыми словами." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/health-light.webp" width="805" height="682" alt="Диск, который пора менять. Каждая причина названа простыми словами." loading="lazy" decoding="async"></button><figcaption>Диск, который пора менять. Каждая причина названа простыми словами.</figcaption></figure>
+<p>Оценка начинается со 100. Каждая проблема, о которой сообщает диск, отнимает баллы, и страница показывает, какая именно. Цвет рядом с оценкой означает вывод программы:</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Состояние"><table><thead><tr><th scope="col">Состояние</th><th scope="col">Что это значит</th><th scope="col">Что делать</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">Хорошо</b></th><td>Ничего тревожного</td><td>Ничего</td></tr>
+<tr><th scope="row"><b class="ui">Предупреждение</b></th><td>Что-то началось: несколько плохих секторов или SSD близок к концу ресурса</td><td>Сделайте резервную копию и следите, растут ли числа</td></tr>
+<tr><th scope="row"><b class="ui">Критично</b></th><td>Диск выходит из строя или часть данных уже не читается</td><td>Сразу сделайте резервную копию и замените диск. Оценка не выше 30</td></tr>
+<tr><th scope="row"><b class="ui">Неизвестно</b></th><td>Диск не отдаёт данные SMART</td><td>Обычное дело для виртуальных машин и некоторых USB-переходников</td></tr>
+</tbody></table></div>
+<section class="sub-ch" id="score-rules" aria-labelledby="score-rules-t">
+<h3 id="score-rules-t">За что снижается оценка<a class="self" href="#score-rules" aria-label="Ссылка на этот раздел: За что снижается оценка">#</a></h3>
+<div class="tbl" tabindex="0" role="region" aria-label="Проблема"><table><thead><tr><th scope="col">Проблема</th><th scope="col">Баллы</th></tr></thead><tbody>
+<tr><th scope="row">Диск не прошёл собственную проверку SMART</th><td>−100</td></tr>
+<tr><th scope="row">Значение SMART сейчас ниже порога производителя / было ниже раньше</th><td>−40 / −10</td></tr>
+<tr><th scope="row">Переназначенные сектора</th><td>от −10 до −40, критично от 100 секторов</td></tr>
+<tr><th scope="row">Сектора, которые ждут переназначения или не удалось исправить</th><td>от −15 до −45, критично от 10 секторов</td></tr>
+<tr><th scope="row">Неисправленные ошибки</th><td>от −10 до −30</td></tr>
+<tr><th scope="row">NVMe: критическое предупреждение / резервная память израсходована / ошибки носителя</th><td>−50 / −40 / от −10 до −40</td></tr>
+<tr><th scope="row">Последний самотест не пройден</th><td>−40, критично</td></tr>
+<tr><th scope="row">Тест поверхности: нечитаемые области / отремонтированные сектора</th><td>−50, критично / −10 до теста чтения без ошибок</td></tr>
+<tr><th scope="row">Износ SSD</th><td>Оценка не бывает выше остатка ресурса</td></tr>
+</tbody></table></div>
+</section>
+<section class="sub-ch" id="other-problems" aria-labelledby="other-problems-t">
+<h3 id="other-problems-t">Другие проблемы<a class="self" href="#other-problems" aria-label="Ссылка на этот раздел: Другие проблемы">#</a></h3>
+<p>Плохой кабель, ошибки в системном журнале, повреждённая файловая система и перегрев перечислены в разделе <b class="ui">Другие проблемы</b>. Они не снижают оценку, потому что сам диск может быть исправен. Например, ошибки CRC обычно означают плохой кабель или порт.</p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>Хорошая оценка не гарантия. Контроллер может отказать внезапно, без всяких признаков. Держите резервную копию всего важного.</span></p>
+</section>
+<section class="sub-ch" id="ssd-life" aria-labelledby="ssd-life-t">
+<h3 id="ssd-life-t">На сколько хватит SSD<a class="self" href="#ssd-life" aria-label="Ссылка на этот раздел: На сколько хватит SSD">#</a></h3>
+<figure class="s"><button class="zoom" type="button" aria-label="Увеличить картинку: Остаток ресурса с прогнозом по времени и объёму данных."><img class="only-dark" src="../img/ru/life-dark.webp" width="394" height="393" alt="Остаток ресурса с прогнозом по времени и объёму данных." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/life-light.webp" width="394" height="393" alt="Остаток ресурса с прогнозом по времени и объёму данных." loading="lazy" decoding="async"></button><figcaption>Остаток ресурса с прогнозом по времени и объёму данных.</figcaption></figure>
+<p>Флеш-память изнашивается от записи. Кольцо показывает, сколько ресурса осталось. <b class="ui">Примерно осталось</b> и <b class="ui">Ещё можно записать</b> рассчитываются по вашему собственному использованию, поэтому сначала нужна примерно неделя наблюдений. Эти числа говорят только об износе.</p>
+</section>
+</section>
+
+<section class="ch" id="temperature" aria-labelledby="temperature-t">
+<h2 id="temperature-t">Температура<a class="self" href="#temperature" aria-label="Ссылка на этот раздел: Температура">#</a></h2>
+<figure class="m"><button class="zoom" type="button" aria-label="Увеличить картинку: Последние 24 часа, минимум, максимум и пределы этого диска."><img class="only-dark" src="../img/ru/temperature-dark.webp" width="969" height="538" alt="Последние 24 часа, минимум, максимум и пределы этого диска." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/temperature-light.webp" width="969" height="538" alt="Последние 24 часа, минимум, максимум и пределы этого диска." loading="lazy" decoding="async"></button><figcaption>Последние 24 часа, минимум, максимум и пределы этого диска.</figcaption></figure>
+<p>Температура SSD и NVMe читается каждые несколько секунд. Жёсткие диски читаются реже, а спящий диск ради этого никогда не будят. Полоса внизу показывает, где начинаются диапазон предупреждения и критический диапазон.</p>
+<p>Эти пределы сообщает сам диск, если умеет. Для остальных программа берёт предел по типу:</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Тип"><table><thead><tr><th scope="col">Тип</th><th scope="col">Предупреждение</th><th scope="col">Критично</th></tr></thead><tbody>
+<tr><th scope="row">HDD</th><td>50 °C</td><td>58 °C</td></tr>
+<tr><th scope="row">SSD</th><td>60 °C</td><td>70 °C</td></tr>
+<tr><th scope="row">NVMe</th><td>65 °C</td><td>78 °C</td></tr>
+</tbody></table></div>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Настройки → Пределы температуры: измените пределы для каждого типа и посмотрите, какие сейчас действуют."><img class="only-dark" src="../img/ru/settings-temps-dark.webp" width="1350" height="930" alt="Настройки → Пределы температуры: измените пределы для каждого типа и посмотрите, какие сейчас действуют." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/settings-temps-light.webp" width="1350" height="930" alt="Настройки → Пределы температуры: измените пределы для каждого типа и посмотрите, какие сейчас действуют." loading="lazy" decoding="async"></button><figcaption>Настройки → Пределы температуры: измените пределы для каждого типа и посмотрите, какие сейчас действуют.</figcaption></figure>
+<p>Если диск часто попадает в диапазон предупреждения: уберите пыль, освободите путь воздуху, разнесите жёсткие диски или поставьте радиатор на NVMe SSD.</p>
+</section>
+
+<section class="ch" id="smart" aria-labelledby="smart-t">
+<h2 id="smart-t">SMART и история<a class="self" href="#smart" aria-label="Ссылка на этот раздел: SMART и история">#</a></h2>
+<p>Страница <b class="ui">SMART</b> для тех, кому нужны числа. Здесь собрано всё, что сообщает диск: таблица атрибутов у дисков SATA, журнал состояния у NVMe или счётчики ошибок у SAS. У флешек нет SMART, поэтому нет и этой страницы.</p>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Таблица атрибутов. Выделенные строки и есть причина низкой оценки этого диска."><img class="only-dark" src="../img/ru/smart-dark.webp" width="1098" height="998" alt="Таблица атрибутов. Выделенные строки и есть причина низкой оценки этого диска." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/smart-light.webp" width="1098" height="998" alt="Таблица атрибутов. Выделенные строки и есть причина низкой оценки этого диска." loading="lazy" decoding="async"></button><figcaption>Таблица атрибутов. Выделенные строки и есть причина низкой оценки этого диска.</figcaption></figure>
+<div class="tbl" tabindex="0" role="region" aria-label="Столбец"><table><thead><tr><th scope="col">Столбец</th><th scope="col">Значение</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">Значение</b></th><td>Оценка, которую диск сам ставит этому атрибуту. Чем выше, тем лучше</td></tr>
+<tr><th scope="row"><b class="ui">Худшее</b></th><td>Самая низкая оценка за всё время</td></tr>
+<tr><th scope="row"><b class="ui">Порог</b></th><td>Ниже этого значения производитель считает диск неисправным. Белая черта на полосе</td></tr>
+<tr><th scope="row"><b class="ui">Сырое</b></th><td>Настоящее число, например 96 переназначенных секторов</td></tr>
+<tr><th scope="row"><b class="ui">Состояние</b></th><td>Вывод программы: OK, «Наблюдать», «Отказ» или «Инфо»</td></tr>
+</tbody></table></div>
+<p>Полезно знать: <b>5</b> (переназначенные сектора), <b>197</b> (ожидающие), <b>198</b> (неисправимые) и <b>187</b> (сообщённые ошибки) лучше всего предупреждают заранее. <b>199</b> (CRC) указывает на кабель.</p>
+<section class="sub-ch" id="history" aria-labelledby="history-t">
+<h3 id="history-t">История<a class="self" href="#history" aria-label="Ссылка на этот раздел: История">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Год из жизни умирающего диска: оценка падает ступень за ступенью задолго до конца."><img class="only-dark" src="../img/ru/history-dark.webp" width="1098" height="683" alt="Год из жизни умирающего диска: оценка падает ступень за ступенью задолго до конца." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/history-light.webp" width="1098" height="683" alt="Год из жизни умирающего диска: оценка падает ступень за ступенью задолго до конца." loading="lazy" decoding="async"></button><figcaption>Год из жизни умирающего диска: оценка падает ступень за ступенью задолго до конца.</figcaption></figure>
+<p>Программа делает одну запись в день и ещё одну при каждом изменении счётчика ошибок. Выберите 30 дней, год или всё время и то, что показать: оценку здоровья, ресурс SSD, температуру, объём записи, время работы или ошибки. В разделе <b class="ui">Что изменилось</b> перечислены все новые ошибки с датами. Графики появляются, когда есть два дня для сравнения.</p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>Стабильное число гораздо лучше растущего. Диск, у которого три года держатся 8 переназначенных секторов, в лучшем состоянии, чем диск, у которого первые 8 появились на прошлой неделе.</span></p>
+</section>
+</section>
+
+<section class="ch" id="performance" aria-labelledby="performance-t">
+<h2 id="performance-t">Производительность в реальном времени<a class="self" href="#performance" aria-label="Ссылка на этот раздел: Производительность в реальном времени">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Скорость передачи и активность, секунда за секундой."><img class="only-dark" src="../img/ru/performance-dark.webp" width="1470" height="1500" alt="Скорость передачи и активность, секунда за секундой." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/performance-light.webp" width="1470" height="1500" alt="Скорость передачи и активность, секунда за секундой." loading="lazy" decoding="async"></button><figcaption>Скорость передачи и активность, секунда за секундой.</figcaption></figure>
+<p>Страница <b class="ui">Производительность</b> показывает, чем диск занят прямо сейчас: скорость чтения и записи и насколько он загружен. Над графиками указаны общий объём, средние значения и наибольшая скорость. Эта страница только наблюдает. Чтобы узнать, на что способен диск, запустите <a href="#benchmark">бенчмарк</a>.</p>
+</section>
+
+<section class="ch" id="information" aria-labelledby="information-t">
+<h2 id="information-t">Сведения<a class="self" href="#information" aria-label="Ссылка на этот раздел: Сведения">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Модель, прошивка, подключение и разделы."><img class="only-dark" src="../img/ru/information-dark.webp" width="1470" height="1230" alt="Модель, прошивка, подключение и разделы." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/information-light.webp" width="1470" height="1230" alt="Модель, прошивка, подключение и разделы." loading="lazy" decoding="async"></button><figcaption>Модель, прошивка, подключение и разделы.</figcaption></figure>
+<p>На странице <b class="ui">Сведения</b> указаны модель, серийный номер, прошивка, объём, интерфейс и функции, которые поддерживает диск. Сравните <b class="ui">Максимально возможная скорость передачи</b> и <b class="ui">Согласованная скорость передачи</b>: если второе значение ниже, диск стоит в более медленном слоте или порту, чем мог бы.</p>
+</section>
+
+<section class="ch" id="self-tests" aria-labelledby="self-tests-t">
+<h2 id="self-tests-t">Самотесты<a class="self" href="#self-tests" aria-label="Ссылка на этот раздел: Самотесты">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Идёт расширенный тест. В это время можно спокойно работать."><img class="only-dark" src="../img/ru/self-test-dark.webp" width="1470" height="1140" alt="Идёт расширенный тест. В это время можно спокойно работать." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/self-test-light.webp" width="1470" height="1140" alt="Идёт расширенный тест. В это время можно спокойно работать." loading="lazy" decoding="async"></button><figcaption>Идёт расширенный тест. В это время можно спокойно работать.</figcaption></figure>
+<p>Любой диск со SMART умеет проверять себя сам. Программа только запускает тест и читает результат, ваши файлы не затрагиваются.</p>
+<ul><li><b class="ui">Запустить короткий тест</b>: около 2 минут. Подходит для регулярной проверки.</li>
+<li><b class="ui">Запустить расширенный тест</b>: проверяет всю поверхность, на большом жёстком диске это занимает много часов.</li></ul>
+<p>Диском можно пользоваться и дальше, а кнопка <b class="ui">Прервать тест</b> останавливает тест в любой момент. Прошлые результаты лежат ниже, в истории тестов. Если тест не пройден, состояние диска считается критическим.</p>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Самотест нельзя запустить для целого RAID-массива и для дисков, которые читаются через утилиту HPE ssacli.</span></p>
+</section>
+
+<section class="ch" id="surface" aria-labelledby="surface-t">
+<h2 id="surface-t">Тест поверхности<a class="self" href="#surface" aria-label="Ссылка на этот раздел: Тест поверхности">#</a></h2>
+<ul class="only-on"><li>Windows</li><li>Linux</li></ul>
+<p>Тест поверхности проходит по диску блок за блоком. Он находит места, которые читаются медленно или не читаются вовсе, а некоторые его режимы их ремонтируют.</p>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Идёт тест чтения, найдены три нечитаемые области. Столбцы показывают скорость по всей длине диска."><img class="only-dark" src="../img/ru/surface-dark.webp" width="1470" height="1050" alt="Идёт тест чтения, найдены три нечитаемые области. Столбцы показывают скорость по всей длине диска." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/surface-light.webp" width="1470" height="1050" alt="Идёт тест чтения, найдены три нечитаемые области. Столбцы показывают скорость по всей длине диска." loading="lazy" decoding="async"></button><figcaption>Идёт тест чтения, найдены три нечитаемые области. Столбцы показывают скорость по всей длине диска.</figcaption></figure>
+<p>Начните с режима <b class="ui">Тест чтения</b>. Он ничего не меняет и показывает, есть ли проблема вообще. Кнопка <b class="ui">Все тесты поверхности</b> открывает окно со всеми режимами.</p>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Выберите диск и тест. Строка посередине сообщает, что будет с вашими данными."><img class="only-dark" src="../img/ru/surface-test-dark.webp" width="1140" height="1020" alt="Выберите диск и тест. Строка посередине сообщает, что будет с вашими данными." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/surface-test-light.webp" width="1140" height="1020" alt="Выберите диск и тест. Строка посередине сообщает, что будет с вашими данными." loading="lazy" decoding="async"></button><figcaption>Выберите диск и тест. Строка посередине сообщает, что будет с вашими данными.</figcaption></figure>
+<section class="sub-ch" id="surface-modes" aria-labelledby="surface-modes-t">
+<h3 id="surface-modes-t">Семь тестов<a class="self" href="#surface-modes" aria-label="Ссылка на этот раздел: Семь тестов">#</a></h3>
+<div class="tbl" tabindex="0" role="region" aria-label="Тест"><table><thead><tr><th scope="col">Тест</th><th scope="col">Ваши данные</th><th scope="col">Для чего он</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">Тест чтения</b></th><td>В безопасности</td><td>Находит нечитаемые и медленные области</td></tr>
+<tr><th scope="row"><b class="ui">Быстрый ремонт (только известные плохие сектора)</b></th><td>Сохраняются</td><td>Ремонтирует только уже известные плохие сектора. От секунд до минут</td></tr>
+<tr><th scope="row"><b class="ui">Ремонт диска (тест чтения с ремонтом секторов)</b></th><td>Сохраняются</td><td>Читает весь диск и ремонтирует каждый встреченный плохой сектор</td></tr>
+<tr><th scope="row"><b class="ui">Тест чтения, записи и чтения (обновляет данные)</b></th><td>Сохраняются</td><td>Обновляет слабые места и старые данные, записывая их заново</td></tr>
+<tr><th scope="row"><b class="ui">Тест записи</b></th><td><b>Удаляются</b></td><td>Заполняет диск шаблоном</td></tr>
+<tr><th scope="row"><b class="ui">Тест записи и чтения</b></th><td><b>Удаляются</b></td><td>То же самое, затем всё читает обратно и сравнивает</td></tr>
+<tr><th scope="row"><b class="ui">Повторная инициализация поверхности диска</b></th><td><b>Удаляются</b></td><td>Перезаписывает всё от 1 до 10 раз и оставляет пустой диск</td></tr>
+</tbody></table></div>
+<p class="note danger"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>«Сохраняются» не значит «гарантированно». Сектор, который не читается, при ремонте заполняется нулями, и его содержимое теряется. Отключение питания во время записи тоже может стоить данных. Сначала сделайте резервную копию.</span></p>
+<p>Тесты с записью требуют подтверждения администратора, а те, что удаляют всё, ещё и ввода слова DELETE. Системный диск, участники RAID и защищённые от записи диски можно только читать.</p>
+</section>
+<section class="sub-ch" id="surface-config" aria-labelledby="surface-config-t">
+<h3 id="surface-config-t">Параметры<a class="self" href="#surface-config" aria-label="Ссылка на этот раздел: Параметры">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Настройка: значения по умолчанию подходят почти всем."><img class="only-dark" src="../img/ru/surface-config-dark.webp" width="1140" height="1020" alt="Настройка: значения по умолчанию подходят почти всем." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/surface-config-light.webp" width="1140" height="1020" alt="Настройка: значения по умолчанию подходят почти всем." loading="lazy" decoding="async"></button><figcaption>Настройка: значения по умолчанию подходят почти всем.</figcaption></figure>
+<p>Можно проверить только часть диска, изменить порядок блоков (вперёд, назад, случайный или «бабочка»), выбрать шаблон и число циклов перезаписи и остановиться после заданного количества плохих областей. <b class="ui">Углублённое обновление</b> записывает каждый блок дважды: это тщательнее, но при отключении питания данные будут потеряны. <b class="ui">Несколько дисков</b> проверяет несколько дисков сразу.</p>
+</section>
+<section class="sub-ch" id="surface-view" aria-labelledby="surface-view-t">
+<h3 id="surface-view-t">Как читать карту блоков<a class="self" href="#surface-view" aria-label="Ссылка на этот раздел: Как читать карту блоков">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Каждый квадрат соответствует части диска. Тёмный означает медленно, красный не читается."><img class="only-dark" src="../img/ru/surface-view-dark.webp" width="1140" height="1020" alt="Каждый квадрат соответствует части диска. Тёмный означает медленно, красный не читается." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/surface-view-light.webp" width="1140" height="1020" alt="Каждый квадрат соответствует части диска. Тёмный означает медленно, красный не читается." loading="lazy" decoding="async"></button><figcaption>Каждый квадрат соответствует части диска. Тёмный означает медленно, красный не читается.</figcaption></figure>
+<p>Несколько медленных квадратов на старом жёстком диске в порядке вещей. Красные квадраты нет. Под картой есть таблица с положением и размером каждой плохой области.</p>
+</section>
+<section class="sub-ch" id="repair" aria-labelledby="repair-t">
+<h3 id="repair-t">Ремонт плохих секторов<a class="self" href="#repair" aria-label="Ссылка на этот раздел: Ремонт плохих секторов">#</a></h3>
+<ol><li>Скопируйте важные файлы на другой диск.</li>
+<li>Доведите <b class="ui">Тест чтения</b> до конца. Он запомнит, где находятся плохие области.</li>
+<li>Запустите <b class="ui">Быстрый ремонт</b>. Он много раз читает каждый плохой сектор, чтобы спасти данные, а затем записывает его заново, чтобы диск заменил сектор резервным.</li>
+<li>Посмотрите на результат и ещё раз запустите тест чтения.</li></ol>
+<figure class="m"><button class="zoom" type="button" aria-label="Увеличить картинку: После быстрого ремонта: сколько секторов спасено и какие файлы на них лежали."><img class="only-dark" src="../img/ru/quick-fix-dark.webp" width="1074" height="854" alt="После быстрого ремонта: сколько секторов спасено и какие файлы на них лежали." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/quick-fix-light.webp" width="1074" height="854" alt="После быстрого ремонта: сколько секторов спасено и какие файлы на них лежали." loading="lazy" decoding="async"></button><figcaption>После быстрого ремонта: сколько секторов спасено и какие файлы на них лежали.</figcaption></figure>
+<p>Список <b class="ui">Файлы на плохих секторах</b> работает для NTFS в Windows и для ext2, ext3 и ext4 в Linux. Файлы с пометкой <b class="ui">Повреждено</b> восстановите из резервной копии.</p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>Ремонт даёт время, но не делает диск новым. Если появляются новые плохие сектора, замените его.</span></p>
+</section>
+</section>
+
+<section class="ch" id="benchmark" aria-labelledby="benchmark-t">
+<h2 id="benchmark-t">Бенчмарк<a class="self" href="#benchmark" aria-label="Ссылка на этот раздел: Бенчмарк">#</a></h2>
+<ul class="only-on"><li>Windows</li><li>Linux</li></ul>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Результат: скорость, запросы в секунду и время ожидания."><img class="only-dark" src="../img/ru/benchmark-dark.webp" width="1470" height="1290" alt="Результат: скорость, запросы в секунду и время ожидания." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/benchmark-light.webp" width="1470" height="1290" alt="Результат: скорость, запросы в секунду и время ожидания." loading="lazy" decoding="async"></button><figcaption>Результат: скорость, запросы в секунду и время ожидания.</figcaption></figure>
+<p>Бенчмарк измеряет скорость во временном файле, который потом удаляется. Ваши файлы не меняются. Нужно не меньше 5 ГБ свободного места. Для точных чисел закройте другие программы.</p>
+<ul><li><b class="ui">Быстрый</b>: один проход, на быстром SSD записывает примерно до 25 ГБ.</li>
+<li><b class="ui">Стандартный</b>: три прохода, примерно до 65 ГБ.</li></ul>
+<div class="tbl" tabindex="0" role="region" aria-label="Тест"><table><thead><tr><th scope="col">Тест</th><th scope="col">На что это похоже</th></tr></thead><tbody>
+<tr><th scope="row">SEQ1M Q8T1</th><td>Копирование больших файлов на полной нагрузке. То самое число на коробке</td></tr>
+<tr><th scope="row">SEQ1M Q1T1</th><td>Копирование одного большого файла</td></tr>
+<tr><th scope="row">RND4K Q32T1</th><td>Много мелких запросов одновременно</td></tr>
+<tr><th scope="row">RND4K Q1T1</th><td>Запуск Windows и программ. <b>Это число заметнее всего в работе</b></td></tr>
+</tbody></table></div>
+<p>После этого программа по-настоящему копирует один большой файл и 1500 мелких. Затем простыми словами объясняет, что числа значат для системы, программ и игр, для видео и резервных копий и что сдерживает диск: медленный порт, нагрев или нехватка свободного места. Прошлые результаты остаются для сравнения, а <b class="ui">Сохранить как картинку</b> сохраняет результат в папку «Загрузки».</p>
+<section class="sub-ch" id="sustained" aria-labelledby="sustained-t">
+<h3 id="sustained-t">Длительная запись<a class="self" href="#sustained" aria-label="Ссылка на этот раздел: Длительная запись">#</a></h3>
+<figure class="m"><button class="zoom" type="button" aria-label="Увеличить картинку: Быстрый старт, затем настоящая скорость: у этого SSD кэш на 112 ГБ."><img class="only-dark" src="../img/ru/sustained-dark.webp" width="1074" height="459" alt="Быстрый старт, затем настоящая скорость: у этого SSD кэш на 112 ГБ." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/sustained-light.webp" width="1074" height="459" alt="Быстрый старт, затем настоящая скорость: у этого SSD кэш на 112 ГБ." loading="lazy" decoding="async"></button><figcaption>Быстрый старт, затем настоящая скорость: у этого SSD кэш на 112 ГБ.</figcaption></figure>
+<p>Многие SSD быстро пишут, только пока не заполнится кэш. <b class="ui">Длительная запись</b> записывает до 200 ГБ или в течение 150 секунд и показывает, где скорость падает. Это важно, если вы часто копируете очень большие файлы. Тест расходует немного ресурса SSD, поэтому одного раза достаточно.</p>
+</section>
+</section>
+
+<section class="ch" id="flash" aria-labelledby="flash-t">
+<h2 id="flash-t">USB-флешки и карты памяти<a class="self" href="#flash" aria-label="Ссылка на этот раздел: USB-флешки и карты памяти">#</a></h2>
+<ul class="only-on"><li>Windows</li><li>Linux</li></ul>
+<p>У флешек и карт памяти нет SMART, поэтому программа проверяет их сама. Оценка складывается из результатов этих тестов.</p>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Флешка, которая прошла все тесты."><img class="only-dark" src="../img/ru/flash-dark.webp" width="1860" height="1050" alt="Флешка, которая прошла все тесты." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/flash-light.webp" width="1860" height="1050" alt="Флешка, которая прошла все тесты." loading="lazy" decoding="async"></button><figcaption>Флешка, которая прошла все тесты.</figcaption></figure>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Тесты флешки с результатами."><img class="only-dark" src="../img/ru/flash-tests-dark.webp" width="1650" height="1740" alt="Тесты флешки с результатами." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/flash-tests-light.webp" width="1650" height="1740" alt="Тесты флешки с результатами." loading="lazy" decoding="async"></button><figcaption>Тесты флешки с результатами.</figcaption></figure>
+<div class="tbl" tabindex="0" role="region" aria-label="Тест"><table><thead><tr><th scope="col">Тест</th><th scope="col">Время</th><th scope="col">Что находит</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">Быстрая проверка</b></th><td>Секунды</td><td>Поддельный объём, даже на пустой флешке</td></tr>
+<tr><th scope="row"><b class="ui">Тест объёма</b></th><td>Как дважды скопировать свободное место</td><td>Поддельный объём, память, теряющую данные, размер кэша и скорость после него</td></tr>
+<tr><th scope="row"><b class="ui">Тест скорости</b></th><td>Около минуты</td><td>Скорость чтения и записи и каким классам скорости SD она отвечает (Class 10, U1, U3, V30, A1, A2 …)</td></tr>
+<tr><th scope="row"><b class="ui">Тест чтения</b></th><td>От минут до часов</td><td>Нечитаемые и медленные области на всём накопителе</td></tr>
+</tbody></table></div>
+<p>Ваши файлы остаются как были. Быстрая проверка записывает по всей флешке небольшие блоки, но сначала сохраняет то, что там было, и потом возвращает на место.</p>
+<section class="sub-ch" id="fake" aria-labelledby="fake-t">
+<h3 id="fake-t">Это подделка?<a class="self" href="#fake" aria-label="Ссылка на этот раздел: Это подделка?">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Продана как 1 ТБ, на деле 31 ГБ. Программа выяснила это за секунды."><img class="only-dark" src="../img/ru/flash-fake-dark.webp" width="1650" height="1050" alt="Продана как 1 ТБ, на деле 31 ГБ. Программа выяснила это за секунды." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/flash-fake-light.webp" width="1650" height="1050" alt="Продана как 1 ТБ, на деле 31 ГБ. Программа выяснила это за секунды." loading="lazy" decoding="async"></button><figcaption>Продана как 1 ТБ, на деле 31 ГБ. Программа выяснила это за секунды.</figcaption></figure>
+<p>Поддельные флешки сообщают больший объём, чем у них есть. Всё, что не помещается в настоящую память, незаметно теряется. Проверяйте каждую новую флешку, прежде чем доверить ей файлы. Если это подделка, требуйте вернуть деньги. Если хотите её оставить, <b class="ui">Исправить: ограничить реальным объёмом</b> стирает её и создаёт один том по размеру настоящей памяти, и данные больше не теряются.</p>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>На странице также видно, сколько записано на этом компьютере, сколько раз флешку подключали, и есть предупреждение, если её USB ID не соответствует бренду.</span></p>
+</section>
+</section>
+
+<section class="ch" id="erase" aria-labelledby="erase-t">
+<h2 id="erase-t">Стирание диска<a class="self" href="#erase" aria-label="Ссылка на этот раздел: Стирание диска">#</a></h2>
+<ul class="only-on"><li>Windows</li><li>Linux</li></ul>
+<p class="note danger"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>Всё в этой главе удаляет данные навсегда. Вернуть их не сможет никто, в том числе авторы программы. Дважды проверьте, что выбран нужный диск.</span></p>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Безопасное стирание NVMe SSD с выбором способа."><img class="only-dark" src="../img/ru/erase-dark.webp" width="1470" height="930" alt="Безопасное стирание NVMe SSD с выбором способа." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/erase-light.webp" width="1470" height="930" alt="Безопасное стирание NVMe SSD с выбором способа." loading="lazy" decoding="async"></button><figcaption>Безопасное стирание NVMe SSD с выбором способа.</figcaption></figure>
+<p><b>NVMe SSD</b> умеют сами стирать свою память. Это намного быстрее перезаписи и меньше изнашивает диск. Программа предлагает то, что поддерживает диск:</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Способ"><table><thead><tr><th scope="col">Способ</th><th scope="col">Что происходит</th></tr></thead><tbody>
+<tr><th scope="row">Sanitize, все блоки памяти</th><td>Самый полный способ, включая резервные области. Windows 11 и Linux</td></tr>
+<tr><th scope="row">Sanitize, ключ шифрования</th><td>Ключ заменяется, и все данные становятся нечитаемыми. Занимает секунды</td></tr>
+<tr><th scope="row">Format</th><td>Более старая команда. Может не затронуть резервные области. Windows 10 (1903) и новее и Linux</td></tr>
+</tbody></table></div>
+<p><b>Все остальные диски</b> стираются перезаписью (<b class="ui">Стереть весь диск</b>). Это занимает часы.</p>
+<figure class="s"><button class="zoom" type="button" aria-label="Увеличить картинку: Ничего не начнётся, пока вы не введёте DELETE."><img class="only-dark" src="../img/ru/erase-confirm-dark.webp" width="660" height="506" alt="Ничего не начнётся, пока вы не введёте DELETE." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/erase-confirm-light.webp" width="660" height="506" alt="Ничего не начнётся, пока вы не введёте DELETE." loading="lazy" decoding="async"></button><figcaption>Ничего не начнётся, пока вы не введёте DELETE.</figcaption></figure>
+<ol><li>Выберите способ и нажмите красную кнопку.</li>
+<li>Ещё раз прочитайте название диска и введите DELETE.</li>
+<li>Подтвердите запрос прав администратора. После этого остановить стирание нельзя.</li>
+<li>Программа сравнивает образцы данных до и после и сообщает, если диск лишь заявил об успехе.</li></ol>
+<p>Диск, с которого запускается компьютер, защищён, стереть его нельзя. Пароль диска (BIOS или Opal) не снимается.</p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>Безопасное стирание экспериментальное. Оно проверено в виртуальных машинах, но ещё не на настоящем SSD.</span></p>
+</section>
+
+<section class="ch" id="unlock" aria-labelledby="unlock-t">
+<h2 id="unlock-t">Заблокированные диски<a class="self" href="#unlock" aria-label="Ссылка на этот раздел: Заблокированные диски">#</a></h2>
+<ul class="only-on"><li>Windows</li><li>Linux</li></ul>
+<p>Если диск не даёт записывать или открывать себя, появляется кнопка <b class="ui">Снять блокировку</b>. Доступ к данным заблокированного диска она не даёт. Она делает сам диск снова пригодным к работе.</p>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Флешка, заблокированная BitLocker, пароль от которой утерян."><img class="only-dark" src="../img/ru/unlock-dark.webp" width="1470" height="930" alt="Флешка, заблокированная BitLocker, пароль от которой утерян." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/unlock-light.webp" width="1470" height="930" alt="Флешка, заблокированная BitLocker, пароль от которой утерян." loading="lazy" decoding="async"></button><figcaption>Флешка, заблокированная BitLocker, пароль от которой утерян.</figcaption></figure>
+<div class="tbl" tabindex="0" role="region" aria-label="Блокировка"><table><thead><tr><th scope="col">Блокировка</th><th scope="col">Что может программа</th><th scope="col">Ваши данные</th></tr></thead><tbody>
+<tr><th scope="row">Защита от записи, установленная системой</th><td>Снять её</td><td>Можно сохранить</td></tr>
+<tr><th scope="row">BitLocker, пароль и ключ восстановления утеряны</th><td>Удалить всё и отформатировать</td><td><b>Удаляются</b></td></tr>
+<tr><th scope="row">Диск с самошифрованием (Opal)</th><td>Сбросить по 32-значному PSID, напечатанному на этикетке</td><td><b>Удаляются</b></td></tr>
+<tr><th scope="row">Пароль диска (ATA)</th><td>Распознать и подсказать, что поможет. Снять его программа не может</td><td>Не затрагиваются</td></tr>
+</tbody></table></div>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Если у вас ещё есть пароль BitLocker или ключ восстановления, разблокируйте диск в самой Windows. Тогда данные останутся.</span></p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>Снятие блокировок экспериментальное. Нужны права администратора, а если удаляются данные, ещё и ввод DELETE.</span></p>
+</section>
+
+<section class="ch" id="raid" aria-labelledby="raid-t">
+<h2 id="raid-t">RAID<a class="self" href="#raid" aria-label="Ссылка на этот раздел: RAID">#</a></h2>
+<ul class="only-on"><li>Windows</li><li>Linux</li></ul>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Массив и его диски. Один из них выходит из строя, поэтому у массива предупреждение."><img class="only-dark" src="../img/ru/raid-dark.webp" width="1860" height="1200" alt="Массив и его диски. Один из них выходит из строя, поэтому у массива предупреждение." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/raid-light.webp" width="1860" height="1200" alt="Массив и его диски. Один из них выходит из строя, поэтому у массива предупреждение." loading="lazy" decoding="async"></button><figcaption>Массив и его диски. Один из них выходит из строя, поэтому у массива предупреждение.</figcaption></figure>
+<p>Массив показан как один диск. На его странице перечислены диски, из которых он состоит, и у каждого есть своя страница и своя оценка.</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Система"><table><thead><tr><th scope="col">Система</th><th scope="col">Что поддерживается</th></tr></thead><tbody>
+<tr><th scope="row">Linux</th><td>HPE Smart Array, LSI / Broadcom MegaRAID, Dell PERC, 3ware, Areca, Adaptec, программный RAID (md) и ZFS</td></tr>
+<tr><th scope="row">Windows</th><td>HPE Smart Array, если установлена ssacli; Broadcom и Dell, если установлена StorCLI или PERCCLI; Areca и Adaptec</td></tr>
+</tbody></table></div>
+<p>В Windows страница массива подскажет, какой утилиты не хватает. Если в RAID 0 отказывает диск, критическим становится весь массив, потому что второй копии нет. Массивы с избыточностью (RAID 1, 5, 6, 10) получают предупреждение.</p>
+<p>Пока не поддерживаются Windows Storage Spaces и LVM RAID. Их диски видны, сам массив нет.</p>
+</section>
+
+<section class="ch" id="report" aria-labelledby="report-t">
+<h2 id="report-t">Отчёт о состоянии<a class="self" href="#report" aria-label="Ссылка на этот раздел: Отчёт о состоянии">#</a></h2>
+<figure class="m"><button class="zoom" type="button" aria-label="Увеличить картинку: Отчёт, готовый к сохранению."><img class="only-dark" src="../img/ru/report-dark.webp" width="1080" height="1290" alt="Отчёт, готовый к сохранению." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/report-light.webp" width="1080" height="1290" alt="Отчёт, готовый к сохранению." loading="lazy" decoding="async"></button><figcaption>Отчёт, готовый к сохранению.</figcaption></figure>
+<p>Продаёте диск или возвращаете его по гарантии? <b class="ui">Отчёт о состоянии</b> собирает на одной странице состояние, ресурс, время работы, результаты тестов и главные значения. <b class="ui">Сохранить как PDF</b> или <b class="ui">Сохранить как картинку</b> сохраняет его в папку «Загрузки». Серийный номер попадает в отчёт, только если вы сами это включите.</p>
+</section>
+
+<section class="ch" id="alerts" aria-labelledby="alerts-t">
+<h2 id="alerts-t">Оповещения<a class="self" href="#alerts" aria-label="Ссылка на этот раздел: Оповещения">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Настройки → Оповещения: что происходит и как вы об этом узнаёте."><img class="only-dark" src="../img/ru/settings-alerts-dark.webp" width="1350" height="930" alt="Настройки → Оповещения: что происходит и как вы об этом узнаёте." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/settings-alerts-light.webp" width="1350" height="930" alt="Настройки → Оповещения: что происходит и как вы об этом узнаёте." loading="lazy" decoding="async"></button><figcaption>Настройки → Оповещения: что происходит и как вы об этом узнаёте.</figcaption></figure>
+<p>Для каждого события отметьте уведомление, звук, письмо или ничего. Исходные настройки такие:</p>
+<div class="tbl ticks" tabindex="0" role="region" aria-label="Событие"><table><thead><tr><th scope="col">Событие</th><th scope="col">Уведомление</th><th scope="col">Звук</th><th scope="col">Письмо</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">Ожидается отказ</b></th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Здоровье ниже 50 %</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="n"><span aria-label="нет" role="img">–</span></td></tr>
+<tr><th scope="row">Здоровье ниже 25 %</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Температура выше предела предупреждения</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="n"><span aria-label="нет" role="img">–</span></td></tr>
+<tr><th scope="row">Температура выше критического предела</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row"><b class="ui">Новые ошибки диска</b></th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Свободное место меньше 10 %</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="n"><span aria-label="нет" role="img">–</span></td></tr>
+<tr><th scope="row"><b class="ui">Тест завершён</b></th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="n"><span aria-label="нет" role="img">–</span></td></tr>
+<tr><th scope="row"><b class="ui">Диск подключён</b></th><td class="n"><span aria-label="нет" role="img">–</span></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="n"><span aria-label="нет" role="img">–</span></td></tr>
+<tr><th scope="row"><b class="ui">Диск отключён</b></th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="n"><span aria-label="нет" role="img">–</span></td></tr>
+</tbody></table></div>
+<p>Проценты можно изменить. Оповещение приходит один раз. Если хотите напоминаний, пока проблема не исчезнет, включите повтор каждый час, каждые 6 часов или каждый день.</p>
+<section class="sub-ch" id="email" aria-labelledby="email-t">
+<h3 id="email-t">Эл. почта<a class="self" href="#email" aria-label="Ссылка на этот раздел: Эл. почта">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Настройки → Эл. почта, заполнено примерами."><img class="only-dark" src="../img/ru/settings-email-dark.webp" width="1350" height="930" alt="Настройки → Эл. почта, заполнено примерами." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/settings-email-light.webp" width="1350" height="930" alt="Настройки → Эл. почта, заполнено примерами." loading="lazy" decoding="async"></button><figcaption>Настройки → Эл. почта, заполнено примерами.</figcaption></figure>
+<ol><li>Укажите сервер, порт и шифрование своего почтового провайдера. Большинству подходит порт 587 со STARTTLS.</li>
+<li>Введите имя пользователя и пароль. Для Gmail и Outlook нужен <b>пароль приложения</b>, его создают в настройках учётной записи.</li>
+<li>Укажите получателей. Несколько адресов разделяйте запятыми.</li>
+<li>Нажмите <b class="ui">Отправить тестовое письмо</b>.</li></ol>
+<p>Можно также ежедневно получать письмо о состоянии в удобное время и знать, что наблюдение работает. Пароль остаётся на этом компьютере: в Windows в зашифрованном виде, в macOS и Linux в файле, который можете прочитать только вы.</p>
+</section>
+</section>
+
+<section class="ch" id="desktop" aria-labelledby="desktop-t">
+<h2 id="desktop-t">На рабочем столе<a class="self" href="#desktop" aria-label="Ссылка на этот раздел: На рабочем столе">#</a></h2>
+<section class="sub-ch" id="widget" aria-labelledby="widget-t">
+<h3 id="widget-t">Плавающий виджет<a class="self" href="#widget" aria-label="Ссылка на этот раздел: Плавающий виджет">#</a></h3>
+<figure class="duo"><div><button class="zoom" type="button" aria-label="Увеличить картинку: Виджет с одним диском и с несколькими."><img src="../img/ru/widget-dark.webp" width="680" height="1440" alt="Виджет с одним диском и с несколькими." loading="lazy" decoding="async"></button><button class="zoom" type="button" aria-label="Увеличить картинку: Виджет с одним диском и с несколькими."><img src="../img/ru/widget-many-dark.webp" width="680" height="763" alt="Виджет с одним диском и с несколькими." loading="lazy" decoding="async"></button></div><figcaption>Виджет с одним диском и с несколькими.</figcaption></figure>
+<p>Небольшое окно поверх всех остальных. Перетащите его куда угодно. Кнопки переключают на следующий диск, открывают подробности, делают виджет компактным и закрывают его. В разделе <b class="ui">Настройки</b> → <b class="ui">Плавающий виджет</b> выберите, какие диски он показывает, насколько он прозрачный и закреплено ли его положение.</p>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Настройки → Плавающий виджет."><img class="only-dark" src="../img/ru/settings-widget-dark.webp" width="1350" height="930" alt="Настройки → Плавающий виджет." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/settings-widget-light.webp" width="1350" height="930" alt="Настройки → Плавающий виджет." loading="lazy" decoding="async"></button><figcaption>Настройки → Плавающий виджет.</figcaption></figure>
+</section>
+<section class="sub-ch" id="tray" aria-labelledby="tray-t">
+<h3 id="tray-t">Трей и строка меню<a class="self" href="#tray" aria-label="Ссылка на этот раздел: Трей и строка меню">#</a></h3>
+<p>Температура видна рядом с часами, на Mac в строке меню. Выберите самый горячий диск, диск по умолчанию или все диски. Щелчок открывает программу, правый щелчок открывает меню с виджетом, <b class="ui">Обновить сейчас</b> и <b class="ui">Выход</b>.</p>
+</section>
+<section class="sub-ch" id="taskbar" aria-labelledby="taskbar-t">
+<h3 id="taskbar-t">Панель задач Windows и Проводник<a class="self" href="#taskbar" aria-label="Ссылка на этот раздел: Панель задач Windows и Проводник">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Иллюстрация Windows с настоящими значками программы: здоровье в Проводнике, температура у часов."><img class="only-dark" src="../img/ru/windows-dark.webp" width="1600" height="621" alt="Иллюстрация Windows с настоящими значками программы: здоровье в Проводнике, температура у часов." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/windows-light.webp" width="1600" height="621" alt="Иллюстрация Windows с настоящими значками программы: здоровье в Проводнике, температура у часов." loading="lazy" decoding="async"></button><figcaption>Иллюстрация Windows с настоящими значками программы: здоровье в Проводнике, температура у часов.</figcaption></figure>
+<p>В Windows температура одного или двух дисков видна и на самой панели задач. В Проводнике у каждого диска есть изображение его типа и значок с оценкой. И то и другое можно выключить в настройках, а при выходе из программы они исчезают.</p>
+</section>
+<section class="sub-ch" id="gnome" aria-labelledby="gnome-t">
+<h3 id="gnome-t">Панель GNOME<a class="self" href="#gnome" aria-label="Ссылка на этот раздел: Панель GNOME">#</a></h3>
+<p>В GNOME 45 и новее пакеты .deb и .rpm добавляют расширение панели. Оно показывает все диски, самый горячий или диск по умолчанию, при желании с названиями и цветами, слева, по центру или справа на панели.</p>
+</section>
+</section>
+
+<section class="ch" id="settings" aria-labelledby="settings-t">
+<h2 id="settings-t">Все настройки<a class="self" href="#settings" aria-label="Ссылка на этот раздел: Все настройки">#</a></h2>
+<figure class="m"><button class="zoom" type="button" aria-label="Увеличить картинку: Настройки → Общие."><img class="only-dark" src="../img/ru/settings-general-dark.webp" width="1350" height="930" alt="Настройки → Общие." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/settings-general-light.webp" width="1350" height="930" alt="Настройки → Общие." loading="lazy" decoding="async"></button><figcaption>Настройки → Общие.</figcaption></figure>
+<div class="tbl" tabindex="0" role="region" aria-label="Страница"><table><thead><tr><th scope="col">Страница</th><th scope="col">Что там настраивается</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">Общие</b></th><td>Тема, один из 19 языков, °C или °F, запуск при входе</td></tr>
+<tr><th scope="row"><b class="ui">Значок в трее</b></th><td>Показывать или нет; самый горячий диск, диск по умолчанию или все</td></tr>
+<tr><th scope="row"><b class="ui">Панель задач</b></th><td>Температура на панели задач (Windows)</td></tr>
+<tr><th scope="row"><b class="ui">Проводник</b></th><td>Здоровье на дисках в окне «Этот компьютер» (Windows)</td></tr>
+<tr><th scope="row"><b class="ui">Плавающий виджет</b></th><td>Включение, непрозрачность, закрепление, диски</td></tr>
+<tr><th scope="row"><b class="ui">Оповещения</b></th><td>События, пределы, повтор</td></tr>
+<tr><th scope="row"><b class="ui">Эл. почта</b></th><td>Сервер, получатели, ежедневное письмо</td></tr>
+<tr><th scope="row"><b class="ui">Пределы температуры</b></th><td>Собственные пределы диска или ваши для каждого типа</td></tr>
+<tr><th scope="row"><b class="ui">Диски</b></th><td>Названия и за какими дисками следить</td></tr>
+<tr><th scope="row"><b class="ui">Обновления</b></th><td>Автоматическая проверка, проверка сейчас</td></tr>
+<tr><th scope="row"><b class="ui">О программе</b></th><td>Версия и лицензии</td></tr>
+</tbody></table></div>
+<figure><button class="zoom" type="button" aria-label="Увеличить картинку: Настройки → Диски: названия и переключатель, чтобы не следить за диском."><img class="only-dark" src="../img/ru/settings-disks-dark.webp" width="1350" height="930" alt="Настройки → Диски: названия и переключатель, чтобы не следить за диском." loading="lazy" decoding="async"><img class="only-light" src="../img/ru/settings-disks-light.webp" width="1350" height="930" alt="Настройки → Диски: названия и переключатель, чтобы не следить за диском." loading="lazy" decoding="async"></button><figcaption>Настройки → Диски: названия и переключатель, чтобы не следить за диском.</figcaption></figure>
+</section>
+
+<section class="ch" id="systems" aria-labelledby="systems-t">
+<h2 id="systems-t">Что где работает<a class="self" href="#systems" aria-label="Ссылка на этот раздел: Что где работает">#</a></h2>
+<div class="tbl ticks" tabindex="0" role="region" aria-label="Руководство Disk Guardian"><table><thead><tr><td></td><th scope="col">Windows</th><th scope="col">macOS</th><th scope="col">Linux</th></tr></thead><tbody>
+<tr><th scope="row">Здоровье, SMART, температура, история</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Самотесты</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Производительность в реальном времени</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Оповещения, письма, отчёт о состоянии</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Плавающий виджет, значок в трее</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Тест поверхности и ремонт</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Бенчмарк</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Тесты флешек и карт памяти</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Безопасное стирание, заблокированные диски</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">RAID</th><td class="y">С утилитой производителя</td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">Панель задач, Проводник</th><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="n"><span aria-label="нет" role="img">–</span></td></tr>
+<tr><th scope="row">Панель GNOME, карта разделов, btrfs, dg-top</th><td class="n"><span aria-label="нет" role="img">–</span></td><td class="n"><span aria-label="нет" role="img">–</span></td><td class="y"><svg role="img" aria-label="есть"><use href="#i-check"/></svg></td></tr>
+</tbody></table></div>
+<p>Жёсткие диски и SSD с USB работают, если их переходник передаёт данные SMART. Большинство передаёт.</p>
+</section>
+
+<section class="ch" id="linux" aria-labelledby="linux-t">
+<h2 id="linux-t">Linux и командная строка<a class="self" href="#linux" aria-label="Ссылка на этот раздел: Linux и командная строка">#</a></h2>
+<ul class="only-on"><li>Linux</li></ul>
+<div class="code" dir="ltr"><pre tabindex="0"><code>sudo dg-top                           # активность по дискам и процессам
+journalctl -u disk-guardian -f        # следить за журналом службы
+sudo disk-guardian --once             # один раз прочитать все диски, вывести JSON
+sudo systemctl restart disk-guardian  # применить новые настройки службы</code></pre></div>
+<p>В <code dir="ltr">dg-top</code> клавиша <kbd>q</kbd> завершает работу, а <kbd>+</kbd> и <kbd>-</kbd> меняют частоту обновления.</p>
+<p>На странице диска есть также карта разделов с файловой системой, шифрованием и точкой монтирования, а для btrfs ещё ошибки и состояние scrub.</p>
+<section class="sub-ch" id="collector" aria-labelledby="collector-t">
+<h3 id="collector-t">Настройки службы<a class="self" href="#collector" aria-label="Ссылка на этот раздел: Настройки службы">#</a></h3>
+<p>Служба читает файл <code dir="ltr">/etc/diskguardian/collector.conf</code>:</p>
+<div class="tbl" tabindex="0" role="region" aria-label="Ключ"><table><thead><tr><th scope="col">Ключ</th><th scope="col">По умолчанию</th><th scope="col">Значение</th></tr></thead><tbody>
+<tr><th scope="row"><code dir="ltr">smart_interval</code></th><td>300</td><td>Секунд между полными чтениями SMART</td></tr>
+<tr><th scope="row"><code dir="ltr">temp_interval</code></th><td>3</td><td>Секунд между измерениями температуры (SSD, NVMe)</td></tr>
+<tr><th scope="row"><code dir="ltr">hdd_temp_interval</code></th><td>60</td><td>То же для жёстких дисков</td></tr>
+<tr><th scope="row"><code dir="ltr">hdd_use_hwmon</code></th><td>false</td><td>Читать жёсткие диски через датчик ядра. Некоторые тогда не засыпают</td></tr>
+<tr><th scope="row"><code dir="ltr">wake_for_first_scan</code></th><td>true</td><td>Будить спящий диск, который ещё ни разу не читали</td></tr>
+<tr><th scope="row"><code dir="ltr">request_group</code></th><td>sudo</td><td>Участники какой группы могут запускать тесты</td></tr>
+<tr><th scope="row"><code dir="ltr">ignore_devices</code></th><td></td><td>Диски, которые служба не трогает, например <code dir="ltr">sdc sdd</code></td></tr>
+</tbody></table></div>
+</section>
+</section>
+
+<section class="ch" id="updates" aria-labelledby="updates-t">
+<h2 id="updates-t">Обновления<a class="self" href="#updates" aria-label="Ссылка на этот раздел: Обновления">#</a></h2>
+<p>Программа ищет новую версию при запуске и каждые 6 часов. Если она есть, появляется баннер, и <b class="ui">Скачать и установить</b> делает всё остальное после одного подтверждения администратора. Перед установкой у каждого обновления проверяются подпись проекта и контрольная сумма. Портативная версия только сообщает о новой, заменить её нужно самостоятельно.</p>
+<p><b>Проверка не удаётся?</b> Программа пробует и зеркала и использует прокси вашей системы. Если ничего не помогает, включите в VPN системный прокси или режим TUN либо скачайте новую версию со <a href="https://github.com/cyruspg/disk-guardian/releases/latest">страницы выпусков</a> и установите поверх старой. Настройки и история сохранятся.</p>
+</section>
+
+<section class="ch" id="privacy" aria-labelledby="privacy-t">
+<h2 id="privacy-t">Конфиденциальность и безопасность<a class="self" href="#privacy" aria-label="Ссылка на этот раздел: Конфиденциальность и безопасность">#</a></h2>
+<ul><li>Без учётной записи, рекламы и статистики. Программа обращается в интернет только для проверки обновлений, и её можно отключить.</li>
+<li>Если вы настроили письма, они идут прямо на ваш почтовый сервер.</li>
+<li>Наблюдение только читает. Запись и удаление происходят, лишь когда вы сами их запускаете.</li>
+<li>Права администратора есть только у небольшой фоновой службы. Она складывает показания в локальный файл, а программа его читает.</li></ul>
+</section>
+
+<section class="ch" id="help" aria-labelledby="help-t">
+<h2 id="help-t">Если что-то не так<a class="self" href="#help" aria-label="Ссылка на этот раздел: Если что-то не так">#</a></h2>
+<details class="qa"><summary>Состояние диска «Неизвестно»</summary><p>Он не отдаёт данные SMART. Это нормально для виртуальных машин и некоторых USB-переходников. Для дисков за RAID-контроллером в Windows нужна утилита производителя, см. <a href="#raid">RAID</a>.</p></details>
+<details class="qa"><summary>Диска нет в списке</summary><p>Нажмите <b class="ui">Обновить сейчас</b>. Затем посмотрите в разделе <b class="ui">Настройки</b> → <b class="ui">Диски</b>, не выключен ли он.</p></details>
+<details class="qa"><summary>«Служба сбора данных не запущена»</summary><p>Фоновая служба остановилась или не была настроена. Нажмите <b class="ui">Установить службу</b> (в Linux <b class="ui">Запустить службу</b>) вверху окна или установите программу заново. В Linux причину покажет <code dir="ltr">systemctl status disk-guardian</code>.</p></details>
+<details class="qa"><summary>Нет кнопки теста поверхности или бенчмарка</summary><p>В macOS их нет. Бенчмарку также нужен раздел, доступный системе, и он не работает для отдельных дисков массива.</p></details>
+<details class="qa"><summary>Тест с записью не запускается</summary><p>Это системный диск, участник RAID или диск с защитой от записи. Так сделано намеренно. Запустите компьютер с другого диска или подключите этот диск к другому компьютеру.</p></details>
+<details class="qa"><summary>Не мешает ли программа жёсткому диску спать?</summary><p>Нет. Спящие диски не трогаются и читаются снова, когда проснутся сами. Один раз будят только диск, который ещё никогда не читали.</p></details>
+<details class="qa"><summary>Оценка хорошая, но компьютер работает медленно</summary><p>Оценка говорит о здоровье, а не о скорости. Запустите <a href="#benchmark">бенчмарк</a> и проверьте свободное место и температуру.</p></details>
+<details class="qa"><summary>Я нашёл ошибку</summary><p>Сообщите о ней на <a href="https://github.com/cyruspg/disk-guardian/issues">GitHub</a>, указав модель диска и приложив отчёт о состоянии без серийного номера.</p></details>
+</section>
+
+<section class="ch" id="uninstall" aria-labelledby="uninstall-t">
+<h2 id="uninstall-t">Удаление программы<a class="self" href="#uninstall" aria-label="Ссылка на этот раздел: Удаление программы">#</a></h2>
+<ul><li><b>Windows:</b> Параметры → Приложения → Disk Guardian → Удалить.</li>
+<li><b>macOS:</b> выполните команду ниже, затем переместите программу в Корзину.</li>
+<li><b>Linux:</b> <code dir="ltr">sudo apt remove disk-guardian</code> или <code dir="ltr">sudo apt purge disk-guardian</code>, чтобы удалить также историю и настройки. Если вы ставили .rpm, удалите его менеджером пакетов.</li></ul>
+<div class="code" dir="ltr"><pre tabindex="0"><code>sudo "/Applications/Disk Guardian.app/Contents/MacOS/disk-guardian" --uninstall-service</code></pre></div>
+</section>
+
+<section class="ch" id="words" aria-labelledby="words-t">
+<h2 id="words-t">Словарик<a class="self" href="#words" aria-label="Ссылка на этот раздел: Словарик">#</a></h2>
+<div class="tbl" tabindex="0" role="region" aria-label="Слово"><table><thead><tr><th scope="col">Слово</th><th scope="col">Значение</th></tr></thead><tbody>
+<tr><th scope="row">SMART</th><td>Собственные записи диска о его состоянии: ошибки, часы работы, температура</td></tr>
+<tr><th scope="row">Сектор</th><td>Самая маленькая часть диска, 512 или 4096 байт</td></tr>
+<tr><th scope="row">Переназначенный сектор</th><td>Плохой сектор, который диск заменил резервным</td></tr>
+<tr><th scope="row">Ожидающий сектор</th><td>Сектор, который диск не смог прочитать и проверит при следующей записи</td></tr>
+<tr><th scope="row">Ошибка CRC</th><td>Данные, повреждённые по пути через кабель</td></tr>
+<tr><th scope="row">Кэш</th><td>Небольшая быстрая часть SSD, куда новые данные попадают сначала</td></tr>
+<tr><th scope="row">IOPS</th><td>Сколько запросов в секунду обслуживает диск</td></tr>
+<tr><th scope="row">Контрольная сумма</th><td>Отпечаток файла, по которому видно, изменился ли он</td></tr>
+</tbody></table></div>
+</section>
+
+<p class="man-bug">Что-то неверно или чего-то не хватает? <a href="https://github.com/cyruspg/disk-guardian/issues">Напишите нам на GitHub</a>.</p>
+</main>
+</div>
+<footer class="man-foot"><span dir="ltr">© 2026 Reza Ardi</span><span>Диски на картинках вымышлены. Названия продуктов принадлежат их владельцам.</span></footer>
+<dialog class="man-zoom" aria-label="Увеличить картинку"><button class="btn btn-sm" type="button">Закрыть</button><div tabindex="0"></div></dialog>
+<script type="application/json" id="man-words">{"copy":"Скопировать","copied":"Скопировано"}</script>
+</body>
+</html>

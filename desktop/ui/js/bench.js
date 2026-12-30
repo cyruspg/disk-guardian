@@ -1,4 +1,4 @@
-// Benchmark tab: sequential and random speeds as CrystalDiskMark measures them, a real copy,
+// Benchmark tab: sequential and random speeds, a real copy,
 // the sustained write (fast cache), what the numbers mean, earlier results and a picture of
 // the result to share. The collector does the work (bench.rs).
 import {_, getLanguage, isRtl, fmt, esc, icon, kv, lvl, invoke, displayName, toast} from './common.js';

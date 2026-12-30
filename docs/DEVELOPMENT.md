@@ -233,3 +233,24 @@ relatives) and formats a drive with a locked BitLocker volume. ATA passwords are
 
 Write protection, BitLocker detection and formatting were tried on Linux with `scsi_debug`. The PSID reset only ran against
 the simulated drive in the unit tests.
+
+## Website
+
+GitHub Pages serves `docs/` from `main` at <https://cyruspg.github.io/disk-guardian/>. It is plain HTML, CSS and JavaScript in English, Persian, Russian and Chinese. The translated pages are written by a script and committed, so Pages has nothing to build.
+
+| Path | What it is |
+|---|---|
+| `docs/index.html`, `docs/assets/` | The home page in English, edited by hand. Version, file sizes and stars are refreshed from the GitHub API |
+| `docs/assets/js/motion.js` | The animations. With "reduce motion" set, or without this file, the page is complete and still |
+| `docs/assets/js/vendor/` | [GSAP](https://gsap.com) 3.15.0, unmodified apart from the source map lines, under its [standard "no charge" license](https://gsap.com/standard-license) |
+| `docs/assets/js/support.js` | Donation links and wallet addresses. Empty ones are not shown |
+| `docs/fa/`, `docs/ru/`, `docs/zh/` | The home page in the other languages. Written by `build-site.mjs`, do not edit |
+| `docs/manual/`, `docs/manual/{fa,ru,zh}/` | The illustrated manual: one page per language, with the same section ids. Written by `build-site.mjs`, do not edit. Styles and script: `assets/css/manual.css`, `assets/js/manual.js` |
+| `desktop/scripts/site/` | The texts: `home.txt` (home page), `words.txt` (scripts of the home page), `manual/*.txt` |
+| `docs/demo/` | Live demo: the real interface of the app, with sample drives from `mock.js` |
+
+After changing `docs/index.html` or a file in `desktop/scripts/site/`, run `node desktop/scripts/build-site.mjs`. It stops when a text of `home.txt` is no longer in the page or when the manuals have different sections, and lists what is left in English. The format of the files is described at the top of the script.
+
+With a new release, also update the version and file sizes written in `docs/index.html` (shown when the GitHub API does not answer).
+The history chart and the surface test on the page are drawn over `smart-*.webp` and `surface-*.webp`. After replacing one of these pictures, update the positions in `motion.js` (Persian has its own) (`history()`, `surface()`) and the `.plot` rule in `site.css`.
+After changing the interface, run `node desktop/scripts/build-demo.mjs` to update `docs/demo/ui/`, then `node desktop/scripts/site-shots.mjs` to take the pictures of the home page and the manual again (about four minutes; add names or `--lang=fa,ru` to take only some), then `build-site.mjs`, which reads their sizes. Names of buttons in the manual are the ones in `desktop/ui/lib/locales/`. For the English home page, `width` and `height` are in `docs/index.html`. `windows-*.webp` is an illustration, made from the icons that `explorer.rs` and `tray_icon.rs` draw; the script does not make it.

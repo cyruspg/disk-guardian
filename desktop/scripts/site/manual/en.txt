@@ -1,0 +1,380 @@
+=== Getting started
+# what | | What Disk Guardian does
+Drives rarely die without a sign. Bad sectors, rising error counts and worn-out flash memory usually show up in the drive's own data (SMART) weeks before anything breaks. Disk Guardian reads that data from every drive in your computer, turns it into one score from 0 to 100, and tells you when something changes.
+It is free, open source (GPL-3.0) and runs on Windows 10 and 11, macOS 10.15 or later, and Linux.
+@ dashboard | The dashboard: every drive with its score and temperature on one page.
+## tools | Everything it has
+| What you want | Where it is |
+| See if a drive is healthy | [Dashboard](#dashboard), [health score](#health) |
+| Follow the temperature | [Temperature](#temperature), [widget and tray](#desktop) |
+| See the raw SMART values and how they changed | [SMART and history](#smart) |
+| Know how long an SSD will last | [SSD life](#ssd-life) |
+| Test a drive | [Self-tests](#self-tests), [surface test](#surface) |
+| Repair bad sectors | [Quick Fix and Disk repair](#repair) |
+| Measure speed | [Benchmark](#benchmark), [live performance](#performance) |
+| Find a fake USB flash drive or memory card | [Flash drives and cards](#flash) |
+| Erase a drive before you sell it | [Erase](#erase) |
+| Use a locked or write-protected drive again | [Locked drives](#unlock) |
+| See the disks behind a RAID card | [RAID](#raid) |
+| Get a warning by notification, sound or e-mail | [Alerts](#alerts) |
+| Give a buyer or a shop proof of the drive's state | [Health report](#report) |
+> The drives in the pictures are samples from the [live demo](../demo/). Names, numbers and problems are made up.
+
+# install | | Installation
+All files are on the [releases page](https://github.com/cyruspg/disk-guardian/releases/latest). Take the installer for everyday use: it sets up the background service and keeps itself up to date.
+## install-windows | Windows
+1. Download the setup for your computer: [x64](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe) for almost every PC, [ARM64](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe) for Snapdragon laptops, [x86](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe) for old 32-bit Windows.
+2. Run it. The builds are not code-signed yet, so SmartScreen may ask once: choose **More info**, then **Run anyway**.
+3. Confirm the administrator prompt. Only the small background service gets these rights; the app itself runs as your normal user.
+There is also a portable version ([x64](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip), [ARM64](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip), [x86](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip)). It runs from any folder or USB drive and does not update itself.
+## install-mac | macOS
+1. Download the .dmg for [Apple silicon](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg) (M1 or newer) or [Intel](https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg), open it and drag Disk Guardian into Applications.
+2. The first time, right-click the app and choose **Open**. If macOS still blocks it, use **System Settings → Privacy & Security → Open Anyway**.
+3. Press [[Install service]] once. This sets up the background service that reads the drives.
+## install-linux | Linux
+One command installs or updates it. The script picks the right package, checks it against its checksum and installs it:
+```
+curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash
+```
+Or take a package yourself: **.deb** for Debian, Ubuntu and Mint, **.rpm** for Fedora and openSUSE, **AppImage** for everything else. For the AppImage, install `smartmontools` with your package manager first, then press [[Start service]] in the app.
+> On GNOME, log out and back in once after installing. The panel extension then shows the temperatures at the top of the screen.
+
+# first-start | | The first minutes
+1. **The drives appear within seconds.** The background service reads all of them once. A hard disk that is asleep stays asleep, unless it has never been read before.
+2. **Look at the colours.** Green is fine, amber deserves a look, red means: back up now.
+3. **Close the window.** The app keeps running next to the clock and goes on watching. To end it completely, choose [[Quit]] in the tray menu. On Linux the tray icon is off at first: turn it or the floating widget on in the settings, otherwise closing the window ends the app.
+4. **Turn on what you want.** In [[Settings]] you can start it at login, show the floating widget and choose what warns you.
+> Alerts only arrive while the app is running. If you count on them, turn on [[Start at login]] under [[Settings]] → [[General]]. It is off by default.
+
+=== Know your drives
+# dashboard | | The dashboard
+The dashboard answers one question: is everything all right? At the top are the number of drives in each state. Below it is one card per drive, worst first, with score, state and temperature. Click a card to open that drive.
+- The filters show one kind of drive: NVMe, HDD, SSD or flash.
+- [[Temperature]] compares the drives with their own warning limit, the small line in each bar.
+- [[Hours per day]] shows how long each drive ran in the last 14 days.
+- [[Written per day]] adds up what was written in the last 7 days.
+- [[Short test on all disks]] starts a two-minute self-test on every drive that supports it.
+The round buttons in the title bar read all drives again (also <kbd>F5</kbd> or <kbd>Ctrl</kbd>+<kbd>R</kbd>), switch between light and dark, and open the settings.
+
+# drive | | The page of a drive
+@ drive | A drive's page: tools on top, then the pages with details. The other drives stay in the list at the side.
+The large buttons are tools that do something with the drive. The row below holds pages that only show something. A drive only shows the tools it can use:
+| Button | Appears for |
+| [[Health test]] (or [[Tests]] for flash drives) | Drives with SMART; flash drives and cards |
+| [[Surface test]] | All drives, on Windows and Linux |
+| [[Benchmark]] | Drives with a usable partition, on Windows and Linux |
+| [[Erase]] | Drives that may be erased. Grey on the drive your system starts from |
+| [[Remove lock]] | Only drives where a lock was found |
+A dot on a button means that a test is running there. One drive runs one test at a time.
+## drive-menu | The ⋯ menu
+@ drive-menu | The menu at the top right of a drive's page.
+- [[Set as default disk]]: this drive is shown in the widget and taskbar first. It also turns the floating widget on.
+- [[Health report]]: saves the state of the drive as PDF or picture, see [Health report](#report).
+- [[Display name]]: call it "Photos" instead of a model number.
+
+# health | | The health score
+@ health | A drive that needs replacing. Every reason is listed in plain words. | m
+The score starts at 100. Every problem the drive reports takes points off, and the page tells you which. The colour next to it is the verdict:
+| State | What it means | What to do |
+| [[Good]] | Nothing worrying reported | Nothing |
+| [[Warning]] | Something has started: a few bad sectors, an SSD close to its end | Back up, then watch whether the numbers rise |
+| [[Critical]] | The drive is failing, or data can no longer be read | Back up now and replace it. The score is at most 30 |
+| [[Unknown]] | The drive gives no SMART data | Common in virtual machines and with some USB adapters |
+## score-rules | What takes points off
+| Problem | Points |
+| The drive's own SMART check failed | −100 |
+| A SMART value is below the maker's limit now / was in the past | −40 / −10 |
+| Reallocated sectors | −10 to −40, critical from 100 sectors |
+| Sectors waiting to be reallocated, or that could not be corrected | −15 to −45, critical from 10 sectors |
+| Errors that could not be corrected | −10 to −30 |
+| NVMe: critical warning / spare memory used up / media errors | −50 / −40 / −10 to −40 |
+| The last self-test failed | −40, critical |
+| Surface test: unreadable areas / repaired sectors | −50, critical / −10 until a clean read test |
+| SSD wear | The score is never higher than the life remaining |
+## other-problems | Other problems
+A bad cable, errors in the system log, a damaged file system or heat are listed under [[Other problems]]. They do not lower the score, because the drive itself may be fine. CRC errors, for example, usually mean a bad cable or port.
+! A good score is no guarantee. A controller can fail from one second to the next without any sign. Keep a backup of everything that matters.
+## ssd-life | How long an SSD will last
+@ life | Life remaining, with an estimate of time and data. | s
+Flash memory wears out with writing. The ring shows how much is left. [[Estimated time left]] and [[Can still be written]] are worked out from your own use, so they need about a week of records first. They are about wear only.
+
+# temperature | | Temperature
+@ temperature | The last 24 hours, lowest and highest value, and the limits of this drive. | m
+SSD and NVMe temperatures are read every few seconds. Hard disks are read less often, and one that is asleep is never woken for it. The bar at the bottom shows where the warning and the critical range begin.
+Those limits come from the drive itself when it reports them. For drives that do not, the app uses a limit per type:
+| Type | Warning | Critical |
+| HDD | 50 °C | 58 °C |
+| SSD | 60 °C | 70 °C |
+| NVMe | 65 °C | 78 °C |
+@ settings-temps | Settings → Temperature limits: change the limits per type, and see which ones are in use.
+If a drive is often in the warning range: clean the dust, free the air flow, move hard disks apart, or put a heatsink on an NVMe SSD.
+
+# smart | | SMART and history
+The [[SMART]] page is for those who want the numbers. It holds every value the drive reports: the attribute table of SATA drives, the health log of NVMe drives, or the error counters of SAS drives. Flash drives have no SMART and no such page.
+@ smart | The attribute table. The marked rows are the reason for this drive's low score.
+| Column | Meaning |
+| [[Value]] | The drive's own mark for this attribute. Higher is better |
+| [[Worst]] | The lowest mark so far |
+| [[Threshold]] | Below this the maker considers the drive failed. The white line in the bar |
+| [[Raw]] | The real count, for example 96 reallocated sectors |
+| [[Status]] | The app's verdict: OK, Watch, Failing or Info |
+Worth knowing: **5** (reallocated sectors), **197** (waiting sectors), **198** (uncorrectable) and **187** (reported errors) are the best early signs. **199** (CRC) points to the cable.
+## history | History
+@ history | One year of a dying drive: the score falls step by step, long before the end.
+The app keeps one record per day, and one more whenever an error count changes. Choose 30 days, a year or all, and what to draw: health score, SSD life, temperature, data written, power-on hours or errors. [[What changed]] lists every new error with its date. The charts appear once there are two days to compare.
+! A steady number is much better than a rising one. A drive with 8 reallocated sectors for three years is in better shape than one that got its first 8 last week.
+
+# performance | | Live performance
+@ performance | Transfer rate and activity, second by second.
+[[Performance]] shows what the drive is doing right now: read and write speed, and how busy it is. Above the charts are the totals, the averages and the highest speed seen. This page only watches; to find out what a drive can do, use the [benchmark](#benchmark).
+
+# information | | Information
+@ information | Model, firmware, connection and partitions.
+[[Information]] lists model, serial number, firmware, size, interface, and the features the drive supports. Compare [[Highest possible transfer rate]] with [[Negotiated transfer rate]]: if the second is lower, the drive sits in a slower slot or port than it could use.
+=== Test and repair
+# self-tests | | Self-tests
+@ self-test | An extended test in progress. You can go on working.
+Every drive with SMART can test itself. The app only starts the test and reads the result, and your files are not touched.
+- [[Run short test]]: about 2 minutes. Good as a regular check.
+- [[Run extended test]]: checks the whole surface, on a large hard disk for many hours.
+The drive stays usable, and [[Abort test]] stops it at any time. Earlier results are in the test history below. If a test fails, the drive counts as critical.
+> Self-tests cannot be started for a whole RAID array, nor for disks read through HPE's ssacli tool.
+
+# surface | win lin | Surface test
+The surface test goes through the drive block by block. It finds places that are slow or cannot be read, and some of its modes repair them.
+@ surface | A running read test with three unreadable areas. The bars show the speed along the drive.
+Start with [[Read test]]. It changes nothing and tells you whether there is a problem at all. [[All surface tests]] opens the window with all modes.
+@ surface-test | Choose the drive and the test. The line in the middle says what happens to your data.
+## surface-modes | The seven tests
+| Test | Your data | What it is for |
+| [[Read test]] | Safe | Finds unreadable and slow areas |
+| [[Quick Fix (repairs only the known bad sectors)]] | Kept | Repairs only the bad sectors already known. Seconds to minutes |
+| [[Disk repair (read test with sector repair)]] | Kept | Reads the whole drive and repairs every bad sector it meets |
+| [[Read + write + read test (refreshes the data)]] | Kept | Refreshes weak areas and old data by writing them again |
+| [[Write test]] | **Deleted** | Fills the drive with a pattern |
+| [[Write + read test]] | **Deleted** | The same, then reads everything back and compares |
+| [[Reinitialize the disk surface]] | **Deleted** | Overwrites everything 1 to 10 times and leaves an empty drive |
+!! "Kept" is not a promise. A sector that cannot be read is overwritten with zeros during a repair, and what was in it is lost. A power failure while writing can also cost data. Back up first.
+Tests that write ask for the administrator, and those that delete everything also want you to type DELETE. The drive your system starts from, RAID members and write-protected drives can only be read.
+## surface-config | Options
+@ surface-config | Configuration: the defaults are right for almost everyone.
+You can test only part of the drive, change the order of the blocks (forward, backward, random or butterfly), choose the pattern and the number of overwrite cycles, and stop after a number of bad areas. [[Extensive refresh]] writes each block twice: more thorough, but a power failure then destroys data. [[Multiple disk drives]] tests several drives at once.
+## surface-view | Reading the block view
+@ surface-view | Every square is a piece of the drive. Dark means slow, red means unreadable.
+A few slow squares are normal on an old hard disk. Red squares are not. Below the squares is a table with the position and size of every bad area.
+## repair | Repairing bad sectors
+1. Copy your important files to another drive.
+2. Run the [[Read test]] to the end. It records where the bad areas are.
+3. Run [[Quick Fix]]. It reads each bad sector many times to save the data, then writes it again so that the drive replaces the sector with a spare one.
+4. Look at the result, then run the read test once more.
+@ quick-fix | After a Quick Fix: how many sectors were saved, and which files were on them. | m
+The list [[Files on the bad sectors]] works for NTFS on Windows and ext2, ext3 and ext4 on Linux. Restore the files marked [[Damaged]] from your backup.
+! Repair buys time, it does not make a drive new. If new bad sectors keep coming, replace it.
+
+# benchmark | win lin | Benchmark
+@ benchmark | The result with speed, requests per second and waiting time.
+The benchmark measures in a temporary file that is deleted afterwards. Your files are not changed. It needs at least 5 GB of free space; close other programs for exact numbers.
+- [[Quick]]: one run, writes up to about 25 GB on a fast SSD.
+- [[Standard]]: three runs, up to about 65 GB.
+| Test | What it is like |
+| SEQ1M Q8T1 | Copying large files, at full load. The number on the box |
+| SEQ1M Q1T1 | Copying one large file |
+| RND4K Q32T1 | Many small requests at once |
+| RND4K Q1T1 | Starting Windows and programs. **The number you feel most** |
+After that it copies one large file and 1,500 small ones for real. The app explains in words what the numbers mean for the system, apps and games and for videos and backups, and what holds the drive back: a slow port, heat or too little free space. Earlier results stay for comparison, and [[Save as picture]] puts the result in your Downloads folder.
+## sustained | Sustained write
+@ sustained | A fast start, then the real speed: this SSD has a cache of 112 GB. | m
+Many SSDs write fast only until their cache is full. [[Sustained write]] writes up to 200 GB, or for 150 seconds, and shows where the speed drops. That matters if you often copy very large files. It also uses up a little of the SSD's life, so once is enough.
+
+# flash | win lin | USB flash drives and memory cards
+Flash drives and cards have no SMART, so the app tests them itself. The score then comes from these tests.
+@ flash | A flash drive that has passed its tests.
+@ flash-tests | The tests of a flash drive with their results.
+| Test | Time | What it finds |
+| [[Quick check]] | Seconds | Fake capacity, even on an empty drive |
+| [[Capacity test]] | As long as copying the free space twice | Fake capacity and memory that loses data, cache size and speed after it |
+| [[Speed test]] | About a minute | Read and write speed, and which SD speed classes it reaches (Class 10, U1, U3, V30, A1, A2 …) |
+| [[Read test]] | Minutes to hours | Unreadable and slow areas on the whole drive |
+Your files stay as they are. The quick check writes small blocks across the drive, but saves what was there and puts it back.
+## fake | Is it fake?
+@ flash-fake | Sold as 1 TB, really 31 GB. The app found out in seconds.
+Fake drives report more space than they have. Everything beyond the real size is silently lost. Test every new drive before you trust it with files. If it is fake, ask for your money back. If you want to keep it, [[Repair: limit to the real size]] erases it and creates one volume that fits the real memory, so it stops losing data.
+> The page also shows how much was written on this computer, how often the drive was plugged in, and a warning if its USB id does not match the brand.
+=== Erase, unlock, RAID
+# erase | win lin | Erasing a drive
+!! Everything in this chapter deletes data for good. Nobody can bring it back, including the makers of this app. Check twice that you have chosen the right drive.
+@ erase | Secure erase of an NVMe SSD, with the choice of method.
+**NVMe SSDs** can erase their own memory. That is much faster than overwriting and wears the drive less. The app offers what the drive supports:
+| Method | What happens |
+| Sanitize, all memory blocks | The most thorough: spare areas too. Windows 11 and Linux |
+| Sanitize, encryption key | The key is replaced, so all data becomes unreadable. Takes seconds |
+| Format | The older command. It may leave spare areas out. Windows 10 (1903) or later, and Linux |
+**All other drives** are erased by overwriting ([[Erase the whole drive]]). This takes hours.
+@ erase-confirm | Nothing starts before you type DELETE. | s
+1. Choose the method and press the red button.
+2. Read the name of the drive once more and type DELETE.
+3. Confirm the administrator prompt. From here it cannot be stopped.
+4. The app compares samples from before and after, and tells you if the drive only claimed success.
+The drive your computer starts from is protected and cannot be erased. A drive password (BIOS or Opal) is not removed.
+! Secure erase is experimental. It has been tested in virtual machines, but not yet on a real SSD.
+
+# unlock | win lin | Locked drives
+If a drive refuses to be written or opened, [[Remove lock]] appears. It never gets you into the data of a locked drive. It makes the drive usable again.
+@ unlock | A stick locked with BitLocker whose password is gone.
+| Lock | What the app can do | Your data |
+| Write protection set by the system | Take it off | Can be kept |
+| BitLocker, password and recovery key lost | Delete everything and format | **Deleted** |
+| Self-encrypting drive (Opal) | Reset it with the 32-character PSID printed on its label | **Deleted** |
+| Drive password (ATA) | Recognise it and tell you what helps. The app cannot remove it | Untouched |
+> If you still have the BitLocker password or recovery key, unlock the drive in Windows instead. Then your data stays.
+! Removing locks is experimental. It needs the administrator, and typing DELETE whenever data is deleted.
+
+# raid | win lin | RAID
+@ raid | An array and its disks. One of them is failing, so the array gets a warning.
+An array appears as one drive. Its page lists the disks inside, and each has its own page with its own health.
+| System | What is supported |
+| Linux | HPE Smart Array, LSI / Broadcom MegaRAID, Dell PERC, 3ware, Areca, Adaptec, software RAID (md) and ZFS |
+| Windows | HPE Smart Array with ssacli installed; Broadcom and Dell with StorCLI or PERCCLI installed; Areca and Adaptec |
+On Windows the page of the array tells you which tool is missing. If a disk in a RAID 0 fails, the whole array is critical, because there is no second copy. Arrays with redundancy (RAID 1, 5, 6, 10) get a warning.
+Not supported yet: Windows Storage Spaces and LVM RAID. Their disks are shown, the array is not.
+
+# report | | Health report
+@ report | The report, ready to save. | m
+Selling a drive, or sending it back under warranty? [[Health report]] puts state, life, hours, test results and main values on one page. [[Save as PDF]] or [[Save as picture]] puts it in your Downloads folder. The serial number is only included if you turn it on.
+
+=== Every day
+# alerts | | Alerts
+@ settings-alerts | Settings → Alerts: what happens, and how you hear about it.
+For each event, tick a notification, a sound, an e-mail, or nothing. This is how it is set at first:
+| Event | Notification | Sound | E-mail |
+| [[Failure expected]] | ✓ | ✓ | ✓ |
+| Health below 50 % | ✓ | | |
+| Health below 25 % | ✓ | ✓ | ✓ |
+| Temperature above the warning limit | ✓ | | |
+| Temperature above the critical limit | ✓ | ✓ | ✓ |
+| [[New disk errors]] | ✓ | | ✓ |
+| Free space below 10 % | ✓ | | |
+| [[Test finished]] | ✓ | | |
+| [[Disk connected]] | | | |
+| [[Disk disconnected]] | ✓ | | |
+You can change the percentages. An alert comes once; if you want to be reminded while the problem lasts, let it repeat every hour, every 6 hours or every day.
+## email | E-mail
+@ settings-email | Settings → E-mail, filled in with sample values.
+1. Enter the server, port and encryption of your mail provider. Port 587 with STARTTLS is right for most.
+2. Enter your user name and password. Gmail and Outlook need an **app password**, which you create in your account there.
+3. Enter who gets the mail. Separate several addresses with commas.
+4. Press [[Send test e-mail]].
+You can also get a daily status e-mail at a time you choose, so you know that the monitoring is alive. The password stays on this computer: encrypted on Windows, in a file only you can read on macOS and Linux.
+
+# desktop | | On your desktop
+## widget | Floating widget
+@@ widget | widget-many | The widget with one drive, and with several.
+A small window that stays on top of everything. Drag it anywhere. Its buttons go to the next disk, open the details, make it compact and close it. In [[Settings]] → [[Floating widget]] you choose which drives it shows, how transparent it is, and whether its position is locked.
+@ settings-widget | Settings → Floating widget.
+## tray | Tray icon and menu bar
+The temperature is shown next to the clock, on a Mac in the menu bar. Choose the hottest disk, the default disk or all disks. Click to open the app, right-click for the menu with the widget, [[Refresh now]] and [[Quit]].
+## taskbar | Windows taskbar and File Explorer
+@ windows | An illustration of Windows, with the icons the app really draws: health in File Explorer, temperatures at the clock.
+On Windows the temperatures of up to two drives are also in the taskbar itself. In File Explorer, every drive gets a picture of its kind and a badge with its health. Both can be turned off in the settings, and disappear when the app quits.
+## gnome | GNOME panel
+On GNOME 45 or later the .deb and .rpm packages bring a panel extension. It shows all, the hottest or the default disk, with names and colours if you like, at the left, centre or right of the panel.
+
+# settings | | All settings
+@ settings-general | Settings → General. | m
+| Page | What you set there |
+| [[General]] | Theme, one of 19 languages, °C or °F, start at login |
+| [[Tray icon]] | Show it or not; hottest, default or all disks |
+| [[Taskbar]] | Temperatures in the taskbar (Windows) |
+| [[File Explorer]] | Health on the drives in This PC (Windows) |
+| [[Floating widget]] | On or off, opacity, locked position, drives |
+| [[Alerts]] | Events, limits, repeat |
+| [[E-mail]] | Server, recipients, daily status |
+| [[Temperature limits]] | The drive's own limits, or your own per type |
+| [[Disks]] | Names, and which drives are watched |
+| [[Updates]] | Automatic check, check now |
+| [[About]] | Version and licences |
+@ settings-disks | Settings → Disks: names, and a switch to stop watching a drive.
+
+=== Reference
+# systems | | What works where
+| | Windows | macOS | Linux |
+| Health, SMART, temperature, history | ✓ | ✓ | ✓ |
+| Self-tests | ✓ | ✓ | ✓ |
+| Live performance | ✓ | ✓ | ✓ |
+| Alerts, e-mail, health report | ✓ | ✓ | ✓ |
+| Floating widget, tray icon | ✓ | ✓ | ✓ |
+| Surface test and repair | ✓ | | ✓ |
+| Benchmark | ✓ | | ✓ |
+| Tests for flash drives and cards | ✓ | | ✓ |
+| Secure erase, locked drives | ✓ | | ✓ |
+| RAID | With the maker's tool | | ✓ |
+| Taskbar, File Explorer | ✓ | | |
+| GNOME panel, partition map, btrfs, dg-top | | | ✓ |
+USB hard disks and SSDs work if their adapter passes SMART data on. Most do.
+
+# linux | lin | Linux and the command line
+```
+sudo dg-top                           # live activity per disk and process
+journalctl -u disk-guardian -f        # follow the log of the service
+sudo disk-guardian --once             # read all disks once, print raw JSON
+sudo systemctl restart disk-guardian  # apply changed service settings
+```
+In `dg-top`, press <kbd>q</kbd> to quit and <kbd>+</kbd> or <kbd>-</kbd> to change how often it refreshes.
+The drive page also has a partition map with file system, encryption and mount point, plus errors and scrub state for btrfs.
+## collector | Service settings
+The service reads `/etc/diskguardian/collector.conf`:
+| Key | Default | Meaning |
+| `smart_interval` | 300 | Seconds between full SMART readings |
+| `temp_interval` | 3 | Seconds between temperature readings (SSD, NVMe) |
+| `hdd_temp_interval` | 60 | The same for hard disks |
+| `hdd_use_hwmon` | false | Read hard disks through the kernel's sensor. Some then never go to sleep |
+| `wake_for_first_scan` | true | Wake a sleeping disk that was never read before |
+| `request_group` | sudo | Whose members may start tests |
+| `ignore_devices` | | Drives the service leaves alone, for example `sdc sdd` |
+
+# updates | | Updates
+The app looks for a new version when it starts and every 6 hours. If there is one, a banner appears, and [[Download and install]] does the rest after one administrator prompt. Every update is checked against the project's signature and its checksum first. The portable version tells you, but you replace it yourself.
+**The check fails?** The app also tries mirrors and uses the proxy of your system. If nothing gets through, turn on the system proxy or TUN mode of your VPN, or download the new version from the [releases page](https://github.com/cyruspg/disk-guardian/releases/latest) and install it over the old one. Settings and history stay.
+
+# privacy | | Privacy and safety
+- No account, no ads, no statistics. The only thing the app fetches from the internet is the update check, and you can turn that off.
+- If you set up e-mail alerts, they go straight to your own mail server.
+- Watching a drive only reads. Something is written or deleted only when you start it yourself.
+- Only the small background service has administrator rights. It leaves its readings in a local file, and the app reads that.
+
+# help | | When something is wrong
+?? A drive is "Unknown"
+It gives no SMART data. That is normal for virtual machines and some USB adapters. Disks behind a RAID card need the maker's tool on Windows, see [RAID](#raid).
+?? A drive is missing
+Press [[Refresh now]]. Then look in [[Settings]] → [[Disks]] whether it is turned off.
+?? "Collector service is not running"
+The background service has stopped or was never set up. Press [[Install service]] (on Linux [[Start service]]) at the top of the window, or install the app again. On Linux, `systemctl status disk-guardian` says why.
+?? The surface test or benchmark button is missing
+These do not exist on macOS. The benchmark also needs a partition the system can use, and is not available for single disks of an array.
+?? A write test cannot be started
+The drive is your system drive, part of a RAID or write-protected. That is on purpose. Start the computer from another drive, or connect the drive to another computer.
+?? Does it keep my hard disk awake?
+No. Sleeping hard disks are left alone and read again when they wake up by themselves. Only a drive that was never read before is woken once.
+?? The score is good, but the computer is slow
+The score is about health, not speed. Run the [benchmark](#benchmark), and look at free space and temperature.
+?? I found a bug
+Please tell us on [GitHub](https://github.com/cyruspg/disk-guardian/issues), with the model of the drive and a health report without the serial number.
+
+# uninstall | | Uninstalling
+- **Windows:** Settings → Apps → Disk Guardian → Uninstall.
+- **macOS:** run the command below, then move the app to the Trash.
+- **Linux:** `sudo apt remove disk-guardian`, or `sudo apt purge disk-guardian` to delete history and settings too. If you installed the .rpm, remove it with your package manager.
+```
+sudo "/Applications/Disk Guardian.app/Contents/MacOS/disk-guardian" --uninstall-service
+```
+
+# words | | Words used here
+| Word | Meaning |
+| SMART | The drive's own record of its state: errors, hours, temperature |
+| Sector | The smallest piece of a drive, 512 or 4,096 bytes |
+| Reallocated sector | A bad sector the drive has replaced with a spare one |
+| Pending sector | A sector the drive could not read and will check at the next write |
+| CRC error | Data damaged on its way through the cable |
+| Cache | A small, fast part of an SSD that takes new data first |
+| IOPS | How many requests a drive answers per second |
+| Checksum | A fingerprint of a file that shows whether it was changed |

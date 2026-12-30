@@ -1,0 +1,472 @@
+<!doctype html>
+<!-- Written by desktop/scripts/build-site.mjs: edit docs/index.html or desktop/scripts/site/home.txt instead -->
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Disk Guardian: бесплатный контроль здоровья дисков для Windows, macOS и Linux</title>
+<meta name="description" content="Disk Guardian: бесплатная программа с открытым кодом для контроля дисков. Оценка SMART, температура, тесты поверхности, бенчмарк и ранние предупреждения для HDD, SSD, NVMe и USB. Без рекламы и телеметрии.">
+<link rel="canonical" href="https://cyruspg.github.io/disk-guardian/ru/">
+<link rel="alternate" hreflang="en" href="https://cyruspg.github.io/disk-guardian/">
+<link rel="alternate" hreflang="fa" href="https://cyruspg.github.io/disk-guardian/fa/">
+<link rel="alternate" hreflang="ru" href="https://cyruspg.github.io/disk-guardian/ru/">
+<link rel="alternate" hreflang="zh-CN" href="https://cyruspg.github.io/disk-guardian/zh/">
+<link rel="alternate" hreflang="x-default" href="https://cyruspg.github.io/disk-guardian/">
+<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ECEDEF" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Disk Guardian">
+<meta property="og:title" content="Узнайте о проблемах диска раньше, чем он откажет">
+<meta property="og:description" content="Бесплатный контроль здоровья дисков с открытым кодом для Windows, macOS и Linux: оценка SMART, температура, тесты поверхности и ранние предупреждения.">
+<meta property="og:url" content="https://cyruspg.github.io/disk-guardian/ru/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://cyruspg.github.io/disk-guardian/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script>
+  /* Theme before the first paint: saved choice, else the system's. */
+  (function () {
+    var t;
+    try { t = localStorage.getItem("dg-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+    /* "anim" hides what the opening animation brings in (motion.js); it goes away by itself if that never runs. */
+    if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      document.documentElement.classList.add("anim");
+      setTimeout(function () { document.documentElement.classList.remove("anim"); }, 4000);
+    }
+  })();
+</script>
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/support.js" defer></script>
+<script src="../assets/js/site.js" defer></script>
+<script src="../assets/js/platter.js" defer></script>
+<script src="../assets/js/vendor/gsap.min.js" defer></script>
+<script src="../assets/js/vendor/ScrollTrigger.min.js" defer></script>
+<script src="../assets/js/vendor/SplitText.min.js" defer></script>
+<script src="../assets/js/vendor/DrawSVGPlugin.min.js" defer></script>
+<script src="../assets/js/motion.js" defer></script>
+<script type="module" src="../assets/js/score.js"></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "name": "Disk Guardian",
+   "description": "Бесплатный контроль здоровья дисков с открытым кодом: данные SMART, температура, тесты поверхности, бенчмарк и ранние предупреждения для каждого диска.",
+   "url": "https://cyruspg.github.io/disk-guardian/ru/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Windows 10, Windows 11, macOS 10.15 or later, Linux",
+   "softwareVersion": "1.10.0",
+   "downloadUrl": "https://github.com/cyruspg/disk-guardian/releases/latest",
+   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "image": "https://cyruspg.github.io/disk-guardian/og.png",
+   "author": {
+    "@type": "Person",
+    "name": "Reza Ardi",
+    "url": "https://github.com/cyruspg"
+   },
+   "inLanguage": "ru"
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Disk Guardian действительно бесплатный?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Да. Исходный код открыт по лицензии GPL-3.0, нет ни платной версии, ни рекламы, ни учётной записи."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Безопасно ли её устанавливать?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Исходный код открыт, и файлы собирает из него GitHub Actions. У каждого выпуска есть SHA256SUMS.txt, подписанный ключом проекта, а обновление устанавливается, только если совпадают и подпись, и хеш файла. Сборки пока не имеют цифровой подписи, поэтому Windows SmartScreen или macOS Gatekeeper могут при первом запуске запросить подтверждение. Что нажать, показано в разделе об установке."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Насколько надёжна оценка здоровья?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Она отражает то, что диск сообщает о себе: переназначенные и ожидающие сектора, ошибки носителя, неудачные самотесты, а для SSD остаток ресурса. Так заранее видно большинство постепенных отказов. Внезапный отказ, например контроллера, всё равно может случиться без предупреждения, поэтому делайте резервные копии важных данных."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Не помешает ли программа жёстким дискам засыпать?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Нет. Спящие жёсткие диски пропускаются и читаются снова, когда проснутся сами. Единственное исключение — диск, который ещё ни разу не читали: его будят один раз, чтобы он не остался без данных."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Может ли программа изменить или удалить мои файлы?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Наблюдение только читает. Запись происходит, лишь когда вы сами запускаете тест, ремонт или стирание, где это указано. Тесты, которые пишут на весь диск, каждый раз требуют подтверждения администратора, а те, что удаляют всё, ещё и ввода DELETE."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Почему у диска состояние «Неизвестно»?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Диск не отдаёт данные SMART. Так обычно бывает с дисками виртуальных машин и некоторыми USB-переходниками. Для дисков за аппаратным RAID-контроллером в Windows нужна утилита контроллера: HPE ssacli или Broadcom StorCLI / Dell PERCCLI."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Может ли она разблокировать диск с паролем?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Нет. Она распознаёт диск, заблокированный паролем, и объясняет, что поможет, но не может снять пароль или добраться до данных. Она может снять защиту от записи, установленную системой, и сбросить диск с самошифрованием (Opal) по PSID с этикетки, что удаляет с него всё. Обе функции экспериментальные и работают в Windows и Linux."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Как работают обновления?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Программа ищет новую версию при запуске и каждые несколько часов и устанавливает её после одного подтверждения администратора. Проверку можно отключить в разделе Настройки → Обновления. Портативная версия сама не обновляется."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Что пока не поддерживается?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Storage Spaces в Windows и LVM RAID в Linux (их диски видны, сам массив нет) и 32-битный ARM Linux. В macOS нет тестов поверхности, бенчмарка и тестов флешек. Расширению панели нужен GNOME 45 или новее."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Как удалить программу?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Windows: Параметры → Приложения → Disk Guardian → Удалить. Linux: sudo apt remove disk-guardian или purge, чтобы удалить также историю и настройки. macOS: выполните команду ниже, затем переместите программу в Корзину. sudo \"/Applications/Disk Guardian.app/Contents/MacOS/disk-guardian\" --uninstall-service"
+     }
+    }
+   ],
+   "inLanguage": "ru"
+  }
+ ]
+}
+</script>
+<script type="application/json" id="words">{"Switch to dark theme":"Включить тёмную тему","Switch to light theme":"Включить светлую тему","Installer for Windows 10 and 11, ARM64":"Установщик для Windows 10 и 11, ARM64","Installer for Windows 10 and 11, 64-bit":"Установщик для Windows 10 и 11, 64-бит","macOS 10.15 or later, Apple silicon and Intel":"macOS 10.15 и новее, Apple silicon и Intel",".deb, .rpm and AppImage, x86-64 and ARM64":".deb, .rpm и AppImage, x86-64 и ARM64","Download for {name}":"Скачать для {name}","Windows":"Windows","macOS":"macOS","Linux":"Linux","v{version}":"Версия {version}","Live demo of Disk Guardian with sample drives":"Демоверсия Disk Guardian с вымышленными дисками","Copied":"Скопировано","Copy command":"Скопировать команду","Copy the {name} address":"Скопировать адрес {name}","Card or PayPal":"Карта или PayPal","Card":"Карта","Once or monthly":"Разово или ежемесячно","TRON network (TRC20)":"Сеть TRON (TRC20)","BTC network":"Сеть BTC","(does not lower the score)":"(не снижает оценку)","Reading… {p}%":"Чтение… {p}%","{n} unreadable areas":"Нечитаемых областей: {n}","{t} left":"Осталось {t}","{h} h {m} min":"{h} ч {m} мин","MB/s":"МБ/с"}</script>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#D4F25A"/><rect x="28" y="62" width="200" height="132" rx="30" fill="#0E0E10"/><polyline points="54,121 92,121 110,87 135,155 155,101 171,121 202,121" fill="none" stroke="#D4F25A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="196" cy="164" r="12" fill="#D4F25A"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></g></symbol><symbol id="i-chev" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.500 6 6 6-6"/></g></symbol><symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500"/></g></symbol><symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/></g></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></g></symbol><symbol id="i-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/></g></symbol><symbol id="i-star" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4 2.500 5.100 5.600.8-4 4 .9 5.600-5-2.600-5 2.600.9-5.600-4-4 5.600-.8z"/></g></symbol><symbol id="i-cursor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.500 19 10l-6 2.300L10.500 18z"/></g></symbol><symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100"/></g></symbol><symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700z"/></g></symbol><symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></g></symbol><symbol id="i-bug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7.500" y="8" width="9" height="12" rx="4.500"/><path d="M9 8a3 3 0 0 1 6 0M4 13.500h3.500M16.500 13.500H20M5 8l2.800 2M19 8l-2.800 2M5 19l2.800-2M19 19l-2.800-2"/></g></symbol><symbol id="i-lang" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.400 3.700 5.200 3.700 8.500S14.500 18.100 12 20.500C9.500 18.100 8.300 15.300 8.300 12S9.500 5.900 12 3.500z"/></g></symbol><symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.500v4.500M12 16.500v.1M10.300 4.500 3.200 17a2 2 0 0 0 1.700 3h14.200a2 2 0 0 0 1.700-3L13.700 4.500a2 2 0 0 0-3.400 0z"/></g></symbol><symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.610.070-.610 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.560-1.110-4.560-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.940.360.310.680.920.680 1.850v2.740c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></symbol><symbol id="d-nvme" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M3.5 6.5h17A1.5 1.5 0 0 1 22 8v2.4a1.6 1.6 0 0 0 0 3.2V16a1.5 1.5 0 0 1-1.5 1.5H6.4v-2.6H5v2.6H3.5A1.5 1.5 0 0 1 2 16V8a1.5 1.5 0 0 1 1.5-1.5zM3.8 8.2h0.0a0.4 0.4 0 0 1 0.4 0.4v3.8a0.4 0.4 0 0 1-0.4 0.4h-0.0a0.4 0.4 0 0 1-0.4-0.4v-3.8a0.4 0.4 0 0 1 0.4-0.4zM5.6000000000000005 8.2h0.0a0.4 0.4 0 0 1 0.4 0.4v3.8a0.4 0.4 0 0 1-0.4 0.4h-0.0a0.4 0.4 0 0 1-0.4-0.4v-3.8a0.4 0.4 0 0 1 0.4-0.4zM8.9 8.6h2.6000000000000005a0.9 0.9 0 0 1 0.9 0.9v5.0a0.9 0.9 0 0 1-0.9 0.9h-2.6000000000000005a0.9 0.9 0 0 1-0.9-0.9v-5.0a0.9 0.9 0 0 1 0.9-0.9zM14.700000000000001 8.6h2.6000000000000005a0.9 0.9 0 0 1 0.9 0.9v5.0a0.9 0.9 0 0 1-0.9 0.9h-2.6000000000000005a0.9 0.9 0 0 1-0.9-0.9v-5.0a0.9 0.9 0 0 1 0.9-0.9z"/></g></symbol><symbol id="d-hdd" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M6 2.5h12a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3h-12a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3zM17.6 10a5.6 5.6 0 1 0-11.2 0a5.6 5.6 0 1 0 11.2 0zM13.7 10a1.7 1.7 0 1 0-3.4 0a1.7 1.7 0 1 0 3.4 0zM7.3 17h3.4a0.8 0.8 0 0 1 0.8 0.8v0.0a0.8 0.8 0 0 1-0.8 0.8h-3.4a0.8 0.8 0 0 1-0.8-0.8v-0.0a0.8 0.8 0 0 1 0.8-0.8zM17.6 17.8a1 1 0 1 0-2 0a1 1 0 1 0 2 0z"/><path d="M16.4 14.4l-2.9-2.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></g></symbol><symbol id="d-ssd" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M5.1 4h13.8a2.6 2.6 0 0 1 2.6 2.6v10.8a2.6 2.6 0 0 1-2.6 2.6h-13.8a2.6 2.6 0 0 1-2.6-2.6v-10.8a2.6 2.6 0 0 1 2.6-2.6zM6.7 7h6.1a1.2 1.2 0 0 1 1.2 1.2v7.6a1.2 1.2 0 0 1-1.2 1.2h-6.1a1.2 1.2 0 0 1-1.2-1.2v-7.6a1.2 1.2 0 0 1 1.2-1.2zM10.9 8.4L7.9 12.6h2l-.7 3 3.2-4.3h-2zM16.3 7h1.4a0.8 0.8 0 0 1 0.8 0.8v2.6a0.8 0.8 0 0 1-0.8 0.8h-1.4a0.8 0.8 0 0 1-0.8-0.8v-2.6a0.8 0.8 0 0 1 0.8-0.8zM16.3 12.8h1.4a0.8 0.8 0 0 1 0.8 0.8v2.6a0.8 0.8 0 0 1-0.8 0.8h-1.4a0.8 0.8 0 0 1-0.8-0.8v-2.6a0.8 0.8 0 0 1 0.8-0.8z"/></g></symbol><symbol id="d-flash" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M9.2 2h5.6A1.2 1.2 0 0 1 16 3.2V9H8V3.2A1.2 1.2 0 0 1 9.2 2zM10.100000000000001 4.4h0.9a0.3 0.3 0 0 1 0.3 0.3v1.2000000000000002a0.3 0.3 0 0 1-0.3 0.3h-0.9a0.3 0.3 0 0 1-0.3-0.3v-1.2000000000000002a0.3 0.3 0 0 1 0.3-0.3zM13.0 4.4h0.9a0.3 0.3 0 0 1 0.3 0.3v1.2000000000000002a0.3 0.3 0 0 1-0.3 0.3h-0.9a0.3 0.3 0 0 1-0.3-0.3v-1.2000000000000002a0.3 0.3 0 0 1 0.3-0.3zM7.2 9h9.6A1.2 1.2 0 0 1 18 10.2V19a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-8.8A1.2 1.2 0 0 1 7.2 9zM11.0 17.2h2.0a0.8 0.8 0 0 1 0.8 0.8v0.0a0.8 0.8 0 0 1-0.8 0.8h-2.0a0.8 0.8 0 0 1-0.8-0.8v-0.0a0.8 0.8 0 0 1 0.8-0.8z"/></g></symbol><symbol id="d-sas" viewBox="0 0 24 24"><g fill="currentColor"><path fill-rule="evenodd" d="M4.7 3h14.6a2.2 2.2 0 0 1 2.2 2.2v3.799999999999999a2.2 2.2 0 0 1-2.2 2.2h-14.6a2.2 2.2 0 0 1-2.2-2.2v-3.799999999999999a2.2 2.2 0 0 1 2.2-2.2zM7.8999999999999995 7.1a1.3 1.3 0 1 0-2.6 0a1.3 1.3 0 1 0 2.6 0zM10.8 6.3h6.4a0.8 0.8 0 0 1 0.8 0.8v0.0a0.8 0.8 0 0 1-0.8 0.8h-6.4a0.8 0.8 0 0 1-0.8-0.8v-0.0a0.8 0.8 0 0 1 0.8-0.8zM4.7 12.8h14.6a2.2 2.2 0 0 1 2.2 2.2v3.799999999999999a2.2 2.2 0 0 1-2.2 2.2h-14.6a2.2 2.2 0 0 1-2.2-2.2v-3.799999999999999a2.2 2.2 0 0 1 2.2-2.2zM7.8999999999999995 16.9a1.3 1.3 0 1 0-2.6 0a1.3 1.3 0 1 0 2.6 0zM10.8 16.1h6.4a0.8 0.8 0 0 1 0.8 0.8v0.0a0.8 0.8 0 0 1-0.8 0.8h-6.4a0.8 0.8 0 0 1-0.8-0.8v-0.0a0.8 0.8 0 0 1 0.8-0.8z"/></g></symbol></svg>
+<a class="skip" href="#main">Перейти к содержанию</a>
+
+<header class="top">
+  <nav class="nav" aria-label="Основная навигация">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span>Disk Guardian</span></a>
+    <div id="nav-links" class="nav-links">
+      <a href="#features">Возможности</a><a href="#drives">Диски</a><a href="#download">Скачать</a><a href="#guide">Установка</a><a href="#faq">Вопросы</a><a href="../manual/ru/">Руководство</a>
+    </div>
+    <div class="nav-end">
+      <details class="lang-menu"><summary class="icon-btn" aria-label="Язык"><svg aria-hidden="true"><use href="#i-lang"/></svg></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="./" lang="ru" hreflang="ru" aria-current="true">Русский</a></li><li><a href="../zh/" lang="zh-CN" hreflang="zh-CN">简体中文</a></li></ul></details>
+      <button class="icon-btn theme-toggle" type="button" aria-label="Сменить тему"><svg aria-hidden="true"><use href="#i-sun"/></svg><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <a class="btn btn-sm nav-gh" href="https://github.com/cyruspg/disk-guardian" aria-label="Звезда на GitHub"><svg aria-hidden="true"><use href="#i-gh"/></svg><span>Звезда</span><em data-stars hidden></em></a>
+      <a class="btn btn-sm nav-demo" href="../demo/?lang=ru"><svg aria-hidden="true"><use href="#i-cursor"/></svg><span>Демо</span></a>
+      <a class="btn btn-sm nav-give" href="#support" aria-label="Поддержать проект"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Поддержать</span></a>
+      <a class="btn btn-sm btn-primary nav-dl" href="#download">Скачать</a>
+      <button class="icon-btn nav-menu" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Меню"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+  <canvas id="platter" aria-hidden="true"></canvas>
+  <div class="wrap hero-text">
+    <a class="news" href="#history"><b>Новое</b> История SMART, прогноз ресурса SSD и отчёты о состоянии <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <h1 id="hero-title"><span class="ln">Узнайте о проблемах диска</span> <span class="hl">раньше, чем он откажет.</span></h1>
+    <p class="tagline">Бесплатный контроль здоровья дисков с открытым кодом для Windows, macOS и Linux.</p>
+    <p class="lede">Disk Guardian читает то, что диски сообщают о себе, превращает это в одну оценку здоровья с понятным объяснением и предупреждает, когда что-то меняется.</p>
+    <div class="cta">
+      <a class="btn btn-primary btn-xl" href="#download" data-dl><svg aria-hidden="true"><use href="#i-down"/></svg><span>Скачать Disk Guardian</span></a>
+      <a class="btn btn-xl" href="#download">Все загрузки</a>
+      <a class="btn btn-xl" href="https://github.com/cyruspg/disk-guardian"><svg aria-hidden="true"><use href="#i-star"/></svg>Звезда на GitHub<em data-stars hidden></em></a>
+      <a class="btn btn-xl" href="#support"><svg aria-hidden="true"><use href="#i-heart"/></svg>Поддержать проект</a>
+    </div>
+    <p class="dl-note"><span data-dl-note>Версия 1.10.0 · Windows, macOS и Linux</span></p>
+    <ul class="ticks">
+      <li><svg aria-hidden="true"><use href="#i-check"/></svg>Бесплатно, открытый код (GPL-3.0)</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Windows, macOS, Linux</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Без рекламы и телеметрии</li>
+    </ul>
+  </div>
+  <div class="wrap">
+    <div class="shot">
+      <div class="shot-window">
+        <img class="only-dark" src="../assets/img/ru/dash-dark.webp" width="2170" height="973" alt="Сводка: пять дисков с оценкой здоровья, температурой, часами работы и объёмом записи по дням." decoding="async" loading="lazy"><img class="only-light" src="../assets/img/ru/dash-light.webp" width="2170" height="973" alt="" decoding="async" loading="lazy">
+      </div>
+      <div class="toast" aria-hidden="true"><svg aria-hidden="true"><use href="#mark"/></svg><div><b>WD Blue 2TB</b><span>Секторов, ожидающих переназначения: 11</span></div></div>
+      <img class="shot-widget" src="../assets/img/ru/widget-dark.webp" width="680" height="763" alt="Плавающий виджет со здоровьем, температурой и текущей скоростью трёх дисков." loading="lazy" decoding="async">
+      <a class="btn btn-xl shot-cta" href="../demo/?lang=ru" data-demo><svg aria-hidden="true"><use href="#i-cursor"/></svg>Открыть демо</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap stats" aria-label="Disk Guardian в цифрах">
+  <div><b>0–100</b><strong>одна оценка на диск</strong><span>и все её причины простыми словами</span></div>
+  <div><b><span data-size="Windows-Setup-x64.exe">4.2 MB</span></b><strong>установщик для Windows</strong><span>фоновая служба уже внутри</span></div>
+  <div><b>19</b><strong>языков</strong><span>с полной поддержкой письма справа налево</span></div>
+  <div><b>0</b><strong>рекламы, учётных записей и трекеров</strong><span>единственный запрос в сеть — проверка обновлений, и её можно отключить</span></div>
+</section>
+
+<section class="wrap section" id="features" aria-labelledby="features-title">
+  <h2 id="features-title"><span class="ln">Диски обычно предупреждают заранее.</span> <span class="dim">Теперь вы это услышите.</span></h2>
+
+  <article class="row">
+    <div class="row-text">
+      <p class="kicker">Оценка здоровья</p>
+      <h3>Одно число и причины, которые за ним стоят.</h3>
+      <p>Переназначенные сектора, растущие счётчики ошибок и изношенная флеш-память часто видны в данных SMART самого диска за недели до поломки. Измените значения и посмотрите, как Disk Guardian оценит диск.</p>
+      <ul class="list">
+        <li><b>Хорошо, предупреждение или критично</b> для каждого диска, и не только цветом.</li>
+        <li><b>Учитываются только данные самого диска.</b> Плохой кабель или жаркий день указаны отдельно и не снижают оценку.</li>
+        <li><b>Полная картина</b> на соседней вкладке: атрибуты SMART, журнал состояния NVMe и счётчики SAS.</li>
+      </ul>
+    </div>
+    <div class="row-art">
+      <form class="lab" id="score-lab" data-level="warn" aria-label="Попробуйте оценку здоровья">
+        <div class="lab-top"><output class="lab-score">81</output><span class="chip chip-warn"><i></i><span>Предупреждение</span></span>
+          <div class="meter"><i style="inline-size:81%"></i></div></div>
+        <ul class="lab-issues" aria-live="polite"><li class="warn">Переназначенных секторов: 48</li></ul>
+        <fieldset class="seg"><legend>Переназначенные секторы</legend><div><label><input type="radio" name="realloc" value="0"><span>0</span></label><label><input type="radio" name="realloc" value="4"><span>4</span></label><label><input type="radio" name="realloc" value="48" checked><span>48</span></label><label><input type="radio" name="realloc" value="160"><span>160</span></label></div></fieldset>
+        <fieldset class="seg"><legend>Ожидающие секторы</legend><div><label><input type="radio" name="pending" value="0" checked><span>0</span></label><label><input type="radio" name="pending" value="3"><span>3</span></label><label><input type="radio" name="pending" value="12"><span>12</span></label></div></fieldset>
+        <fieldset class="seg"><legend>Остаток ресурса SSD</legend><div><label><input type="radio" name="life" value="98" checked><span>98%</span></label><label><input type="radio" name="life" value="60"><span>60%</span></label><label><input type="radio" name="life" value="8"><span>8%</span></label></div></fieldset>
+        <fieldset class="seg"><legend>Ошибки кабеля (CRC)</legend><div><label><input type="radio" name="crc" value="0" checked><span>0</span></label><label><input type="radio" name="crc" value="12"><span>12</span></label><label><input type="radio" name="crc" value="80"><span>80</span></label></div></fieldset>
+        <p class="fine">Здесь работает настоящий код оценки из программы, для SSD.</p>
+      </form>
+    </div>
+  </article>
+
+  <article class="row flip" id="history">
+    <div class="row-text">
+      <p class="kicker">История SMART</p>
+      <h3>Увидьте день, когда всё началось.</h3>
+      <p>Одно измерение мало о чём говорит. Disk Guardian делает запись о каждом диске раз в день и при каждом изменении счётчика ошибок, а затем строит графики за месяцы и годы.</p>
+      <ul class="list">
+        <li><b>Графики</b> здоровья, ресурса SSD, температуры, объёма записи, времени работы и ошибок.</li>
+        <li><b>«Что изменилось»</b> перечисляет все новые ошибки с датами.</li>
+        <li><b>Прогноз ресурса SSD:</b> сколько ещё можно записать и на сколько примерно этого хватит при вашем темпе.</li>
+      </ul>
+    </div>
+    <div class="row-art"><figure class="frame"><img class="only-dark" src="../assets/img/ru/smart-dark.webp" width="1281" height="797" alt="График за год: оценка умирающего жёсткого диска ступенями падает со 100 до 30." loading="lazy" decoding="async"><img class="only-light" src="../assets/img/ru/smart-light.webp" width="1281" height="797" alt="" loading="lazy" decoding="async"></figure></div>
+  </article>
+
+  <article class="row">
+    <div class="row-text">
+      <p class="kicker">Тесты поверхности <span class="tag">Windows и Linux</span></p>
+      <h3>Прочитайте каждый сектор. Спасите то, что можно спасти.</h3>
+      <p>Наблюдайте за всей поверхностью блок за блоком: быстрые, медленные, нечитаемые, отремонтированные. Если тест найдёт плохие сектора, «Быстрый ремонт» перечитает их, чтобы спасти данные, и перезапишет, чтобы диск мог их заменить.</p>
+      <ul class="list">
+        <li><b>Семь тестов:</b> от теста чтения, который ничего не меняет, до полной перезаписи.</li>
+        <li><b>Какие файлы задеты:</b> файлы на отремонтированных секторах отмечены как спасённые или повреждённые (NTFS и ext2/3/4).</li>
+        <li><b>Защита:</b> запись требует подтверждения администратора, удаление — ввода слова DELETE, а системный диск можно только читать.</li>
+      </ul>
+    </div>
+    <div class="row-art"><figure class="frame"><img class="only-dark" src="../assets/img/ru/surface-dark.webp" width="1330" height="1190" alt="Тест поверхности на 68 процентах: сетка блоков, большинство быстрые, несколько медленных и три нечитаемых." loading="lazy" decoding="async"><img class="only-light" src="../assets/img/ru/surface-light.webp" width="1330" height="1190" alt="" loading="lazy" decoding="async"></figure></div>
+  </article>
+
+  <article class="row flip">
+    <div class="row-text">
+      <p class="kicker">Бенчмарк <span class="tag">Windows и Linux</span></p>
+      <h3>Он такой же быстрый, как обещает коробка?</h3>
+      <p>Тесты последовательной и случайной скорости, настоящее копирование больших и мелких файлов и простое объяснение, что значат числа и что сдерживает диск.</p>
+      <ul class="list">
+        <li><b>Длительная запись</b> определяет размер быстрого кэша SSD и скорость, которая остаётся после его заполнения.</li>
+        <li><b>Прошлые результаты</b> хранятся и сравниваются, их можно сохранить как картинку.</li>
+        <li><b>Ваши файлы не меняются:</b> тест работает во временном файле, который потом удаляется.</li>
+      </ul>
+    </div>
+    <div class="row-art"><figure class="frame"><img class="only-dark" src="../assets/img/ru/bench-dark.webp" width="1715" height="1435" alt="Бенчмарк NVMe SSD: последовательное чтение 7403 МБ/с и запись 6851 МБ/с, со шкалой и полосами результатов." loading="lazy" decoding="async"><img class="only-light" src="../assets/img/ru/bench-light.webp" width="1715" height="1435" alt="" loading="lazy" decoding="async"></figure></div>
+  </article>
+
+  <article class="row">
+    <div class="row-text">
+      <p class="kicker">Оповещения</p>
+      <h3>Узнавайте так, как удобно вам.</h3>
+      <p>Выберите уведомление, звук или письмо для каждого события: отказ диска, низкая оценка, высокая температура, новые ошибки, мало места, завершённый тест, исчезнувший диск.</p>
+      <ul class="list">
+        <li><b>Письма через любой SMTP-сервер</b> нескольким получателям, при желании с ежедневным отчётом.</li>
+        <li><b>Собственные пределы температуры каждого диска</b> или те, что вы зададите для типа.</li>
+        <li><b>Пароль</b> от почты хранится в зашифрованном виде на вашем компьютере.</li>
+      </ul>
+    </div>
+    <div class="row-art"><figure class="frame"><img class="only-dark" src="../assets/img/ru/alerts-dark.webp" width="1575" height="1085" alt="Настройки оповещений: таблица событий с флажками для уведомления, звука и письма." loading="lazy" decoding="async"><img class="only-light" src="../assets/img/ru/alerts-light.webp" width="1575" height="1085" alt="" loading="lazy" decoding="async"></figure></div>
+  </article>
+
+  <div class="cards">
+    <article class="card wide card-img"><div><h3>Производительность в реальном времени</h3><p>Скорость чтения и записи и активность диска прямо сейчас, со средними и пиковыми значениями.</p></div><img class="only-dark" src="../assets/img/ru/perf-dark.webp" width="1253" height="529" alt="Скорость передачи SSD в реальном времени." loading="lazy" decoding="async"><img class="only-light" src="../assets/img/ru/perf-light.webp" width="1253" height="529" alt="" loading="lazy" decoding="async"></article>
+    <article class="card wide card-img"><div><h3>Отчёт о состоянии</h3><p>Сохраните состояние диска в PDF или картинку для продажи или гарантии. Серийный номер добавляется, только если вы этого захотите.</p></div><img class="only-dark" src="../assets/img/ru/report-dark.webp" width="1260" height="1505" alt="Отчёт о состоянии SSD на одной странице." loading="lazy" decoding="async"><img class="only-light" src="../assets/img/ru/report-light.webp" width="1260" height="1505" alt="" loading="lazy" decoding="async"></article>
+    <article class="card"><h3>Всегда на виду</h3><p>Температура в трее, строке меню или на панели задач Windows, плавающий виджет, значки здоровья в Проводнике и расширение панели GNOME.</p></article>
+    <article class="card"><h3>Поддельные флешки</h3><p>У флешек и SD-карт нет данных SMART, поэтому Disk Guardian проверяет их сам: поддельный объём, обратное чтение, скорость и класс SD.</p><p class="fine">Windows и Linux</p></article>
+    <article class="card"><h3>RAID</h3><p>Массивы распознаются, и у каждого диска в них своя оценка: HPE, LSI / Broadcom, Dell PERC и другие, а в Linux ещё mdadm и ZFS.</p></article>
+    <article class="card"><h3>Безопасное стирание</h3><p>NVMe SSD стирают себя сами командой sanitize или format, а результат затем проверяется.</p><p class="fine">Экспериментально, Windows и Linux</p></article>
+    <article class="card card-lang"><h3>Говорит на вашем языке</h3><p>Выберите язык, чтобы открыть на нём демоверсию.</p><div class="langs"><a href="../demo/?lang=en" lang="en" hreflang="en">English</a><a href="../demo/?lang=ar" lang="ar" hreflang="ar">العربية</a><a href="../demo/?lang=de" lang="de" hreflang="de">Deutsch</a><a href="../demo/?lang=es" lang="es" hreflang="es">Español</a><a href="../demo/?lang=fa" lang="fa" hreflang="fa">فارسی</a><a href="../demo/?lang=fr" lang="fr" hreflang="fr">Français</a><a href="../demo/?lang=hi" lang="hi" hreflang="hi">हिन्दी</a><a href="../demo/?lang=id" lang="id" hreflang="id">Indonesia</a><a href="../demo/?lang=it" lang="it" hreflang="it">Italiano</a><a href="../demo/?lang=ja" lang="ja" hreflang="ja">日本語</a><a href="../demo/?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="../demo/?lang=nl" lang="nl" hreflang="nl">Nederlands</a><a href="../demo/?lang=pl" lang="pl" hreflang="pl">Polski</a><a href="../demo/?lang=pt" lang="pt" hreflang="pt">Português</a><a href="../demo/?lang=ru" lang="ru" hreflang="ru">Русский</a><a href="../demo/?lang=tr" lang="tr" hreflang="tr">Türkçe</a><a href="../demo/?lang=uk" lang="uk" hreflang="uk">Українська</a><a href="../demo/?lang=vi" lang="vi" hreflang="vi">Tiếng Việt</a><a href="../demo/?lang=zh" lang="zh" hreflang="zh">简体中文</a></div></article>
+  </div>
+</section>
+
+<section class="wrap section" id="drives" aria-labelledby="drives-title">
+  <h2 id="drives-title"><span class="ln">На чём бы вы ни хранили данные.</span> <span class="dim">И честно об ограничениях.</span></h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="drives-title">
+  <table>
+    <thead><tr><th scope="col">Диск</th><th scope="col">Здоровье</th><th scope="col">Температура</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-nvme"/></svg>NVMe SSD</span></th><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Есть</span></td><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Есть</span></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-ssd"/></svg>SATA SSD</span></th><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Есть</span></td><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Есть</span></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-hdd"/></svg>Жёсткий диск SATA</span></th><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Есть</span></td><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Есть</span></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-sas"/></svg>SAS и SCSI</span></th><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Есть</span></td><td><span class="yes"><svg aria-hidden="true"><use href="#i-check"/></svg>Есть</span></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-hdd"/></svg>USB-диск</span></th><td>Обычно есть <sup>1</sup></td><td>Обычно есть <sup>1</sup></td></tr>
+      <tr><th scope="row"><span class="drv"><svg aria-hidden="true"><use href="#d-flash"/></svg>USB-флешка, SD-карта</span></th><td>Свои тесты <sup>2</sup></td><td class="no">Нет</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="fine"><sup>1</sup> Если USB-переходник передаёт данные SMART; большинство передаёт. <sup>2</sup> У флешек и карт памяти нет данных SMART. Тесты работают в Windows и Linux.</p>
+</section>
+
+<section class="wrap section" id="download" aria-labelledby="download-title">
+  <h2 id="download-title">Бесплатно для любого компьютера.</h2>
+  <p class="sub">Версия <span data-version>1.10.0</span>, прямо с <a href="https://github.com/cyruspg/disk-guardian/releases/latest">GitHub</a>.</p>
+  <div class="dl">
+    <article class="dl-card" data-os="windows"><span class="mine-tag">Ваша система</span>
+      <h3>Windows</h3><p>Windows 10 и 11</p>
+      <ul>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe"><span><b>Установщик, 64-бит</b><em>Рекомендуется</em><small><span data-size="Windows-Setup-x64.exe">4.2 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe" title="Установщик для Windows на ARM">ARM64</a><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe" title="Установщик для 32-битной Windows">32-бит</a></div></li>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip"><span><b>Портативная, 64-бит</b><small><span data-size="Windows-Portable-x64.zip">5.2 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip" title="Портативная для Windows на ARM">ARM64</a><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip" title="Портативная для 32-битной Windows">32-бит</a></div></li>
+      </ul>
+      <p class="dl-tip">Установщик настраивает фоновую службу и сам обновляет программу. Портативная версия запускается из любой папки или с флешки и сама не обновляется.</p>
+    </article>
+    <article class="dl-card" data-os="mac"><span class="mine-tag">Ваша система</span>
+      <h3>macOS</h3><p>macOS 10.15 и новее</p>
+      <ul>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg"><span><b>Apple silicon</b><em>M1 и новее</em><small><span data-size="macOS-aarch64.dmg">4.4 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a></li>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg"><span><b>Intel</b><small><span data-size="macOS-x64.dmg">4.5 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a></li>
+      </ul>
+      <p class="dl-tip">Не знаете, какая нужна? Откройте меню Apple → <b>Об этом Mac</b>. Если там указан чип Apple M…, берите первую.</p>
+    </article>
+    <article class="dl-card" data-os="linux"><span class="mine-tag">Ваша система</span>
+      <h3>Linux</h3><p>x86-64 и ARM64</p>
+      <ul>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-amd64.deb"><span><b>Debian, Ubuntu, Mint (.deb)</b><small><span data-size="Linux-amd64.deb">6.0 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-arm64.deb" title=".deb для ARM64">ARM64</a></div></li>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.rpm"><span><b>Fedora, openSUSE (.rpm)</b><small><span data-size="Linux-x86_64.rpm">6.0 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.rpm" title=".rpm для ARM64">ARM64</a></div></li>
+        <li class="dl-item"><a class="dl-main" href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-x86_64.AppImage"><span><b>Любой дистрибутив (AppImage)</b><small><span data-size="Linux-x86_64.AppImage">84 MB</span></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></a><div class="dl-alt"><a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Linux-aarch64.AppImage" title="AppImage для ARM64">ARM64</a></div></li>
+      </ul>
+      <p class="dl-tip">Пакеты включают службу и расширение панели GNOME. Для AppImage сначала установите <code>smartmontools</code>.</p>
+    </article>
+  </div>
+  <div class="verify"><div><h3>Проверьте загрузку</h3><p>У каждого выпуска есть подписанный <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>. Сравните его с хешем своего файла.</p></div>
+    <div class="code"><pre><span class="c"># Windows (PowerShell)</span>
+Get-FileHash .\Disk-Guardian-*.exe
+<span class="c"># macOS</span>
+shasum -a 256 Disk-Guardian-*.dmg
+<span class="c"># Linux</span>
+sha256sum -c SHA256SUMS.txt --ignore-missing</pre></div></div>
+</section>
+
+<section class="wrap section" id="guide" aria-labelledby="guide-title">
+  <div class="guide-head"><div><h2 id="guide-title">Готово к работе за две минуты.</h2><p class="sub">Каждая страница и каждый тест с картинками: <a href="../manual/ru/">полное руководство</a>.</p></div>
+    <div class="tabs" role="tablist" aria-label="Ваша система">
+      <button role="tab" type="button" id="tab-windows" aria-controls="panel-windows" aria-selected="true">Windows</button>
+      <button role="tab" type="button" id="tab-mac" aria-controls="panel-mac" aria-selected="false" tabindex="-1">macOS</button>
+      <button role="tab" type="button" id="tab-linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1">Linux</button>
+    </div></div>
+  <div class="panel" role="tabpanel" id="panel-windows" aria-labelledby="tab-windows">
+    <ol class="steps">
+      <li><h3>Запустите установщик</h3><p>Откройте <code>Disk-Guardian-Windows-Setup-x64.exe</code>.</p></li>
+      <li><h3>Если появится SmartScreen, выберите «Подробнее» → «Выполнить в любом случае»</h3><p>Сборки пока не имеют цифровой подписи, поэтому Windows может один раз переспросить. Исходный код и процесс сборки открыты.</p></li>
+      <li><h3>Подтвердите запрос прав администратора</h3><p>Они нужны для чтения данных SMART. Их получает только небольшая фоновая служба, а программа работает от имени обычного пользователя.</p></li>
+      <li><h3>Диски появятся сами</h3><p>Disk Guardian остаётся в трее и сообщает, когда что-то меняется.</p></li>
+    </ol>
+    <div class="mock mock-win" aria-hidden="true"><b>Система Windows защитила ваш компьютер</b><p>Фильтр SmartScreen в Microsoft Defender предотвратил запуск неопознанного приложения, которое может подвергнуть компьютер риску.</p><u>Подробнее</u><p>Приложение: Disk-Guardian-Windows-Setup-x64.exe<br>Издатель: Неизвестный издатель</p><div><span class="hot">Выполнить в любом случае</span><span>Не выполнять</span></div><small>Иллюстрация одноразового запроса</small></div>
+  </div>
+  <div class="panel" role="tabpanel" id="panel-mac" aria-labelledby="tab-mac" hidden>
+    <ol class="steps">
+      <li><h3>Перетащите Disk Guardian в «Программы»</h3><p>Сначала откройте <code>.dmg</code> для своего Mac.</p></li>
+      <li><h3>Щёлкните программу правой кнопкой и выберите «Открыть»</h3><p>Сборки пока не заверены Apple, поэтому macOS может заблокировать первый запуск. Если так и осталось, откройте <b>Системные настройки → Конфиденциальность и безопасность → Все равно открыть</b>.</p></li>
+      <li><h3>Один раз нажмите «Установить службу»</h3><p>Программа запросит пароль, чтобы настроить фоновую службу, которая читает диски.</p></li>
+    </ol>
+    <div class="mock mock-term"><p>Или доверьте это скрипту. Он сверяет загрузку с контрольной суммой и устанавливает её. Для обновления запустите его снова.</p><div class="code"><pre>curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash</pre></div></div>
+  </div>
+  <div class="panel" role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" hidden>
+    <ol class="steps">
+      <li><h3>Выполните команду установки</h3><p>Она выбирает .deb, .rpm или AppImage для вашей системы, сверяет контрольную сумму и устанавливает.</p></li>
+      <li><h3>Откройте Disk Guardian из меню приложений</h3><p>В AppImage один раз нажмите <b>Запустить службу</b>.</p></li>
+      <li><h3>В GNOME один раз выйдите и войдите снова</h3><p>После этого температура дисков появится на верхней панели.</p></li>
+    </ol>
+    <div class="mock mock-term"><p>Установить или обновить:</p><div class="code"><pre>curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash</pre></div><p>Активность по дискам и процессам, прямо в терминале:</p><div class="code"><pre>sudo dg-top</pre></div></div>
+  </div>
+</section>
+
+<section class="wrap section" id="support" aria-labelledby="support-title">
+  <div class="give-card">
+    <div class="give-text">
+      <h2 id="support-title">Это бесплатно. Но помощь пригодится.</h2>
+      <p>У Disk Guardian нет платной версии и рекламы. Если он вовремя вас предупредил, вы можете помочь в ответ.</p>
+      <ul>
+        <li><svg aria-hidden="true"><use href="#i-star"/></svg><a href="https://github.com/cyruspg/disk-guardian">Поставьте проекту звезду на GitHub</a></li>
+        <li><svg aria-hidden="true"><use href="#i-bug"/></svg><a href="https://github.com/cyruspg/disk-guardian/issues">Сообщите об ошибке или предложите идею</a></li>
+        <li><svg aria-hidden="true"><use href="#i-lang"/></svg><a href="https://github.com/cyruspg/disk-guardian#contributing">Улучшите перевод</a></li>
+      </ul>
+    </div>
+    <div id="donate" class="give-list" hidden></div>
+  </div>
+</section>
+
+<section class="wrap section faq" id="faq" aria-labelledby="faq-title">
+  <div><h2 id="faq-title">Вопросы и ответы.</h2><p class="sub">Что-то ещё? <a href="https://github.com/cyruspg/disk-guardian/issues">Спросите на GitHub</a>.</p></div>
+  <div class="acc-list">
+<details open><summary>Disk Guardian действительно бесплатный?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Да. Исходный код открыт по лицензии GPL-3.0, нет ни платной версии, ни рекламы, ни учётной записи.</p></div></details>
+<details><summary>Безопасно ли её устанавливать?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Исходный код открыт, и файлы собирает из него GitHub Actions. У каждого выпуска есть <code>SHA256SUMS.txt</code>, подписанный ключом проекта, а обновление устанавливается, только если совпадают и подпись, и хеш файла.</p><p>Сборки пока не имеют цифровой подписи, поэтому Windows SmartScreen или macOS Gatekeeper могут при первом запуске запросить подтверждение. Что нажать, показано в <a href="#guide">разделе об установке</a>.</p></div></details>
+<details><summary>Насколько надёжна оценка здоровья?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Она отражает то, что диск сообщает о себе: переназначенные и ожидающие сектора, ошибки носителя, неудачные самотесты, а для SSD остаток ресурса. Так заранее видно большинство постепенных отказов. Внезапный отказ, например контроллера, всё равно может случиться без предупреждения, поэтому делайте резервные копии важных данных.</p></div></details>
+<details><summary>Не помешает ли программа жёстким дискам засыпать?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Нет. Спящие жёсткие диски пропускаются и читаются снова, когда проснутся сами. Единственное исключение — диск, который ещё ни разу не читали: его будят один раз, чтобы он не остался без данных.</p></div></details>
+<details><summary>Может ли программа изменить или удалить мои файлы?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Наблюдение только читает. Запись происходит, лишь когда вы сами запускаете тест, ремонт или стирание, где это указано. Тесты, которые пишут на весь диск, каждый раз требуют подтверждения администратора, а те, что удаляют всё, ещё и ввода DELETE.</p></div></details>
+<details><summary>Почему у диска состояние «Неизвестно»?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Диск не отдаёт данные SMART. Так обычно бывает с дисками виртуальных машин и некоторыми USB-переходниками. Для дисков за аппаратным RAID-контроллером в Windows нужна утилита контроллера: HPE ssacli или Broadcom StorCLI / Dell PERCCLI.</p></div></details>
+<details><summary>Может ли она разблокировать диск с паролем?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Нет. Она распознаёт диск, заблокированный паролем, и объясняет, что поможет, но не может снять пароль или добраться до данных. Она может снять защиту от записи, установленную системой, и сбросить диск с самошифрованием (Opal) по PSID с этикетки, что удаляет с него всё. Обе функции экспериментальные и работают в Windows и Linux.</p></div></details>
+<details><summary>Как работают обновления?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Программа ищет новую версию при запуске и каждые несколько часов и устанавливает её после одного подтверждения администратора. Проверку можно отключить в разделе <b>Настройки → Обновления</b>. Портативная версия сама не обновляется.</p></div></details>
+<details><summary>Что пока не поддерживается?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><p>Storage Spaces в Windows и LVM RAID в Linux (их диски видны, сам массив нет) и 32-битный ARM Linux. В macOS нет тестов поверхности, бенчмарка и тестов флешек. Расширению панели нужен GNOME 45 или новее.</p></div></details>
+<details><summary>Как удалить программу?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="acc"><ul><li><b>Windows:</b> Параметры → Приложения → Disk Guardian → Удалить.</li><li><b>Linux:</b> <code>sudo apt remove disk-guardian</code> или <code>purge</code>, чтобы удалить также историю и настройки.</li><li><b>macOS:</b> выполните команду ниже, затем переместите программу в Корзину.</li></ul><div class="code"><pre>sudo "/Applications/Disk Guardian.app/Contents/MacOS/disk-guardian" --uninstall-service</pre></div></div></details>
+  </div>
+</section>
+
+<section class="wrap final" aria-labelledby="cta-title">
+  <svg class="beat" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" fill="#D4F25A"/><rect x="28" y="62" width="200" height="132" rx="30" fill="#0E0E10"/><polyline points="54,121 92,121 110,87 135,155 155,101 171,121 202,121" fill="none" stroke="#D4F25A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="196" cy="164" r="12" fill="#D4F25A"/></svg>
+  <h2 id="cta-title">Узнайте о проблемах диска <span class="hl">раньше, чем он откажет.</span></h2>
+  <div class="cta">
+    <a class="btn btn-primary btn-xl" href="#download" data-dl><svg aria-hidden="true"><use href="#i-down"/></svg><span>Скачать Disk Guardian</span></a>
+    <a class="btn btn-xl" href="https://github.com/cyruspg/disk-guardian"><svg aria-hidden="true"><use href="#i-star"/></svg>Звезда на GitHub<em data-stars hidden></em></a>
+    <a class="btn btn-xl" href="#support"><svg aria-hidden="true"><use href="#i-heart"/></svg>Поддержать проект</a>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div><a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span>Disk Guardian</span></a><p>Следит за здоровьем и температурой каждого диска. Сделано на Rust и Tauri.</p></div>
+    <div><h3>Программа</h3><ul><li><a href="#features">Возможности</a></li><li><a href="#drives">Поддерживаемые диски</a></li><li><a href="#download">Скачать</a></li><li><a href="../demo/?lang=ru">Живая демоверсия</a></li><li><a href="../manual/ru/">Руководство</a></li></ul></div>
+    <div><h3>Проект</h3><ul><li><a href="https://github.com/cyruspg/disk-guardian">GitHub</a></li><li><a href="https://github.com/cyruspg/disk-guardian/releases">Выпуски</a></li><li><a href="https://github.com/cyruspg/disk-guardian/issues">Сообщения об ошибках</a></li><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/docs/DEVELOPMENT.md">Разработка</a></li><li><a href="#support">Поддержать проект</a></li></ul></div>
+    <div><h3>README</h3><ul><li><a href="https://github.com/cyruspg/disk-guardian#readme">English</a></li><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/docs/readme/README_fa.md" lang="fa">فارسی</a></li><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/docs/readme/README_zh.md" lang="zh">简体中文</a></li><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/docs/readme/README_ru.md" lang="ru">Русский</a></li></ul></div>
+    <div><h3>Правовая информация</h3><ul><li><a href="https://github.com/cyruspg/disk-guardian/blob/main/LICENSE">Лицензия GPL-3.0</a></li><li><a href="https://github.com/cyruspg/disk-guardian#privacy-and-safety">Конфиденциальность и безопасность</a></li></ul></div>
+  </div>
+  <div class="wrap footer-end"><span dir="ltr">© 2026 Reza Ardi</span><span>Диски на картинках и в демоверсии вымышлены. Названия продуктов принадлежат их владельцам.</span></div>
+</footer>
+</body>
+</html>

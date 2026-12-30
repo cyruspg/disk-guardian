@@ -1,0 +1,563 @@
+<!doctype html>
+<!-- Written by desktop/scripts/build-site.mjs: edit desktop/scripts/site/manual/zh.txt instead -->
+<html lang="zh-CN" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Disk Guardian 使用手册</title>
+<meta name="description" content="Disk Guardian 完整图文手册：健康评分、温度、SMART、表面测试、基准测试、假 U 盘、安全擦除、RAID、警报和设置。">
+<link rel="canonical" href="https://cyruspg.github.io/disk-guardian/manual/zh/">
+<link rel="alternate" hreflang="en" href="https://cyruspg.github.io/disk-guardian/manual/">
+<link rel="alternate" hreflang="fa" href="https://cyruspg.github.io/disk-guardian/manual/fa/">
+<link rel="alternate" hreflang="ru" href="https://cyruspg.github.io/disk-guardian/manual/ru/">
+<link rel="alternate" hreflang="zh-CN" href="https://cyruspg.github.io/disk-guardian/manual/zh/">
+<link rel="alternate" hreflang="x-default" href="https://cyruspg.github.io/disk-guardian/manual/">
+<meta name="theme-color" content="#0B0B0D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ECEDEF" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Disk Guardian">
+<meta property="og:title" content="Disk Guardian 使用手册">
+<meta property="og:description" content="Disk Guardian 完整图文手册：健康评分、温度、SMART、表面测试、基准测试、假 U 盘、安全擦除、RAID、警报和设置。">
+<meta property="og:url" content="https://cyruspg.github.io/disk-guardian/manual/zh/">
+<meta property="og:image" content="https://cyruspg.github.io/disk-guardian/og.png">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<script>
+  /* Theme before the first paint: saved choice, else the system's. */
+  (function () {
+    var t;
+    try { t = localStorage.getItem("dg-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/manual.css">
+<script src="../../assets/js/manual.js" defer></script>
+</head>
+<body class="man">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="mark" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#D4F25A"/><rect x="28" y="62" width="200" height="132" rx="30" fill="#0E0E10"/><polyline points="54,121 92,121 110,87 135,155 155,101 171,121 202,121" fill="none" stroke="#D4F25A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="196" cy="164" r="12" fill="#D4F25A"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500"/></g></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M15 9V6.500A2.500 2.500 0 0 0 12.500 4h-6A2.500 2.500 0 0 0 4 6.500v6A2.500 2.500 0 0 0 6.500 15H9"/></g></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.500v4.500M12 16.500v.1M10.300 4.500 3.200 17a2 2 0 0 0 1.700 3h14.200a2 2 0 0 0 1.700-3L13.700 4.500a2 2 0 0 0-3.400 0z"/></g></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100"/></g></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700z"/></g></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></g></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.400 3.700 5.200 3.700 8.500S14.500 18.100 12 20.500C9.500 18.100 8.300 15.300 8.300 12S9.500 5.900 12 3.500z"/></g></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11 12 15.5 16.500 11M5 20h14"/></g></symbol>
+<symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.160 19.490c.5.090.680-.220.680-.480v-1.700c-2.780.600-3.370-1.340-3.370-1.340-.450-1.160-1.110-1.470-1.110-1.470-.910-.620.070-.610.070-.610 1 .070 1.530 1.030 1.530 1.030.890 1.530 2.340 1.090 2.910.830.090-.650.350-1.090.630-1.340-2.220-.250-4.560-1.110-4.560-4.940 0-1.090.390-1.980 1.030-2.680-.100-.250-.450-1.270.100-2.650 0 0 .840-.270 2.750 1.020a9.560 9.560 0 0 1 5 0c1.910-1.290 2.750-1.020 2.750-1.020.550 1.380.200 2.400.100 2.650.640.700 1.030 1.590 1.030 2.680 0 3.840-2.340 4.690-4.570 4.940.360.310.680.920.680 1.850v2.740c0 .270.180.580.690.480A10 10 0 0 0 12 2z"/></symbol>
+</svg>
+<a class="skip" href="#text">跳到正文</a>
+<header class="top"><div class="nav">
+  <a class="brand" href="../../zh/"><svg aria-hidden="true"><use href="#mark"/></svg><span dir="ltr">Disk Guardian</span></a>
+  <nav class="nav-links" aria-label="Disk Guardian"><a href="../../zh/">首页</a><a href="../../demo/?lang=zh">在线演示</a></nav>
+  <div class="nav-end">
+    <details class="lang-menu"><summary class="icon-btn" aria-label="语言"><svg aria-hidden="true"><use href="#i-lang"/></svg></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../ru/" lang="ru" hreflang="ru">Русский</a></li><li><a href="./" lang="zh-CN" hreflang="zh-CN" aria-current="true">简体中文</a></li></ul></details>
+    <button class="icon-btn theme-toggle" type="button" aria-label="切换浅色或深色主题"><svg aria-hidden="true"><use href="#i-sun"/></svg><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <a class="btn btn-primary btn-sm man-dl" href="../../zh/#download"><svg aria-hidden="true"><use href="#i-down"/></svg><span>下载</span></a>
+    <button class="icon-btn man-menu" type="button" aria-controls="contents" aria-expanded="false" aria-label="目录"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+  </div>
+</div></header>
+<div class="man-grid">
+<nav class="man-nav" id="contents" aria-label="目录">
+<input type="search" id="find" placeholder="搜索手册" aria-label="搜索手册" autocomplete="off">
+<p class="man-none" role="status" hidden>没有找到</p>
+<p>开始使用</p><ul><li><a href="#what">Disk Guardian 能做什么</a><ul><li><a href="#tools">全部功能一览</a></li></ul></li><li><a href="#install">安装</a><ul><li><a href="#install-windows">Windows</a></li><li><a href="#install-mac">macOS</a></li><li><a href="#install-linux">Linux</a></li></ul></li><li><a href="#first-start">最初几分钟</a></li></ul><p>了解你的硬盘</p><ul><li><a href="#dashboard">仪表盘</a></li><li><a href="#drive">硬盘页面</a><ul><li><a href="#drive-menu">⋯ 菜单</a></li></ul></li><li><a href="#health">健康评分</a><ul><li><a href="#score-rules">哪些问题会扣分</a></li><li><a href="#other-problems">其他问题</a></li><li><a href="#ssd-life">SSD 还能用多久</a></li></ul></li><li><a href="#temperature">温度</a></li><li><a href="#smart">SMART 与历史</a><ul><li><a href="#history">历史</a></li></ul></li><li><a href="#performance">实时性能</a></li><li><a href="#information">信息</a></li></ul><p>测试与修复</p><ul><li><a href="#self-tests">自检</a></li><li><a href="#surface">表面测试</a><ul><li><a href="#surface-modes">七种测试</a></li><li><a href="#surface-config">选项</a></li><li><a href="#surface-view">看懂块视图</a></li><li><a href="#repair">修复坏扇区</a></li></ul></li><li><a href="#benchmark">基准测试</a><ul><li><a href="#sustained">持续写入</a></li></ul></li><li><a href="#flash">U 盘和存储卡</a><ul><li><a href="#fake">是假货吗？</a></li></ul></li></ul><p>擦除、解锁、RAID</p><ul><li><a href="#erase">擦除硬盘</a></li><li><a href="#unlock">锁定的硬盘</a></li><li><a href="#raid">RAID</a></li><li><a href="#report">健康报告</a></li></ul><p>日常使用</p><ul><li><a href="#alerts">警报</a><ul><li><a href="#email">电子邮件</a></li></ul></li><li><a href="#desktop">在桌面上</a><ul><li><a href="#widget">悬浮小部件</a></li><li><a href="#tray">托盘图标和菜单栏</a></li><li><a href="#taskbar">Windows 任务栏和文件资源管理器</a></li><li><a href="#gnome">GNOME 面板</a></li></ul></li><li><a href="#settings">所有设置</a></li></ul><p>参考</p><ul><li><a href="#systems">各系统支持的功能</a></li><li><a href="#linux">Linux 与命令行</a><ul><li><a href="#collector">服务设置</a></li></ul></li><li><a href="#updates">更新</a></li><li><a href="#privacy">隐私与安全</a></li><li><a href="#help">遇到问题时</a></li><li><a href="#uninstall">卸载</a></li><li><a href="#words">词汇表</a></li></ul>
+</nav>
+<main id="text">
+<header class="man-head"><h1>使用手册</h1><p>Disk Guardian 的全部功能，每个页面都有图片。适用于 1.10 版本。</p></header>
+<section class="ch" id="what" aria-labelledby="what-t">
+<h2 id="what-t">Disk Guardian 能做什么<a class="self" href="#what" aria-label="本节链接: Disk Guardian 能做什么">#</a></h2>
+<p>硬盘很少会毫无征兆地损坏。坏扇区、不断增加的错误计数和磨损的闪存，通常在故障发生前几周就会出现在硬盘自身的数据（SMART）中。Disk Guardian 读取电脑中每块硬盘的这些数据，把它们换算成一个 0 到 100 的评分，并在情况变化时提醒你。</p>
+<p>它免费、开源（GPL-3.0），可在 Windows 10 和 11、macOS 10.15 或更高版本以及 Linux 上运行。</p>
+<figure><button class="zoom" type="button" aria-label="放大图片: 仪表盘：所有硬盘的评分和温度都在一个页面上。"><img class="only-dark" src="../img/zh/dashboard-dark.webp" width="1860" height="834" alt="仪表盘：所有硬盘的评分和温度都在一个页面上。" decoding="async"><img class="only-light" src="../img/zh/dashboard-light.webp" width="1860" height="834" alt="仪表盘：所有硬盘的评分和温度都在一个页面上。" decoding="async"></button><figcaption>仪表盘：所有硬盘的评分和温度都在一个页面上。</figcaption></figure>
+<section class="sub-ch" id="tools" aria-labelledby="tools-t">
+<h3 id="tools-t">全部功能一览<a class="self" href="#tools" aria-label="本节链接: 全部功能一览">#</a></h3>
+<div class="tbl" tabindex="0" role="region" aria-label="你想做什么"><table><thead><tr><th scope="col">你想做什么</th><th scope="col">在哪里</th></tr></thead><tbody>
+<tr><th scope="row">查看硬盘是否健康</th><td><a href="#dashboard">仪表盘</a>、<a href="#health">健康评分</a></td></tr>
+<tr><th scope="row">关注温度</th><td><a href="#temperature">温度</a>、<a href="#desktop">小部件和托盘</a></td></tr>
+<tr><th scope="row">查看 SMART 原始值及其变化</th><td><a href="#smart">SMART 与历史</a></td></tr>
+<tr><th scope="row">了解 SSD 还能用多久</th><td><a href="#ssd-life">SSD 寿命</a></td></tr>
+<tr><th scope="row">测试硬盘</th><td><a href="#self-tests">自检</a>、<a href="#surface">表面测试</a></td></tr>
+<tr><th scope="row">修复坏扇区</th><td><a href="#repair">快速修复和磁盘修复</a></td></tr>
+<tr><th scope="row">测量速度</th><td><a href="#benchmark">基准测试</a>、<a href="#performance">实时性能</a></td></tr>
+<tr><th scope="row">识别假 U 盘或假存储卡</th><td><a href="#flash">U 盘和存储卡</a></td></tr>
+<tr><th scope="row">出售前擦除硬盘</th><td><a href="#erase">擦除</a></td></tr>
+<tr><th scope="row">让锁定或写保护的硬盘重新可用</th><td><a href="#unlock">锁定的硬盘</a></td></tr>
+<tr><th scope="row">查看 RAID 卡后面的硬盘</th><td><a href="#raid">RAID</a></td></tr>
+<tr><th scope="row">通过通知、声音或电子邮件收到警告</th><td><a href="#alerts">警报</a></td></tr>
+<tr><th scope="row">向买家或商家证明硬盘状况</th><td><a href="#report">健康报告</a></td></tr>
+</tbody></table></div>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>图片中的硬盘是<a href="../../demo/?lang=zh">在线演示</a>里的示例，名称、数字和问题都是虚构的。</span></p>
+</section>
+</section>
+
+<section class="ch" id="install" aria-labelledby="install-t">
+<h2 id="install-t">安装<a class="self" href="#install" aria-label="本节链接: 安装">#</a></h2>
+<p>所有文件都在<a href="https://github.com/cyruspg/disk-guardian/releases/latest">发布页面</a>。日常使用请选择安装程序：它会设置后台服务，并自动保持更新。</p>
+<section class="sub-ch" id="install-windows" aria-labelledby="install-windows-t">
+<h3 id="install-windows-t">Windows<a class="self" href="#install-windows" aria-label="本节链接: Windows">#</a></h3>
+<ol><li>下载适合你电脑的安装程序：几乎所有电脑都用 <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x64.exe">x64</a>，骁龙笔记本用 <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-arm64.exe">ARM64</a>，旧的 32 位 Windows 用 <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Setup-x86.exe">x86</a>。</li>
+<li>运行它。安装包尚未进行代码签名，SmartScreen 可能会询问一次：选择<b>更多信息</b>，再选择<b>仍要运行</b>。</li>
+<li>确认管理员提示。只有小型后台服务会获得这些权限，应用本身以普通用户身份运行。</li></ol>
+<p>另有便携版（<a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x64.zip">x64</a>、<a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-arm64.zip">ARM64</a>、<a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-Windows-Portable-x86.zip">x86</a>）。它可以从任意文件夹或 U 盘运行，但不会自动更新。</p>
+</section>
+<section class="sub-ch" id="install-mac" aria-labelledby="install-mac-t">
+<h3 id="install-mac-t">macOS<a class="self" href="#install-mac" aria-label="本节链接: macOS">#</a></h3>
+<ol><li>下载适用于 <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-aarch64.dmg">Apple 芯片</a>（M1 或更新）或 <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/Disk-Guardian-macOS-x64.dmg">Intel</a> 的 .dmg，打开后把 Disk Guardian 拖到“应用程序”文件夹。</li>
+<li>第一次请右键点击应用并选择<b>打开</b>。如果 macOS 仍然阻止，请前往<b>系统设置 → 隐私与安全性 → 仍要打开</b>。</li>
+<li>点击一次 <b class="ui">安装服务</b>，设置用来读取硬盘的后台服务。</li></ol>
+</section>
+<section class="sub-ch" id="install-linux" aria-labelledby="install-linux-t">
+<h3 id="install-linux-t">Linux<a class="self" href="#install-linux" aria-label="本节链接: Linux">#</a></h3>
+<p>一条命令即可安装或更新。脚本会选择合适的软件包，用校验和检查后再安装：</p>
+<div class="code" dir="ltr"><pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.sh | bash</code></pre></div>
+<p>也可以自己选择软件包：Debian、Ubuntu 和 Mint 用 <b>.deb</b>，Fedora 和 openSUSE 用 <b>.rpm</b>，其他发行版用 <b>AppImage</b>。使用 AppImage 时，请先用包管理器安装 <code dir="ltr">smartmontools</code>，再在应用中点击 <b class="ui">启动服务</b>。</p>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>在 GNOME 中，安装后请注销并重新登录一次。之后面板扩展会在屏幕顶部显示温度。</span></p>
+</section>
+</section>
+
+<section class="ch" id="first-start" aria-labelledby="first-start-t">
+<h2 id="first-start-t">最初几分钟<a class="self" href="#first-start" aria-label="本节链接: 最初几分钟">#</a></h2>
+<ol><li><b>硬盘会在几秒内出现。</b>后台服务会把它们都读取一次。休眠中的硬盘不会被唤醒，除非它从未被读取过。</li>
+<li><b>看颜色。</b>绿色表示正常，黄色值得留意，红色表示：现在就备份。</li>
+<li><b>关闭窗口。</b>应用会留在时钟旁边继续监测。要完全退出，请在托盘菜单中选择 <b class="ui">退出</b>。在 Linux 上，托盘图标默认是关闭的：请在设置中打开它或悬浮小部件，否则关闭窗口就会退出应用。</li>
+<li><b>打开你需要的功能。</b>在 <b class="ui">设置</b> 中可以设置登录时启动、显示悬浮小部件，并选择哪些情况要提醒你。</li></ol>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>只有应用正在运行时才会收到警报。如果你依赖警报，请在 <b class="ui">设置</b> → <b class="ui">常规</b> 中打开 <b class="ui">登录时启动</b>。它默认是关闭的。</span></p>
+</section>
+
+<section class="ch" id="dashboard" aria-labelledby="dashboard-t">
+<h2 id="dashboard-t">仪表盘<a class="self" href="#dashboard" aria-label="本节链接: 仪表盘">#</a></h2>
+<p>仪表盘只回答一个问题：一切正常吗？顶部是各种状态的硬盘数量。下面每块硬盘一张卡片，状况最差的排在最前，显示评分、状态和温度。点击卡片即可打开该硬盘。</p>
+<ul><li>筛选按钮只显示一类硬盘：NVMe、HDD、SSD 或 U 盘。</li>
+<li><b class="ui">温度</b> 把每块硬盘与它自己的警告上限作比较，也就是条形上的小竖线。</li>
+<li><b class="ui">每日小时数</b> 显示每块硬盘在最近 14 天里的运行时长。</li>
+<li><b class="ui">每日写入量</b> 汇总最近 7 天写入的数据。</li>
+<li><b class="ui">对所有硬盘进行短测试</b> 会在每块支持的硬盘上启动两分钟的自检。</li></ul>
+<p>标题栏中的圆形按钮可以重新读取所有硬盘（也可以按 <kbd>F5</kbd> 或 <kbd>Ctrl</kbd>+<kbd>R</kbd>）、切换浅色和深色主题以及打开设置。</p>
+</section>
+
+<section class="ch" id="drive" aria-labelledby="drive-t">
+<h2 id="drive-t">硬盘页面<a class="self" href="#drive" aria-label="本节链接: 硬盘页面">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="放大图片: 硬盘页面：顶部是工具，下面是各个详情页。其他硬盘仍在侧边的列表中。"><img class="only-dark" src="../img/zh/drive-dark.webp" width="1860" height="1428" alt="硬盘页面：顶部是工具，下面是各个详情页。其他硬盘仍在侧边的列表中。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/drive-light.webp" width="1860" height="1428" alt="硬盘页面：顶部是工具，下面是各个详情页。其他硬盘仍在侧边的列表中。" loading="lazy" decoding="async"></button><figcaption>硬盘页面：顶部是工具，下面是各个详情页。其他硬盘仍在侧边的列表中。</figcaption></figure>
+<p>大按钮是会对硬盘执行操作的工具，下面一排页面只显示信息。每块硬盘只显示适用于它的工具：</p>
+<div class="tbl" tabindex="0" role="region" aria-label="按钮"><table><thead><tr><th scope="col">按钮</th><th scope="col">适用于</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">健康测试</b>（U 盘显示为 <b class="ui">测试</b>）</th><td>带 SMART 的硬盘；U 盘和存储卡</td></tr>
+<tr><th scope="row"><b class="ui">表面测试</b></th><td>所有硬盘，Windows 和 Linux</td></tr>
+<tr><th scope="row"><b class="ui">基准测试</b></th><td>有可用分区的硬盘，Windows 和 Linux</td></tr>
+<tr><th scope="row"><b class="ui">擦除</b></th><td>允许擦除的硬盘。系统启动所用的硬盘上为灰色</td></tr>
+<tr><th scope="row"><b class="ui">解除锁定</b></th><td>仅限检测到锁定的硬盘</td></tr>
+</tbody></table></div>
+<p>按钮上的圆点表示那里正在运行测试。一块硬盘同一时间只运行一项测试。</p>
+<section class="sub-ch" id="drive-menu" aria-labelledby="drive-menu-t">
+<h3 id="drive-menu-t">⋯ 菜单<a class="self" href="#drive-menu" aria-label="本节链接: ⋯ 菜单">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="放大图片: 硬盘页面右上角的菜单。"><img class="only-dark" src="../img/zh/drive-menu-dark.webp" width="1500" height="495" alt="硬盘页面右上角的菜单。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/drive-menu-light.webp" width="1500" height="495" alt="硬盘页面右上角的菜单。" loading="lazy" decoding="async"></button><figcaption>硬盘页面右上角的菜单。</figcaption></figure>
+<ul><li><b class="ui">设为默认磁盘</b>：在小部件和任务栏中优先显示这块硬盘，同时会打开悬浮小部件。</li>
+<li><b class="ui">健康报告</b>：把硬盘状况保存为 PDF 或图片，参见<a href="#report">健康报告</a>。</li>
+<li><b class="ui">显示名称</b>：用“照片”这样的名字代替型号。</li></ul>
+</section>
+</section>
+
+<section class="ch" id="health" aria-labelledby="health-t">
+<h2 id="health-t">健康评分<a class="self" href="#health" aria-label="本节链接: 健康评分">#</a></h2>
+<figure class="m"><button class="zoom" type="button" aria-label="放大图片: 一块需要更换的硬盘。每个原因都用通俗的语言列出。"><img class="only-dark" src="../img/zh/health-dark.webp" width="805" height="655" alt="一块需要更换的硬盘。每个原因都用通俗的语言列出。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/health-light.webp" width="805" height="655" alt="一块需要更换的硬盘。每个原因都用通俗的语言列出。" loading="lazy" decoding="async"></button><figcaption>一块需要更换的硬盘。每个原因都用通俗的语言列出。</figcaption></figure>
+<p>评分从 100 开始。硬盘报告的每个问题都会扣分，页面会告诉你是哪一个。旁边的颜色是结论：</p>
+<div class="tbl" tabindex="0" role="region" aria-label="状态"><table><thead><tr><th scope="col">状态</th><th scope="col">含义</th><th scope="col">该怎么做</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">良好</b></th><td>没有报告令人担心的情况</td><td>无需处理</td></tr>
+<tr><th scope="row"><b class="ui">警告</b></th><td>问题已经开始：出现少量坏扇区，或 SSD 接近寿命终点</td><td>先备份，再观察数字是否继续上升</td></tr>
+<tr><th scope="row"><b class="ui">严重</b></th><td>硬盘正在损坏，或部分数据已无法读取</td><td>立即备份并更换。评分最高为 30</td></tr>
+<tr><th scope="row"><b class="ui">未知</b></th><td>硬盘不提供 SMART 数据</td><td>在虚拟机和部分 USB 转接器上很常见</td></tr>
+</tbody></table></div>
+<section class="sub-ch" id="score-rules" aria-labelledby="score-rules-t">
+<h3 id="score-rules-t">哪些问题会扣分<a class="self" href="#score-rules" aria-label="本节链接: 哪些问题会扣分">#</a></h3>
+<div class="tbl" tabindex="0" role="region" aria-label="问题"><table><thead><tr><th scope="col">问题</th><th scope="col">分数</th></tr></thead><tbody>
+<tr><th scope="row">硬盘自身的 SMART 检查未通过</th><td>−100</td></tr>
+<tr><th scope="row">某个 SMART 值现在低于厂商阈值 / 过去曾经低于</th><td>−40 / −10</td></tr>
+<tr><th scope="row">重新分配的扇区</th><td>−10 至 −40，达到 100 个扇区为严重</td></tr>
+<tr><th scope="row">等待重新分配或无法纠正的扇区</th><td>−15 至 −45，达到 10 个扇区为严重</td></tr>
+<tr><th scope="row">无法纠正的错误</th><td>−10 至 −30</td></tr>
+<tr><th scope="row">NVMe：严重警告 / 备用存储耗尽 / 介质错误</th><td>−50 / −40 / −10 至 −40</td></tr>
+<tr><th scope="row">最近一次自检失败</th><td>−40，严重</td></tr>
+<tr><th scope="row">表面测试：无法读取的区域 / 已修复的扇区</th><td>−50，严重 / −10，直到读取测试不再发现问题</td></tr>
+<tr><th scope="row">SSD 磨损</th><td>评分不会高于剩余寿命</td></tr>
+</tbody></table></div>
+</section>
+<section class="sub-ch" id="other-problems" aria-labelledby="other-problems-t">
+<h3 id="other-problems-t">其他问题<a class="self" href="#other-problems" aria-label="本节链接: 其他问题">#</a></h3>
+<p>数据线不良、系统日志中的错误、损坏的文件系统或过热会列在 <b class="ui">其他问题</b> 中。它们不会降低评分，因为硬盘本身可能没有问题。例如，CRC 错误通常说明数据线或接口有问题。</p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>评分高并不是保证。控制器可能在毫无征兆的情况下突然损坏。请为所有重要数据保留备份。</span></p>
+</section>
+<section class="sub-ch" id="ssd-life" aria-labelledby="ssd-life-t">
+<h3 id="ssd-life-t">SSD 还能用多久<a class="self" href="#ssd-life" aria-label="本节链接: SSD 还能用多久">#</a></h3>
+<figure class="s"><button class="zoom" type="button" aria-label="放大图片: 剩余寿命，以及对时间和数据量的估算。"><img class="only-dark" src="../img/zh/life-dark.webp" width="394" height="393" alt="剩余寿命，以及对时间和数据量的估算。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/life-light.webp" width="394" height="393" alt="剩余寿命，以及对时间和数据量的估算。" loading="lazy" decoding="async"></button><figcaption>剩余寿命，以及对时间和数据量的估算。</figcaption></figure>
+<p>闪存会随着写入而磨损。圆环显示还剩多少寿命。<b class="ui">预计剩余时间</b> 和 <b class="ui">还可写入</b> 根据你自己的使用情况计算，因此需要先记录大约一周。它们只反映磨损。</p>
+</section>
+</section>
+
+<section class="ch" id="temperature" aria-labelledby="temperature-t">
+<h2 id="temperature-t">温度<a class="self" href="#temperature" aria-label="本节链接: 温度">#</a></h2>
+<figure class="m"><button class="zoom" type="button" aria-label="放大图片: 最近 24 小时、最低值和最高值，以及这块硬盘的限值。"><img class="only-dark" src="../img/zh/temperature-dark.webp" width="969" height="538" alt="最近 24 小时、最低值和最高值，以及这块硬盘的限值。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/temperature-light.webp" width="969" height="538" alt="最近 24 小时、最低值和最高值，以及这块硬盘的限值。" loading="lazy" decoding="async"></button><figcaption>最近 24 小时、最低值和最高值，以及这块硬盘的限值。</figcaption></figure>
+<p>SSD 和 NVMe 的温度每隔几秒读取一次。机械硬盘的读取频率较低，休眠中的硬盘绝不会为此被唤醒。底部的条形显示警告区间和严重区间从哪里开始。</p>
+<p>如果硬盘自己报告这些限值，就采用它的数值。否则应用按类型使用以下限值：</p>
+<div class="tbl" tabindex="0" role="region" aria-label="类型"><table><thead><tr><th scope="col">类型</th><th scope="col">警告</th><th scope="col">严重</th></tr></thead><tbody>
+<tr><th scope="row">HDD</th><td>50 °C</td><td>58 °C</td></tr>
+<tr><th scope="row">SSD</th><td>60 °C</td><td>70 °C</td></tr>
+<tr><th scope="row">NVMe</th><td>65 °C</td><td>78 °C</td></tr>
+</tbody></table></div>
+<figure><button class="zoom" type="button" aria-label="放大图片: 设置 → 温度限值：修改每种类型的限值，并查看当前采用的是哪一个。"><img class="only-dark" src="../img/zh/settings-temps-dark.webp" width="1350" height="930" alt="设置 → 温度限值：修改每种类型的限值，并查看当前采用的是哪一个。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/settings-temps-light.webp" width="1350" height="930" alt="设置 → 温度限值：修改每种类型的限值，并查看当前采用的是哪一个。" loading="lazy" decoding="async"></button><figcaption>设置 → 温度限值：修改每种类型的限值，并查看当前采用的是哪一个。</figcaption></figure>
+<p>如果硬盘经常进入警告区间：清理灰尘，保持通风，拉开机械硬盘之间的距离，或为 NVMe SSD 装上散热片。</p>
+</section>
+
+<section class="ch" id="smart" aria-labelledby="smart-t">
+<h2 id="smart-t">SMART 与历史<a class="self" href="#smart" aria-label="本节链接: SMART 与历史">#</a></h2>
+<p><b class="ui">SMART</b> 页面适合想看具体数字的人。这里有硬盘报告的所有数值：SATA 硬盘的属性表、NVMe 硬盘的健康日志，或 SAS 硬盘的错误计数器。U 盘没有 SMART，也就没有这个页面。</p>
+<figure><button class="zoom" type="button" aria-label="放大图片: 属性表。带标记的行就是这块硬盘评分低的原因。"><img class="only-dark" src="../img/zh/smart-dark.webp" width="1098" height="998" alt="属性表。带标记的行就是这块硬盘评分低的原因。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/smart-light.webp" width="1098" height="998" alt="属性表。带标记的行就是这块硬盘评分低的原因。" loading="lazy" decoding="async"></button><figcaption>属性表。带标记的行就是这块硬盘评分低的原因。</figcaption></figure>
+<div class="tbl" tabindex="0" role="region" aria-label="列"><table><thead><tr><th scope="col">列</th><th scope="col">含义</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">当前值</b></th><td>硬盘给这项属性打的分，越高越好</td></tr>
+<tr><th scope="row"><b class="ui">最差值</b></th><td>到目前为止的最低分</td></tr>
+<tr><th scope="row"><b class="ui">阈值</b></th><td>低于此值，厂商就认为硬盘已经失效。即条形上的白线</td></tr>
+<tr><th scope="row"><b class="ui">原始值</b></th><td>真实的计数，例如 96 个重新分配的扇区</td></tr>
+<tr><th scope="row"><b class="ui">状态</b></th><td>应用的结论：正常、关注、故障或信息</td></tr>
+</tbody></table></div>
+<p>值得记住：<b>5</b>（重新分配的扇区）、<b>197</b>（等待中的扇区）、<b>198</b>（无法纠正）和 <b>187</b>（已报告的错误）是最好的早期信号。<b>199</b>（CRC）指向数据线。</p>
+<section class="sub-ch" id="history" aria-labelledby="history-t">
+<h3 id="history-t">历史<a class="self" href="#history" aria-label="本节链接: 历史">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="放大图片: 一块逐渐损坏的硬盘的一年：早在彻底失效之前，评分就一级一级地下降。"><img class="only-dark" src="../img/zh/history-dark.webp" width="1098" height="683" alt="一块逐渐损坏的硬盘的一年：早在彻底失效之前，评分就一级一级地下降。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/history-light.webp" width="1098" height="683" alt="一块逐渐损坏的硬盘的一年：早在彻底失效之前，评分就一级一级地下降。" loading="lazy" decoding="async"></button><figcaption>一块逐渐损坏的硬盘的一年：早在彻底失效之前，评分就一级一级地下降。</figcaption></figure>
+<p>应用每天记录一次，错误计数发生变化时会再记录一次。可以选择 30 天、一年或全部，以及要绘制的内容：健康评分、SSD 寿命、温度、写入量、通电时间或错误。<b class="ui">变化内容</b> 会列出每个新错误及其日期。有两天的数据可比较后，图表就会出现。</p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>稳定不变的数字远比不断上升的数字好。一块三年来一直是 8 个重新分配扇区的硬盘，比上周刚出现第一批 8 个的硬盘状况更好。</span></p>
+</section>
+</section>
+
+<section class="ch" id="performance" aria-labelledby="performance-t">
+<h2 id="performance-t">实时性能<a class="self" href="#performance" aria-label="本节链接: 实时性能">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="放大图片: 传输速率和活动，逐秒显示。"><img class="only-dark" src="../img/zh/performance-dark.webp" width="1470" height="1500" alt="传输速率和活动，逐秒显示。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/performance-light.webp" width="1470" height="1500" alt="传输速率和活动，逐秒显示。" loading="lazy" decoding="async"></button><figcaption>传输速率和活动，逐秒显示。</figcaption></figure>
+<p><b class="ui">性能</b> 显示硬盘此刻在做什么：读写速度以及繁忙程度。图表上方是总量、平均值和出现过的最高速度。这个页面只是观察；想知道硬盘的能力，请使用<a href="#benchmark">基准测试</a>。</p>
+</section>
+
+<section class="ch" id="information" aria-labelledby="information-t">
+<h2 id="information-t">信息<a class="self" href="#information" aria-label="本节链接: 信息">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="放大图片: 型号、固件、连接方式和分区。"><img class="only-dark" src="../img/zh/information-dark.webp" width="1470" height="1230" alt="型号、固件、连接方式和分区。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/information-light.webp" width="1470" height="1230" alt="型号、固件、连接方式和分区。" loading="lazy" decoding="async"></button><figcaption>型号、固件、连接方式和分区。</figcaption></figure>
+<p><b class="ui">信息</b> 列出型号、序列号、固件、容量、接口以及硬盘支持的功能。请比较 <b class="ui">最高可能传输速率</b> 和 <b class="ui">协商传输速率</b>：如果后者更低，说明硬盘插在了比它自身更慢的插槽或接口上。</p>
+</section>
+
+<section class="ch" id="self-tests" aria-labelledby="self-tests-t">
+<h2 id="self-tests-t">自检<a class="self" href="#self-tests" aria-label="本节链接: 自检">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="放大图片: 正在进行扩展测试。你可以继续工作。"><img class="only-dark" src="../img/zh/self-test-dark.webp" width="1470" height="1140" alt="正在进行扩展测试。你可以继续工作。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/self-test-light.webp" width="1470" height="1140" alt="正在进行扩展测试。你可以继续工作。" loading="lazy" decoding="async"></button><figcaption>正在进行扩展测试。你可以继续工作。</figcaption></figure>
+<p>每块带 SMART 的硬盘都能自我检测。应用只负责启动测试并读取结果，不会动你的文件。</p>
+<ul><li><b class="ui">运行简短测试</b>：约 2 分钟，适合定期检查。</li>
+<li><b class="ui">运行扩展测试</b>：检查整个表面，大容量机械硬盘需要很多小时。</li></ul>
+<p>测试期间硬盘可以照常使用，<b class="ui">中止测试</b> 随时可以停止。以前的结果在下方的测试历史中。如果测试失败，硬盘就会被判为严重。</p>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>不能对整个 RAID 阵列启动自检，也不能对通过 HPE ssacli 工具读取的硬盘启动自检。</span></p>
+</section>
+
+<section class="ch" id="surface" aria-labelledby="surface-t">
+<h2 id="surface-t">表面测试<a class="self" href="#surface" aria-label="本节链接: 表面测试">#</a></h2>
+<ul class="only-on"><li>Windows</li><li>Linux</li></ul>
+<p>表面测试会逐块检查整块硬盘。它能找出速度慢或无法读取的位置，其中一些模式还能进行修复。</p>
+<figure><button class="zoom" type="button" aria-label="放大图片: 正在进行的读取测试，已发现三个无法读取的区域。柱形显示硬盘各处的速度。"><img class="only-dark" src="../img/zh/surface-dark.webp" width="1470" height="1050" alt="正在进行的读取测试，已发现三个无法读取的区域。柱形显示硬盘各处的速度。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/surface-light.webp" width="1470" height="1050" alt="正在进行的读取测试，已发现三个无法读取的区域。柱形显示硬盘各处的速度。" loading="lazy" decoding="async"></button><figcaption>正在进行的读取测试，已发现三个无法读取的区域。柱形显示硬盘各处的速度。</figcaption></figure>
+<p>请先运行 <b class="ui">读取测试</b>。它不会改变任何内容，只告诉你到底有没有问题。<b class="ui">所有表面测试</b> 会打开包含所有模式的窗口。</p>
+<figure><button class="zoom" type="button" aria-label="放大图片: 选择硬盘和测试。中间的一行说明你的数据会怎样。"><img class="only-dark" src="../img/zh/surface-test-dark.webp" width="1140" height="1020" alt="选择硬盘和测试。中间的一行说明你的数据会怎样。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/surface-test-light.webp" width="1140" height="1020" alt="选择硬盘和测试。中间的一行说明你的数据会怎样。" loading="lazy" decoding="async"></button><figcaption>选择硬盘和测试。中间的一行说明你的数据会怎样。</figcaption></figure>
+<section class="sub-ch" id="surface-modes" aria-labelledby="surface-modes-t">
+<h3 id="surface-modes-t">七种测试<a class="self" href="#surface-modes" aria-label="本节链接: 七种测试">#</a></h3>
+<div class="tbl" tabindex="0" role="region" aria-label="测试"><table><thead><tr><th scope="col">测试</th><th scope="col">你的数据</th><th scope="col">用途</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">读取测试</b></th><td>安全</td><td>找出无法读取和速度慢的区域</td></tr>
+<tr><th scope="row"><b class="ui">快速修复（仅修复已知坏扇区）</b></th><td>保留</td><td>只修复已知的坏扇区，需要几秒到几分钟</td></tr>
+<tr><th scope="row"><b class="ui">磁盘修复（带扇区修复的读取测试）</b></th><td>保留</td><td>读取整块硬盘，并修复遇到的每个坏扇区</td></tr>
+<tr><th scope="row"><b class="ui">读取 + 写入 + 读取测试（刷新数据）</b></th><td>保留</td><td>重新写入薄弱区域和旧数据，使其恢复稳定</td></tr>
+<tr><th scope="row"><b class="ui">写入测试</b></th><td><b>删除</b></td><td>用图案填满硬盘</td></tr>
+<tr><th scope="row"><b class="ui">写入 + 读取测试</b></th><td><b>删除</b></td><td>同上，然后全部读回并比较</td></tr>
+<tr><th scope="row"><b class="ui">重新初始化磁盘表面</b></th><td><b>删除</b></td><td>把所有内容覆盖 1 到 10 次，最后得到一块空硬盘</td></tr>
+</tbody></table></div>
+<p class="note danger"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>“保留”并不是承诺。无法读取的扇区在修复时会被零覆盖，其中的内容会丢失。写入过程中断电也可能造成数据丢失。请先备份。</span></p>
+<p>会写入的测试需要管理员批准，会删除全部数据的测试还要求输入 DELETE。系统启动所用的硬盘、RAID 成员和写保护的硬盘只能读取。</p>
+</section>
+<section class="sub-ch" id="surface-config" aria-labelledby="surface-config-t">
+<h3 id="surface-config-t">选项<a class="self" href="#surface-config" aria-label="本节链接: 选项">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="放大图片: 配置：默认值几乎适合所有人。"><img class="only-dark" src="../img/zh/surface-config-dark.webp" width="1140" height="1020" alt="配置：默认值几乎适合所有人。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/surface-config-light.webp" width="1140" height="1020" alt="配置：默认值几乎适合所有人。" loading="lazy" decoding="async"></button><figcaption>配置：默认值几乎适合所有人。</figcaption></figure>
+<p>你可以只测试硬盘的一部分，改变块的顺序（向前、向后、随机或蝶式），选择图案和覆盖次数，并在发现一定数量的坏区后停止。<b class="ui">彻底刷新</b> 会把每个块写入两次：更彻底，但期间断电会损坏数据。<b class="ui">多个硬盘</b> 可同时测试多块硬盘。</p>
+</section>
+<section class="sub-ch" id="surface-view" aria-labelledby="surface-view-t">
+<h3 id="surface-view-t">看懂块视图<a class="self" href="#surface-view" aria-label="本节链接: 看懂块视图">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="放大图片: 每个方块代表硬盘的一部分。深色表示慢，红色表示无法读取。"><img class="only-dark" src="../img/zh/surface-view-dark.webp" width="1140" height="1020" alt="每个方块代表硬盘的一部分。深色表示慢，红色表示无法读取。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/surface-view-light.webp" width="1140" height="1020" alt="每个方块代表硬盘的一部分。深色表示慢，红色表示无法读取。" loading="lazy" decoding="async"></button><figcaption>每个方块代表硬盘的一部分。深色表示慢，红色表示无法读取。</figcaption></figure>
+<p>旧机械硬盘上有几个慢方块很正常，红色方块则不正常。方块下方的表格列出每个坏区的位置和大小。</p>
+</section>
+<section class="sub-ch" id="repair" aria-labelledby="repair-t">
+<h3 id="repair-t">修复坏扇区<a class="self" href="#repair" aria-label="本节链接: 修复坏扇区">#</a></h3>
+<ol><li>把重要文件复制到另一块硬盘。</li>
+<li>完整运行一次 <b class="ui">读取测试</b>，它会记录坏区的位置。</li>
+<li>运行 <b class="ui">快速修复</b>。它会反复读取每个坏扇区以挽救数据，然后重新写入，让硬盘用备用扇区替换它。</li>
+<li>查看结果，然后再运行一次读取测试。</li></ol>
+<figure class="m"><button class="zoom" type="button" aria-label="放大图片: 快速修复之后：挽救了多少扇区，以及上面有哪些文件。"><img class="only-dark" src="../img/zh/quick-fix-dark.webp" width="1074" height="854" alt="快速修复之后：挽救了多少扇区，以及上面有哪些文件。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/quick-fix-light.webp" width="1074" height="854" alt="快速修复之后：挽救了多少扇区，以及上面有哪些文件。" loading="lazy" decoding="async"></button><figcaption>快速修复之后：挽救了多少扇区，以及上面有哪些文件。</figcaption></figure>
+<p><b class="ui">坏扇区上的文件</b> 列表支持 Windows 上的 NTFS 以及 Linux 上的 ext2、ext3 和 ext4。标有 <b class="ui">已损坏</b> 的文件请从备份中恢复。</p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>修复只能争取时间，不能让硬盘焕然一新。如果不断出现新的坏扇区，请更换硬盘。</span></p>
+</section>
+</section>
+
+<section class="ch" id="benchmark" aria-labelledby="benchmark-t">
+<h2 id="benchmark-t">基准测试<a class="self" href="#benchmark" aria-label="本节链接: 基准测试">#</a></h2>
+<ul class="only-on"><li>Windows</li><li>Linux</li></ul>
+<figure><button class="zoom" type="button" aria-label="放大图片: 测试结果：速度、每秒请求数和等待时间。"><img class="only-dark" src="../img/zh/benchmark-dark.webp" width="1470" height="1290" alt="测试结果：速度、每秒请求数和等待时间。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/benchmark-light.webp" width="1470" height="1290" alt="测试结果：速度、每秒请求数和等待时间。" loading="lazy" decoding="async"></button><figcaption>测试结果：速度、每秒请求数和等待时间。</figcaption></figure>
+<p>基准测试在一个临时文件中进行，结束后会删除该文件。你的文件不会改变。它至少需要 5 GB 可用空间；要得到准确的数字，请关闭其他程序。</p>
+<ul><li><b class="ui">快速</b>：运行一轮，在快速 SSD 上最多写入约 25 GB。</li>
+<li><b class="ui">标准</b>：运行三轮，最多约 65 GB。</li></ul>
+<div class="tbl" tabindex="0" role="region" aria-label="测试"><table><thead><tr><th scope="col">测试</th><th scope="col">相当于</th></tr></thead><tbody>
+<tr><th scope="row">SEQ1M Q8T1</th><td>满负荷复制大文件，也就是包装盒上的数字</td></tr>
+<tr><th scope="row">SEQ1M Q1T1</th><td>复制一个大文件</td></tr>
+<tr><th scope="row">RND4K Q32T1</th><td>同时处理许多小请求</td></tr>
+<tr><th scope="row">RND4K Q1T1</th><td>启动 Windows 和程序。<b>这是你感受最明显的数字</b></td></tr>
+</tbody></table></div>
+<p>之后，它会实际复制一个大文件和 1500 个小文件。应用会用文字解释这些数字对系统、应用和游戏以及视频和备份意味着什么，以及是什么拖慢了硬盘：接口慢、发热或可用空间太少。以前的结果会保留以供比较，<b class="ui">保存为图片</b> 会把结果保存到“下载”文件夹。</p>
+<section class="sub-ch" id="sustained" aria-labelledby="sustained-t">
+<h3 id="sustained-t">持续写入<a class="self" href="#sustained" aria-label="本节链接: 持续写入">#</a></h3>
+<figure class="m"><button class="zoom" type="button" aria-label="放大图片: 开始很快，随后才是真实速度：这块 SSD 的缓存为 112 GB。"><img class="only-dark" src="../img/zh/sustained-dark.webp" width="1074" height="459" alt="开始很快，随后才是真实速度：这块 SSD 的缓存为 112 GB。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/sustained-light.webp" width="1074" height="459" alt="开始很快，随后才是真实速度：这块 SSD 的缓存为 112 GB。" loading="lazy" decoding="async"></button><figcaption>开始很快，随后才是真实速度：这块 SSD 的缓存为 112 GB。</figcaption></figure>
+<p>许多 SSD 只有在缓存写满之前才写得快。<b class="ui">持续写入</b> 最多写入 200 GB 或持续 150 秒，并显示速度从哪里开始下降。如果你经常复制非常大的文件，这一点很重要。它也会消耗一点 SSD 的寿命，所以测一次就够了。</p>
+</section>
+</section>
+
+<section class="ch" id="flash" aria-labelledby="flash-t">
+<h2 id="flash-t">U 盘和存储卡<a class="self" href="#flash" aria-label="本节链接: U 盘和存储卡">#</a></h2>
+<ul class="only-on"><li>Windows</li><li>Linux</li></ul>
+<p>U 盘和存储卡没有 SMART，因此应用会自己测试它们，评分就来自这些测试。</p>
+<figure><button class="zoom" type="button" aria-label="放大图片: 一个已通过测试的 U 盘。"><img class="only-dark" src="../img/zh/flash-dark.webp" width="1860" height="1050" alt="一个已通过测试的 U 盘。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/flash-light.webp" width="1860" height="1050" alt="一个已通过测试的 U 盘。" loading="lazy" decoding="async"></button><figcaption>一个已通过测试的 U 盘。</figcaption></figure>
+<figure><button class="zoom" type="button" aria-label="放大图片: U 盘的各项测试及结果。"><img class="only-dark" src="../img/zh/flash-tests-dark.webp" width="1650" height="1740" alt="U 盘的各项测试及结果。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/flash-tests-light.webp" width="1650" height="1740" alt="U 盘的各项测试及结果。" loading="lazy" decoding="async"></button><figcaption>U 盘的各项测试及结果。</figcaption></figure>
+<div class="tbl" tabindex="0" role="region" aria-label="测试"><table><thead><tr><th scope="col">测试</th><th scope="col">时间</th><th scope="col">能发现什么</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">快速检查</b></th><td>几秒</td><td>虚假容量，空盘也能发现</td></tr>
+<tr><th scope="row"><b class="ui">容量测试</b></th><td>相当于把可用空间复制两遍</td><td>虚假容量、会丢数据的存储、缓存大小及缓存用完后的速度</td></tr>
+<tr><th scope="row"><b class="ui">速度测试</b></th><td>约一分钟</td><td>读写速度，以及达到哪些 SD 速度等级（Class 10、U1、U3、V30、A1、A2 …）</td></tr>
+<tr><th scope="row"><b class="ui">读取测试</b></th><td>几分钟到几小时</td><td>整个盘上无法读取和速度慢的区域</td></tr>
+</tbody></table></div>
+<p>你的文件保持原样。快速检查会在整个盘上写入小块数据，但会先保存原有内容，之后再放回去。</p>
+<section class="sub-ch" id="fake" aria-labelledby="fake-t">
+<h3 id="fake-t">是假货吗？<a class="self" href="#fake" aria-label="本节链接: 是假货吗？">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="放大图片: 标称 1 TB，实际只有 31 GB。应用几秒就查了出来。"><img class="only-dark" src="../img/zh/flash-fake-dark.webp" width="1650" height="1050" alt="标称 1 TB，实际只有 31 GB。应用几秒就查了出来。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/flash-fake-light.webp" width="1650" height="1050" alt="标称 1 TB，实际只有 31 GB。应用几秒就查了出来。" loading="lazy" decoding="async"></button><figcaption>标称 1 TB，实际只有 31 GB。应用几秒就查了出来。</figcaption></figure>
+<p>假 U 盘报告的容量比实际的大。超出真实容量的数据会悄悄丢失。在把文件交给新 U 盘之前，请先测试。如果是假货，请要求退款。如果想留着用，<b class="ui">修复：限制为真实大小</b> 会擦除它并创建一个与真实存储大小相符的卷，这样就不会再丢数据。</p>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>页面还会显示在这台电脑上写入了多少数据、插入过多少次，并在 USB ID 与品牌不符时发出警告。</span></p>
+</section>
+</section>
+
+<section class="ch" id="erase" aria-labelledby="erase-t">
+<h2 id="erase-t">擦除硬盘<a class="self" href="#erase" aria-label="本节链接: 擦除硬盘">#</a></h2>
+<ul class="only-on"><li>Windows</li><li>Linux</li></ul>
+<p class="note danger"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>本章的所有操作都会永久删除数据。没有人能恢复，包括本应用的作者。请再三确认选对了硬盘。</span></p>
+<figure><button class="zoom" type="button" aria-label="放大图片: 安全擦除 NVMe SSD，可选择方法。"><img class="only-dark" src="../img/zh/erase-dark.webp" width="1470" height="930" alt="安全擦除 NVMe SSD，可选择方法。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/erase-light.webp" width="1470" height="930" alt="安全擦除 NVMe SSD，可选择方法。" loading="lazy" decoding="async"></button><figcaption>安全擦除 NVMe SSD，可选择方法。</figcaption></figure>
+<p><b>NVMe SSD</b> 可以自行擦除存储。这比覆盖写入快得多，磨损也更小。应用会提供硬盘支持的方法：</p>
+<div class="tbl" tabindex="0" role="region" aria-label="方法"><table><thead><tr><th scope="col">方法</th><th scope="col">会发生什么</th></tr></thead><tbody>
+<tr><th scope="row">Sanitize，所有存储块</th><td>最彻底，包括备用区域。Windows 11 和 Linux</td></tr>
+<tr><th scope="row">Sanitize，加密密钥</th><td>更换密钥，所有数据随即无法读取。只需几秒</td></tr>
+<tr><th scope="row">Format</th><td>较旧的命令，可能不包括备用区域。Windows 10（1903）或更高版本以及 Linux</td></tr>
+</tbody></table></div>
+<p><b>其他所有硬盘</b>通过覆盖写入来擦除（<b class="ui">擦除整个硬盘</b>），需要数小时。</p>
+<figure class="s"><button class="zoom" type="button" aria-label="放大图片: 输入 DELETE 之前，什么都不会开始。"><img class="only-dark" src="../img/zh/erase-confirm-dark.webp" width="660" height="471" alt="输入 DELETE 之前，什么都不会开始。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/erase-confirm-light.webp" width="660" height="471" alt="输入 DELETE 之前，什么都不会开始。" loading="lazy" decoding="async"></button><figcaption>输入 DELETE 之前，什么都不会开始。</figcaption></figure>
+<ol><li>选择方法并点击红色按钮。</li>
+<li>再次核对硬盘名称，然后输入 DELETE。</li>
+<li>确认管理员提示。从这里开始就无法停止了。</li>
+<li>应用会比较擦除前后的样本，如果硬盘只是谎报成功，会告诉你。</li></ol>
+<p>电脑启动所用的硬盘受到保护，无法擦除。硬盘密码（BIOS 或 Opal）不会被移除。</p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>安全擦除是实验性功能。它已在虚拟机中测试，但尚未在真实的 SSD 上测试。</span></p>
+</section>
+
+<section class="ch" id="unlock" aria-labelledby="unlock-t">
+<h2 id="unlock-t">锁定的硬盘<a class="self" href="#unlock" aria-label="本节链接: 锁定的硬盘">#</a></h2>
+<ul class="only-on"><li>Windows</li><li>Linux</li></ul>
+<p>如果硬盘拒绝写入或打开，就会出现 <b class="ui">解除锁定</b>。它绝不会让你访问锁定硬盘中的数据，只是让硬盘重新可用。</p>
+<figure><button class="zoom" type="button" aria-label="放大图片: 一个被 BitLocker 锁定、密码已丢失的 U 盘。"><img class="only-dark" src="../img/zh/unlock-dark.webp" width="1470" height="930" alt="一个被 BitLocker 锁定、密码已丢失的 U 盘。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/unlock-light.webp" width="1470" height="930" alt="一个被 BitLocker 锁定、密码已丢失的 U 盘。" loading="lazy" decoding="async"></button><figcaption>一个被 BitLocker 锁定、密码已丢失的 U 盘。</figcaption></figure>
+<div class="tbl" tabindex="0" role="region" aria-label="锁定类型"><table><thead><tr><th scope="col">锁定类型</th><th scope="col">应用能做什么</th><th scope="col">你的数据</th></tr></thead><tbody>
+<tr><th scope="row">系统设置的写保护</th><td>解除</td><td>可以保留</td></tr>
+<tr><th scope="row">BitLocker，密码和恢复密钥都已丢失</th><td>删除全部内容并格式化</td><td><b>删除</b></td></tr>
+<tr><th scope="row">自加密硬盘（Opal）</th><td>用标签上印的 32 位 PSID 重置</td><td><b>删除</b></td></tr>
+<tr><th scope="row">硬盘密码（ATA）</th><td>识别出来并告诉你什么办法有用。应用无法移除它</td><td>不受影响</td></tr>
+</tbody></table></div>
+<p class="note tip"><svg aria-hidden="true"><use href="#i-check"/></svg><span>如果你还有 BitLocker 密码或恢复密钥，请改为在 Windows 中解锁硬盘，这样数据会保留。</span></p>
+<p class="note warn"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>解除锁定是实验性功能。它需要管理员权限，凡是会删除数据的操作还需要输入 DELETE。</span></p>
+</section>
+
+<section class="ch" id="raid" aria-labelledby="raid-t">
+<h2 id="raid-t">RAID<a class="self" href="#raid" aria-label="本节链接: RAID">#</a></h2>
+<ul class="only-on"><li>Windows</li><li>Linux</li></ul>
+<figure><button class="zoom" type="button" aria-label="放大图片: 一个阵列及其硬盘。其中一块正在损坏，因此阵列显示警告。"><img class="only-dark" src="../img/zh/raid-dark.webp" width="1860" height="1200" alt="一个阵列及其硬盘。其中一块正在损坏，因此阵列显示警告。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/raid-light.webp" width="1860" height="1200" alt="一个阵列及其硬盘。其中一块正在损坏，因此阵列显示警告。" loading="lazy" decoding="async"></button><figcaption>一个阵列及其硬盘。其中一块正在损坏，因此阵列显示警告。</figcaption></figure>
+<p>阵列显示为一块硬盘。它的页面列出其中的各块硬盘，每块都有自己的页面和健康状况。</p>
+<div class="tbl" tabindex="0" role="region" aria-label="系统"><table><thead><tr><th scope="col">系统</th><th scope="col">支持的内容</th></tr></thead><tbody>
+<tr><th scope="row">Linux</th><td>HPE Smart Array、LSI / Broadcom MegaRAID、Dell PERC、3ware、Areca、Adaptec、软件 RAID（md）和 ZFS</td></tr>
+<tr><th scope="row">Windows</th><td>已安装 ssacli 的 HPE Smart Array；已安装 StorCLI 或 PERCCLI 的 Broadcom 和 Dell；Areca 和 Adaptec</td></tr>
+</tbody></table></div>
+<p>在 Windows 上，阵列页面会告诉你缺少哪个工具。如果 RAID 0 中的一块硬盘损坏，整个阵列就是严重状态，因为没有第二份副本。有冗余的阵列（RAID 1、5、6、10）则显示警告。</p>
+<p>尚不支持 Windows 存储空间和 LVM RAID：会显示其中的硬盘，但不显示阵列本身。</p>
+</section>
+
+<section class="ch" id="report" aria-labelledby="report-t">
+<h2 id="report-t">健康报告<a class="self" href="#report" aria-label="本节链接: 健康报告">#</a></h2>
+<figure class="m"><button class="zoom" type="button" aria-label="放大图片: 可以直接保存的报告。"><img class="only-dark" src="../img/zh/report-dark.webp" width="1080" height="1290" alt="可以直接保存的报告。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/report-light.webp" width="1080" height="1290" alt="可以直接保存的报告。" loading="lazy" decoding="async"></button><figcaption>可以直接保存的报告。</figcaption></figure>
+<p>要出售硬盘，或送回保修？<b class="ui">健康报告</b> 把状态、寿命、使用时间、测试结果和主要数值放在一页上。<b class="ui">保存为 PDF</b> 或 <b class="ui">保存为图片</b> 会把它保存到“下载”文件夹。只有你主动打开时才会包含序列号。</p>
+</section>
+
+<section class="ch" id="alerts" aria-labelledby="alerts-t">
+<h2 id="alerts-t">警报<a class="self" href="#alerts" aria-label="本节链接: 警报">#</a></h2>
+<figure><button class="zoom" type="button" aria-label="放大图片: 设置 → 警报：发生什么，以及如何通知你。"><img class="only-dark" src="../img/zh/settings-alerts-dark.webp" width="1350" height="930" alt="设置 → 警报：发生什么，以及如何通知你。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/settings-alerts-light.webp" width="1350" height="930" alt="设置 → 警报：发生什么，以及如何通知你。" loading="lazy" decoding="async"></button><figcaption>设置 → 警报：发生什么，以及如何通知你。</figcaption></figure>
+<p>每个事件都可以勾选通知、声音、电子邮件，或都不选。初始设置如下：</p>
+<div class="tbl ticks" tabindex="0" role="region" aria-label="事件"><table><thead><tr><th scope="col">事件</th><th scope="col">通知</th><th scope="col">声音</th><th scope="col">电子邮件</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">预计故障</b></th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">健康度低于 50%</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="n"><span aria-label="不支持" role="img">–</span></td></tr>
+<tr><th scope="row">健康度低于 25%</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">温度高于警告上限</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="n"><span aria-label="不支持" role="img">–</span></td></tr>
+<tr><th scope="row">温度高于危险上限</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row"><b class="ui">新的磁盘错误</b></th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">可用空间低于 10%</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="n"><span aria-label="不支持" role="img">–</span></td></tr>
+<tr><th scope="row"><b class="ui">测试完成</b></th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="n"><span aria-label="不支持" role="img">–</span></td></tr>
+<tr><th scope="row"><b class="ui">磁盘已连接</b></th><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="n"><span aria-label="不支持" role="img">–</span></td></tr>
+<tr><th scope="row"><b class="ui">磁盘已断开</b></th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="n"><span aria-label="不支持" role="img">–</span></td></tr>
+</tbody></table></div>
+<p>百分比可以修改。警报只发送一次；如果希望在问题持续期间收到提醒，可以设为每小时、每 6 小时或每天重复。</p>
+<section class="sub-ch" id="email" aria-labelledby="email-t">
+<h3 id="email-t">电子邮件<a class="self" href="#email" aria-label="本节链接: 电子邮件">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="放大图片: 设置 → 电子邮件，填入了示例值。"><img class="only-dark" src="../img/zh/settings-email-dark.webp" width="1350" height="930" alt="设置 → 电子邮件，填入了示例值。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/settings-email-light.webp" width="1350" height="930" alt="设置 → 电子邮件，填入了示例值。" loading="lazy" decoding="async"></button><figcaption>设置 → 电子邮件，填入了示例值。</figcaption></figure>
+<ol><li>填写邮件服务商的服务器、端口和加密方式。大多数情况下用端口 587 和 STARTTLS。</li>
+<li>填写用户名和密码。Gmail 和 Outlook 需要<b>应用专用密码</b>，可在账户设置中创建。</li>
+<li>填写收件人。多个地址用逗号分隔。</li>
+<li>点击 <b class="ui">发送测试邮件</b>。</li></ol>
+<p>你还可以在指定时间收到每日状态邮件，从而确认监测仍在运行。密码只保存在这台电脑上：在 Windows 上加密保存，在 macOS 和 Linux 上保存在只有你能读取的文件中。</p>
+</section>
+</section>
+
+<section class="ch" id="desktop" aria-labelledby="desktop-t">
+<h2 id="desktop-t">在桌面上<a class="self" href="#desktop" aria-label="本节链接: 在桌面上">#</a></h2>
+<section class="sub-ch" id="widget" aria-labelledby="widget-t">
+<h3 id="widget-t">悬浮小部件<a class="self" href="#widget" aria-label="本节链接: 悬浮小部件">#</a></h3>
+<figure class="duo"><div><button class="zoom" type="button" aria-label="放大图片: 显示一块硬盘和多块硬盘的小部件。"><img src="../img/zh/widget-dark.webp" width="680" height="1440" alt="显示一块硬盘和多块硬盘的小部件。" loading="lazy" decoding="async"></button><button class="zoom" type="button" aria-label="放大图片: 显示一块硬盘和多块硬盘的小部件。"><img src="../img/zh/widget-many-dark.webp" width="680" height="763" alt="显示一块硬盘和多块硬盘的小部件。" loading="lazy" decoding="async"></button></div><figcaption>显示一块硬盘和多块硬盘的小部件。</figcaption></figure>
+<p>一个始终置顶的小窗口，可以拖到任何位置。它的按钮可以切换到下一块硬盘、打开详情、变为紧凑模式和关闭。在 <b class="ui">设置</b> → <b class="ui">悬浮小部件</b> 中可以选择显示哪些硬盘、透明程度以及是否锁定位置。</p>
+<figure><button class="zoom" type="button" aria-label="放大图片: 设置 → 悬浮小部件。"><img class="only-dark" src="../img/zh/settings-widget-dark.webp" width="1350" height="930" alt="设置 → 悬浮小部件。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/settings-widget-light.webp" width="1350" height="930" alt="设置 → 悬浮小部件。" loading="lazy" decoding="async"></button><figcaption>设置 → 悬浮小部件。</figcaption></figure>
+</section>
+<section class="sub-ch" id="tray" aria-labelledby="tray-t">
+<h3 id="tray-t">托盘图标和菜单栏<a class="self" href="#tray" aria-label="本节链接: 托盘图标和菜单栏">#</a></h3>
+<p>温度显示在时钟旁边，在 Mac 上显示在菜单栏中。可以选择温度最高的磁盘、默认磁盘或所有磁盘。单击打开应用，右键单击打开菜单，其中有小部件、<b class="ui">立即刷新</b> 和 <b class="ui">退出</b>。</p>
+</section>
+<section class="sub-ch" id="taskbar" aria-labelledby="taskbar-t">
+<h3 id="taskbar-t">Windows 任务栏和文件资源管理器<a class="self" href="#taskbar" aria-label="本节链接: Windows 任务栏和文件资源管理器">#</a></h3>
+<figure><button class="zoom" type="button" aria-label="放大图片: Windows 示意图，使用应用真实绘制的图标：文件资源管理器中的健康状况，时钟旁的温度。"><img class="only-dark" src="../img/zh/windows-dark.webp" width="1600" height="621" alt="Windows 示意图，使用应用真实绘制的图标：文件资源管理器中的健康状况，时钟旁的温度。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/windows-light.webp" width="1600" height="621" alt="Windows 示意图，使用应用真实绘制的图标：文件资源管理器中的健康状况，时钟旁的温度。" loading="lazy" decoding="async"></button><figcaption>Windows 示意图，使用应用真实绘制的图标：文件资源管理器中的健康状况，时钟旁的温度。</figcaption></figure>
+<p>在 Windows 上，最多两块硬盘的温度还会直接显示在任务栏中。在文件资源管理器中，每个驱动器都有对应类型的图片和健康标记。两者都可以在设置中关闭，退出应用后也会消失。</p>
+</section>
+<section class="sub-ch" id="gnome" aria-labelledby="gnome-t">
+<h3 id="gnome-t">GNOME 面板<a class="self" href="#gnome" aria-label="本节链接: GNOME 面板">#</a></h3>
+<p>在 GNOME 45 或更高版本上，.deb 和 .rpm 软件包带有面板扩展。它可以显示所有磁盘、温度最高的磁盘或默认磁盘，还可以显示名称和颜色，位置可选面板的左侧、中间或右侧。</p>
+</section>
+</section>
+
+<section class="ch" id="settings" aria-labelledby="settings-t">
+<h2 id="settings-t">所有设置<a class="self" href="#settings" aria-label="本节链接: 所有设置">#</a></h2>
+<figure class="m"><button class="zoom" type="button" aria-label="放大图片: 设置 → 常规。"><img class="only-dark" src="../img/zh/settings-general-dark.webp" width="1350" height="930" alt="设置 → 常规。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/settings-general-light.webp" width="1350" height="930" alt="设置 → 常规。" loading="lazy" decoding="async"></button><figcaption>设置 → 常规。</figcaption></figure>
+<div class="tbl" tabindex="0" role="region" aria-label="页面"><table><thead><tr><th scope="col">页面</th><th scope="col">可以设置什么</th></tr></thead><tbody>
+<tr><th scope="row"><b class="ui">常规</b></th><td>主题、19 种语言、°C 或 °F、登录时启动</td></tr>
+<tr><th scope="row"><b class="ui">托盘图标</b></th><td>是否显示；温度最高的、默认的或所有磁盘</td></tr>
+<tr><th scope="row"><b class="ui">任务栏</b></th><td>任务栏中的温度（Windows）</td></tr>
+<tr><th scope="row"><b class="ui">文件资源管理器</b></th><td>“此电脑”中驱动器上的健康状况（Windows）</td></tr>
+<tr><th scope="row"><b class="ui">悬浮小部件</b></th><td>开关、不透明度、锁定位置、显示的硬盘</td></tr>
+<tr><th scope="row"><b class="ui">警报</b></th><td>事件、限值、重复提醒</td></tr>
+<tr><th scope="row"><b class="ui">电子邮件</b></th><td>服务器、收件人、每日状态</td></tr>
+<tr><th scope="row"><b class="ui">温度限值</b></th><td>硬盘自身的限值，或你为每种类型设置的限值</td></tr>
+<tr><th scope="row"><b class="ui">磁盘</b></th><td>名称，以及监测哪些硬盘</td></tr>
+<tr><th scope="row"><b class="ui">更新</b></th><td>自动检查、立即检查</td></tr>
+<tr><th scope="row"><b class="ui">关于</b></th><td>版本和许可证</td></tr>
+</tbody></table></div>
+<figure><button class="zoom" type="button" aria-label="放大图片: 设置 → 磁盘：名称，以及停止监测某块硬盘的开关。"><img class="only-dark" src="../img/zh/settings-disks-dark.webp" width="1350" height="930" alt="设置 → 磁盘：名称，以及停止监测某块硬盘的开关。" loading="lazy" decoding="async"><img class="only-light" src="../img/zh/settings-disks-light.webp" width="1350" height="930" alt="设置 → 磁盘：名称，以及停止监测某块硬盘的开关。" loading="lazy" decoding="async"></button><figcaption>设置 → 磁盘：名称，以及停止监测某块硬盘的开关。</figcaption></figure>
+</section>
+
+<section class="ch" id="systems" aria-labelledby="systems-t">
+<h2 id="systems-t">各系统支持的功能<a class="self" href="#systems" aria-label="本节链接: 各系统支持的功能">#</a></h2>
+<div class="tbl ticks" tabindex="0" role="region" aria-label="Disk Guardian 使用手册"><table><thead><tr><td></td><th scope="col">Windows</th><th scope="col">macOS</th><th scope="col">Linux</th></tr></thead><tbody>
+<tr><th scope="row">健康、SMART、温度、历史</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">自检</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">实时性能</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">警报、电子邮件、健康报告</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">悬浮小部件、托盘图标</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">表面测试和修复</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">基准测试</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">U 盘和存储卡测试</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">安全擦除、锁定的硬盘</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">RAID</th><td class="y">需要厂商工具</td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+<tr><th scope="row">任务栏、文件资源管理器</th><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="n"><span aria-label="不支持" role="img">–</span></td></tr>
+<tr><th scope="row">GNOME 面板、分区图、btrfs、dg-top</th><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="n"><span aria-label="不支持" role="img">–</span></td><td class="y"><svg role="img" aria-label="支持"><use href="#i-check"/></svg></td></tr>
+</tbody></table></div>
+<p>USB 移动硬盘和 SSD 的转接器如果能传递 SMART 数据，就可以使用。大多数都能。</p>
+</section>
+
+<section class="ch" id="linux" aria-labelledby="linux-t">
+<h2 id="linux-t">Linux 与命令行<a class="self" href="#linux" aria-label="本节链接: Linux 与命令行">#</a></h2>
+<ul class="only-on"><li>Linux</li></ul>
+<div class="code" dir="ltr"><pre tabindex="0"><code>sudo dg-top                           # 按磁盘和进程显示实时活动
+journalctl -u disk-guardian -f        # 跟踪服务日志
+sudo disk-guardian --once             # 读取一次所有磁盘，输出原始 JSON
+sudo systemctl restart disk-guardian  # 应用修改后的服务设置</code></pre></div>
+<p>在 <code dir="ltr">dg-top</code> 中，按 <kbd>q</kbd> 退出，按 <kbd>+</kbd> 或 <kbd>-</kbd> 改变刷新频率。</p>
+<p>硬盘页面还有分区图，显示文件系统、加密和挂载点；对于 btrfs，还会显示错误和 scrub 状态。</p>
+<section class="sub-ch" id="collector" aria-labelledby="collector-t">
+<h3 id="collector-t">服务设置<a class="self" href="#collector" aria-label="本节链接: 服务设置">#</a></h3>
+<p>服务读取 <code dir="ltr">/etc/diskguardian/collector.conf</code>：</p>
+<div class="tbl" tabindex="0" role="region" aria-label="键"><table><thead><tr><th scope="col">键</th><th scope="col">默认值</th><th scope="col">含义</th></tr></thead><tbody>
+<tr><th scope="row"><code dir="ltr">smart_interval</code></th><td>300</td><td>两次完整读取 SMART 之间的秒数</td></tr>
+<tr><th scope="row"><code dir="ltr">temp_interval</code></th><td>3</td><td>两次读取温度之间的秒数（SSD、NVMe）</td></tr>
+<tr><th scope="row"><code dir="ltr">hdd_temp_interval</code></th><td>60</td><td>同上，用于机械硬盘</td></tr>
+<tr><th scope="row"><code dir="ltr">hdd_use_hwmon</code></th><td>false</td><td>通过内核传感器读取机械硬盘。有些硬盘会因此不再休眠</td></tr>
+<tr><th scope="row"><code dir="ltr">wake_for_first_scan</code></th><td>true</td><td>唤醒从未被读取过的休眠硬盘</td></tr>
+<tr><th scope="row"><code dir="ltr">request_group</code></th><td>sudo</td><td>哪个组的成员可以启动测试</td></tr>
+<tr><th scope="row"><code dir="ltr">ignore_devices</code></th><td></td><td>服务不处理的硬盘，例如 <code dir="ltr">sdc sdd</code></td></tr>
+</tbody></table></div>
+</section>
+</section>
+
+<section class="ch" id="updates" aria-labelledby="updates-t">
+<h2 id="updates-t">更新<a class="self" href="#updates" aria-label="本节链接: 更新">#</a></h2>
+<p>应用在启动时以及每 6 小时检查一次新版本。如果有新版本，会出现横幅，点击 <b class="ui">下载并安装</b>，经过一次管理员确认后即可完成。每次更新都会先核对项目签名和校验和。便携版只会通知你，需要自己替换。</p>
+<p><b>检查失败？</b>应用还会尝试镜像，并使用系统代理。如果都不通，请打开 VPN 的系统代理或 TUN 模式，或者从<a href="https://github.com/cyruspg/disk-guardian/releases/latest">发布页面</a>下载新版本并覆盖安装。设置和历史记录会保留。</p>
+</section>
+
+<section class="ch" id="privacy" aria-labelledby="privacy-t">
+<h2 id="privacy-t">隐私与安全<a class="self" href="#privacy" aria-label="本节链接: 隐私与安全">#</a></h2>
+<ul><li>没有账户、广告和统计。应用只会为检查更新而访问互联网，而且可以关闭。</li>
+<li>如果设置了电子邮件警报，邮件会直接发送到你自己的邮件服务器。</li>
+<li>监测只读取硬盘。只有当你自己启动相应操作时，才会写入或删除。</li>
+<li>只有小型后台服务拥有管理员权限。它把读数放在本地文件中，应用再读取该文件。</li></ul>
+</section>
+
+<section class="ch" id="help" aria-labelledby="help-t">
+<h2 id="help-t">遇到问题时<a class="self" href="#help" aria-label="本节链接: 遇到问题时">#</a></h2>
+<details class="qa"><summary>硬盘显示“未知”</summary><p>它不提供 SMART 数据。这在虚拟机和部分 USB 转接器上很正常。在 Windows 上，RAID 卡后面的硬盘需要厂商工具，参见 <a href="#raid">RAID</a>。</p></details>
+<details class="qa"><summary>少了一块硬盘</summary><p>点击 <b class="ui">立即刷新</b>。然后在 <b class="ui">设置</b> → <b class="ui">磁盘</b> 中查看它是否被关闭。</p></details>
+<details class="qa"><summary>“收集服务未运行”</summary><p>后台服务已停止或从未设置。点击窗口顶部的 <b class="ui">安装服务</b>（Linux 上为 <b class="ui">启动服务</b>），或重新安装应用。在 Linux 上，<code dir="ltr">systemctl status disk-guardian</code> 会说明原因。</p></details>
+<details class="qa"><summary>没有表面测试或基准测试按钮</summary><p>macOS 上没有这两项功能。基准测试还需要系统能使用的分区，并且不适用于阵列中的单块硬盘。</p></details>
+<details class="qa"><summary>无法启动写入测试</summary><p>这块硬盘是系统盘、RAID 成员或处于写保护状态。这是有意的设计。请从另一块硬盘启动电脑，或把它接到另一台电脑上。</p></details>
+<details class="qa"><summary>它会让我的硬盘无法休眠吗？</summary><p>不会。休眠中的硬盘不会被打扰，等它们自行醒来后再读取。只有从未被读取过的硬盘会被唤醒一次。</p></details>
+<details class="qa"><summary>评分很好，但电脑很慢</summary><p>评分反映的是健康，而不是速度。请运行<a href="#benchmark">基准测试</a>，并查看可用空间和温度。</p></details>
+<details class="qa"><summary>我发现了错误</summary><p>请在 <a href="https://github.com/cyruspg/disk-guardian/issues">GitHub</a> 上告诉我们，并附上硬盘型号和不含序列号的健康报告。</p></details>
+</section>
+
+<section class="ch" id="uninstall" aria-labelledby="uninstall-t">
+<h2 id="uninstall-t">卸载<a class="self" href="#uninstall" aria-label="本节链接: 卸载">#</a></h2>
+<ul><li><b>Windows：</b>设置 → 应用 → Disk Guardian → 卸载。</li>
+<li><b>macOS：</b>运行下面的命令，然后把应用移到废纸篓。</li>
+<li><b>Linux：</b><code dir="ltr">sudo apt remove disk-guardian</code>，或使用 <code dir="ltr">sudo apt purge disk-guardian</code> 同时删除历史记录和设置。如果安装的是 .rpm，请用包管理器卸载。</li></ul>
+<div class="code" dir="ltr"><pre tabindex="0"><code>sudo "/Applications/Disk Guardian.app/Contents/MacOS/disk-guardian" --uninstall-service</code></pre></div>
+</section>
+
+<section class="ch" id="words" aria-labelledby="words-t">
+<h2 id="words-t">词汇表<a class="self" href="#words" aria-label="本节链接: 词汇表">#</a></h2>
+<div class="tbl" tabindex="0" role="region" aria-label="词语"><table><thead><tr><th scope="col">词语</th><th scope="col">含义</th></tr></thead><tbody>
+<tr><th scope="row">SMART</th><td>硬盘对自身状态的记录：错误、使用时间、温度</td></tr>
+<tr><th scope="row">扇区</th><td>硬盘上最小的单位，512 或 4096 字节</td></tr>
+<tr><th scope="row">重新分配的扇区</th><td>硬盘已用备用扇区替换的坏扇区</td></tr>
+<tr><th scope="row">等待中的扇区</th><td>硬盘未能读取、将在下次写入时检查的扇区</td></tr>
+<tr><th scope="row">CRC 错误</th><td>数据在经过数据线时受损</td></tr>
+<tr><th scope="row">缓存</th><td>SSD 中一小块快速区域，新数据先写入这里</td></tr>
+<tr><th scope="row">IOPS</th><td>硬盘每秒响应的请求数</td></tr>
+<tr><th scope="row">校验和</th><td>文件的“指纹”，可以看出文件是否被改动</td></tr>
+</tbody></table></div>
+</section>
+
+<p class="man-bug">这里有错误或遗漏吗？<a href="https://github.com/cyruspg/disk-guardian/issues">在 GitHub 上告诉我们</a>。</p>
+</main>
+</div>
+<footer class="man-foot"><span dir="ltr">© 2026 Reza Ardi</span><span>图片中的硬盘均为示例。产品名称归其所有者所有。</span></footer>
+<dialog class="man-zoom" aria-label="放大图片"><button class="btn btn-sm" type="button">关闭</button><div tabindex="0"></div></dialog>
+<script type="application/json" id="man-words">{"copy":"复制","copied":"已复制"}</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+Switch to dark theme
+تغییر به پوسته‌ی تیره
+Включить тёмную тему
+切换到深色主题
+
+Switch to light theme
+تغییر به پوسته‌ی روشن
+Включить светлую тему
+切换到浅色主题
+
+Installer for Windows 10 and 11, ARM64
+نصب‌کننده برای ویندوز ۱۰ و ۱۱، ARM64
+Установщик для Windows 10 и 11, ARM64
+适用于 Windows 10 和 11 的安装程序，ARM64
+
+Installer for Windows 10 and 11, 64-bit
+نصب‌کننده برای ویندوز ۱۰ و ۱۱، ۶۴ بیتی
+Установщик для Windows 10 и 11, 64-бит
+适用于 Windows 10 和 11 的安装程序，64 位
+
+macOS 10.15 or later, Apple silicon and Intel
+macOS ۱۰.۱۵ به بالا، Apple silicon و اینتل
+macOS 10.15 и новее, Apple silicon и Intel
+macOS 10.15 或更高版本，Apple 芯片和 Intel
+
+.deb, .rpm and AppImage, x86-64 and ARM64
+بسته‌های deb و rpm و AppImage، برای x86-64 و ARM64
+.deb, .rpm и AppImage, x86-64 и ARM64
+.deb、.rpm 和 AppImage，x86-64 和 ARM64
+
+Download for {name}
+دانلود برای {name}
+Скачать для {name}
+下载 {name} 版
+
+Windows
+ویندوز
+Windows
+Windows
+
+macOS
+مک
+macOS
+macOS
+
+Linux
+لینوکس
+Linux
+Linux
+
+v{version}
+نسخه‌ی {version}
+Версия {version}
+版本 {version}
+
+Live demo of Disk Guardian with sample drives
+نسخه‌ی نمایشی Disk Guardian با دیسک‌های نمونه
+Демоверсия Disk Guardian с вымышленными дисками
+使用示例硬盘的 Disk Guardian 在线演示
+
+Copied
+کپی شد
+Скопировано
+已复制
+
+Copy command
+کپی دستور
+Скопировать команду
+复制命令
+
+Copy the {name} address
+کپی نشانی {name}
+Скопировать адрес {name}
+复制 {name} 地址
+
+Card or PayPal
+کارت بانکی یا PayPal
+Карта или PayPal
+银行卡或 PayPal
+
+Card
+کارت بانکی
+Карта
+银行卡
+
+Once or monthly
+یک بار یا ماهانه
+Разово или ежемесячно
+一次性或每月
+
+TRON network (TRC20)
+شبکه‌ی TRON (TRC20)
+Сеть TRON (TRC20)
+TRON 网络（TRC20）
+
+BTC network
+شبکه‌ی BTC
+Сеть BTC
+BTC 网络
+
+(does not lower the score)
+(امتیاز را کم نمی‌کند)
+(не снижает оценку)
+（不会降低评分）

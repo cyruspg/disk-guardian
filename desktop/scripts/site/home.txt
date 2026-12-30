@@ -1,0 +1,1124 @@
+Disk Guardian: free disk health monitor for Windows, macOS and Linux
+Disk Guardian: پایش رایگان سلامت دیسک برای ویندوز، مک و لینوکس
+Disk Guardian: бесплатный контроль здоровья дисков для Windows, macOS и Linux
+Disk Guardian：适用于 Windows、macOS 和 Linux 的免费硬盘健康监测工具
+
+Disk Guardian is a free, open-source disk health monitor: SMART score, live temperature, surface tests, benchmark and early warnings for HDD, SSD, NVMe and USB drives. No ads, no telemetry.
+Disk Guardian برنامه‌ی رایگان و متن‌باز پایش سلامت دیسک است: امتیاز SMART، دمای زنده، تست سطح، بنچمارک و هشدار زودهنگام برای هارد، SSD، NVMe و فلش. بدون تبلیغ و ارسال اطلاعات.
+Disk Guardian: бесплатная программа с открытым кодом для контроля дисков. Оценка SMART, температура, тесты поверхности, бенчмарк и ранние предупреждения для HDD, SSD, NVMe и USB. Без рекламы и телеметрии.
+Disk Guardian 是免费开源的硬盘健康监测工具：SMART 评分、实时温度、表面测试、基准测试和早期预警，支持 HDD、SSD、NVMe 和 USB 驱动器。没有广告，不收集数据。
+
+Know your disks before they fail
+دیسک‌هایتان را پیش از خراب شدن بشناسید
+Узнайте о проблемах диска раньше, чем он откажет
+硬盘损坏之前，你就能知道
+
+Free, open-source disk health monitor for Windows, macOS and Linux: SMART score, live temperature, surface tests and early warnings.
+پایش رایگان و متن‌باز سلامت دیسک برای ویندوز، مک و لینوکس: امتیاز SMART، دمای زنده، تست سطح و هشدار زودهنگام.
+Бесплатный контроль здоровья дисков с открытым кодом для Windows, macOS и Linux: оценка SMART, температура, тесты поверхности и ранние предупреждения.
+适用于 Windows、macOS 和 Linux 的免费开源硬盘健康监测工具：SMART 评分、实时温度、表面测试和早期预警。
+
+Free, open-source disk health monitor: SMART data, live temperature, surface tests, benchmark and early warnings for every drive.
+پایش رایگان و متن‌باز سلامت دیسک: اطلاعات SMART، دمای زنده، تست سطح، بنچمارک و هشدار زودهنگام برای همه‌ی دیسک‌ها.
+Бесплатный контроль здоровья дисков с открытым кодом: данные SMART, температура, тесты поверхности, бенчмарк и ранние предупреждения для каждого диска.
+免费开源的硬盘健康监测工具：为每块硬盘提供 SMART 数据、实时温度、表面测试、基准测试和早期预警。
+
+Windows 10, Windows 11, macOS 10.15 or later, Linux
+Windows 10, Windows 11, macOS 10.15 or later, Linux
+Windows 10, Windows 11, macOS 10.15 or later, Linux
+Windows 10, Windows 11, macOS 10.15 or later, Linux
+
+Skip to content
+رفتن به متن
+Перейти к содержанию
+跳到正文
+
+Main
+اصلی
+Основная навигация
+主导航
+
+Features
+امکانات
+Возможности
+功能
+
+Drives
+دیسک‌ها
+Диски
+硬盘
+
+Download
+دانلود
+Скачать
+下载
+
+Guide
+شروع کار
+Установка
+安装
+
+FAQ
+پرسش‌ها
+Вопросы
+问答
+
+Manual
+راهنما
+Руководство
+手册
+
+Language
+زبان
+Язык
+语言
+
+Switch theme
+تغییر پوسته
+Сменить тему
+切换主题
+
+Star on GitHub
+ستاره در گیت‌هاب
+Звезда на GitHub
+在 GitHub 上加星
+
+Star
+ستاره
+Звезда
+加星
+
+Try it live
+نسخه‌ی نمایشی
+Демо
+在线演示
+
+Support the project
+حمایت از پروژه
+Поддержать проект
+支持本项目
+
+Support
+حمایت
+Поддержать
+支持
+
+Menu
+منو
+Меню
+菜单
+
+<b>New</b> SMART history, SSD life estimate and health reports
+<b>تازه</b> تاریخچه‌ی SMART، تخمین عمر SSD و گزارش سلامت
+<b>Новое</b> История SMART, прогноз ресурса SSD и отчёты о состоянии
+<b>新功能</b> SMART 历史、SSD 寿命估算和健康报告
+
+<span class="ln">Know your disks</span> <span class="hl">before they fail.</span>
+<span class="ln">دیسک‌هایتان را بشناسید،</span> <span class="hl">پیش از آن‌که خراب شوند.</span>
+<span class="ln">Узнайте о проблемах диска</span> <span class="hl">раньше, чем он откажет.</span>
+<span class="ln">硬盘损坏之前，</span> <span class="hl">你就能知道。</span>
+
+The free, open-source disk health monitor for Windows, macOS and Linux.
+پایش رایگان و متن‌باز سلامت دیسک برای ویندوز، مک و لینوکس.
+Бесплатный контроль здоровья дисков с открытым кодом для Windows, macOS и Linux.
+适用于 Windows、macOS 和 Linux 的免费开源硬盘健康监测工具。
+
+Disk Guardian reads what your drives report about themselves, turns it into one health score in plain words, and warns you when something changes.
+Disk Guardian آنچه را دیسک‌ها درباره‌ی خودشان گزارش می‌دهند می‌خواند، آن را به یک امتیاز سلامت با توضیح ساده تبدیل می‌کند و هر وقت چیزی تغییر کند خبرتان می‌کند.
+Disk Guardian читает то, что диски сообщают о себе, превращает это в одну оценку здоровья с понятным объяснением и предупреждает, когда что-то меняется.
+Disk Guardian 读取硬盘对自身状况的报告，把它变成一个健康评分并用通俗的语言解释，一旦有变化就提醒你。
+
+Download Disk Guardian
+دانلود Disk Guardian
+Скачать Disk Guardian
+下载 Disk Guardian
+
+All downloads
+همه‌ی دانلودها
+Все загрузки
+全部下载
+
+v1.10.0 · Windows, macOS and Linux
+نسخه‌ی ۱.۱۰.۰ · ویندوز، مک و لینوکس
+Версия 1.10.0 · Windows, macOS и Linux
+版本 1.10.0 · Windows、macOS 和 Linux
+
+Free and open source (GPL-3.0)
+رایگان و متن‌باز (GPL-3.0)
+Бесплатно, открытый код (GPL-3.0)
+免费开源（GPL-3.0）
+
+Windows, macOS, Linux
+ویندوز، مک، لینوکس
+Windows, macOS, Linux
+Windows、macOS、Linux
+
+No ads, no telemetry
+بدون تبلیغ و ارسال اطلاعات
+Без рекламы и телеметрии
+没有广告，不收集数据
+
+The dashboard: five drives with their health scores, temperatures, hours of use and data written per day.
+داشبورد: پنج دیسک با امتیاز سلامت، دما، ساعت کارکرد و حجم نوشته‌شده در هر روز.
+Сводка: пять дисков с оценкой здоровья, температурой, часами работы и объёмом записи по дням.
+仪表盘：五块硬盘的健康评分、温度、运行时长和每日写入量。
+
+11 sectors pending reallocation
+۱۱ سکتور در انتظار جایگزینی
+Секторов, ожидающих переназначения: 11
+11 个扇区等待重新分配
+
+The floating widget with the health, temperature and live speed of three drives.
+ویجت شناور با سلامت، دما و سرعت لحظه‌ای سه دیسک.
+Плавающий виджет со здоровьем, температурой и текущей скоростью трёх дисков.
+悬浮小部件，显示三块硬盘的健康状况、温度和实时速度。
+
+Click through it in the live demo
+امتحانش کنید
+Открыть демо
+亲手试试
+
+Disk Guardian in numbers
+Disk Guardian در چند عدد
+Disk Guardian в цифрах
+用数字了解 Disk Guardian
+
+<b>0–100</b><strong>one score per drive</strong>
+<b>۰ تا ۱۰۰</b><strong>یک امتیاز برای هر دیسک</strong>
+<b>0–100</b><strong>одна оценка на диск</strong>
+<b>0–100</b><strong>每块硬盘一个评分</strong>
+
+with every reason behind it in plain words
+همراه با همه‌ی دلیل‌هایش به زبان ساده
+и все её причины простыми словами
+并用通俗的语言说明每个原因
+
+Windows installer
+نصب‌کننده‌ی ویندوز
+установщик для Windows
+Windows 安装程序
+
+the background service is included
+سرویس پس‌زمینه هم داخل آن است
+фоновая служба уже внутри
+已包含后台服务
+
+languages
+زبان
+языков
+种语言
+
+with full right-to-left support
+با پشتیبانی کامل راست‌به‌چپ
+с полной поддержкой письма справа налево
+完整支持从右到左的文字
+
+ads, accounts or trackers
+تبلیغ، حساب کاربری یا ردیاب
+рекламы, учётных записей и трекеров
+广告、账户或跟踪器
+
+the only request is the update check, and you can turn it off
+تنها درخواست اینترنتی بررسی به‌روزرسانی است که خاموش هم می‌شود
+единственный запрос в сеть — проверка обновлений, и её можно отключить
+唯一的网络请求是检查更新，而且可以关闭
+
+<span class="ln">Drives usually warn you first.</span> <span class="dim">Now you’ll hear them.</span>
+<span class="ln">دیسک‌ها معمولاً از قبل خبر می‌دهند.</span> <span class="dim">حالا صدایشان را می‌شنوید.</span>
+<span class="ln">Диски обычно предупреждают заранее.</span> <span class="dim">Теперь вы это услышите.</span>
+<span class="ln">硬盘通常会先发出警告。</span> <span class="dim">现在你能听到了。</span>
+
+Health score
+امتیاز سلامت
+Оценка здоровья
+健康评分
+
+One number, and the reasons behind it.
+یک عدد، همراه با دلیل‌هایش.
+Одно число и причины, которые за ним стоят.
+一个数字，<br>以及背后的原因。
+
+Reallocated sectors, rising error counters and worn-out flash often show up in a drive’s own SMART data weeks before something breaks. Change the values and see how Disk Guardian would judge the drive.
+سکتورهای جایگزین‌شده، بالا رفتن شمارنده‌ی خطاها و فرسودگی حافظه‌ی فلش معمولاً هفته‌ها پیش از خرابی در اطلاعات SMART خود دیسک دیده می‌شوند. مقدارها را عوض کنید و ببینید Disk Guardian درباره‌ی دیسک چه می‌گوید.
+Переназначенные сектора, растущие счётчики ошибок и изношенная флеш-память часто видны в данных SMART самого диска за недели до поломки. Измените значения и посмотрите, как Disk Guardian оценит диск.
+重新分配的扇区、不断增加的错误计数和磨损的闪存，往往在故障前几周就出现在硬盘自身的 SMART 数据中。改变下面的数值，看看 Disk Guardian 会如何评价这块硬盘。
+
+<b>Good, warning or critical</b> for every disk, never by color alone.
+<b>سالم، هشدار یا بحرانی</b> برای هر دیسک، نه فقط با رنگ.
+<b>Хорошо, предупреждение или критично</b> для каждого диска, и не только цветом.
+每块硬盘都标明<b>良好、警告或严重</b>，不只靠颜色区分。
+
+<b>Only the drive’s own data counts.</b> A bad cable or a hot day is listed apart and does not lower the score.
+<b>فقط اطلاعات خود دیسک حساب می‌شود.</b> کابل خراب یا یک روز گرم جداگانه می‌آید و امتیاز را کم نمی‌کند.
+<b>Учитываются только данные самого диска.</b> Плохой кабель или жаркий день указаны отдельно и не снижают оценку.
+<b>只看硬盘自身的数据。</b>数据线不良或天气炎热会单独列出，不会降低评分。
+
+<b>The full picture</b> is one tab away: SMART attributes, NVMe health log and SAS counters.
+<b>تصویر کامل</b> یک زبانه آن‌طرف‌تر است: ویژگی‌های SMART، گزارش سلامت NVMe و شمارنده‌های SAS.
+<b>Полная картина</b> на соседней вкладке: атрибуты SMART, журнал состояния NVMe и счётчики SAS.
+<b>完整信息</b>就在旁边的选项卡中：SMART 属性、NVMe 健康日志和 SAS 计数器。
+
+Try the health score
+امتیاز سلامت را امتحان کنید
+Попробуйте оценку здоровья
+试试健康评分
+
+<i></i><span>Warning</span>
+<i></i><span>هشدار</span>
+<i></i><span>Предупреждение</span>
+<i></i><span>警告</span>
+
+48 reallocated sectors
+۴۸ سکتور جایگزین‌شده
+Переназначенных секторов: 48
+48 个重新分配扇区
+
+Reallocated sectors
+سکتورهای جایگزین‌شده
+Переназначенные секторы
+重新分配的扇区
+
+Pending sectors
+سکتورهای در انتظار
+Ожидающие секторы
+等待中的扇区
+
+SSD life left
+عمر باقی‌مانده‌ی SSD
+Остаток ресурса SSD
+SSD 剩余寿命
+
+Cable (CRC) errors
+خطاهای کابل (CRC)
+Ошибки кабеля (CRC)
+数据线（CRC）错误
+
+This runs the app’s own scoring code, for an SSD.
+این همان کد امتیازدهی خود برنامه است، برای یک SSD.
+Здесь работает настоящий код оценки из программы, для SSD.
+这里运行的是应用自己的评分代码，以一块 SSD 为例。
+
+SMART history
+تاریخچه‌ی SMART
+История SMART
+SMART 历史
+
+See the day it started to go wrong.
+روزی را ببینید که خرابی شروع شد.
+Увидьте день, когда всё началось.
+看到问题开始的那一天。
+
+A single reading says little. Disk Guardian records every drive once a day and whenever an error counter changes, then draws months and years of it.
+یک بار خواندن چیز زیادی نمی‌گوید. Disk Guardian وضعیت هر دیسک را روزی یک بار، و هر وقت شمارنده‌ی خطایی تغییر کند، ثبت می‌کند و نمودار ماه‌ها و سال‌ها را می‌کشد.
+Одно измерение мало о чём говорит. Disk Guardian делает запись о каждом диске раз в день и при каждом изменении счётчика ошибок, а затем строит графики за месяцы и годы.
+单次读数说明不了什么。Disk Guardian 每天为每块硬盘记录一次，错误计数变化时也会记录，然后绘制出数月乃至数年的图表。
+
+<b>Charts</b> of health, SSD life, temperature, data written, hours of use and errors.
+<b>نمودار</b> سلامت، عمر SSD، دما، داده‌ی نوشته‌شده، ساعت کارکرد و خطاها.
+<b>Графики</b> здоровья, ресурса SSD, температуры, объёма записи, времени работы и ошибок.
+健康度、SSD 寿命、温度、写入量、使用时间和错误的<b>图表</b>。
+
+<b>What changed</b> lists every new error with its date.
+<b>«چه چیزی تغییر کرد»</b> هر خطای تازه را با تاریخش نشان می‌دهد.
+<b>«Что изменилось»</b> перечисляет все новые ошибки с датами.
+<b>“变化内容”</b>列出每个新错误及其日期。
+
+<b>SSD life estimate:</b> how much can still be written, and about how long that lasts at your pace.
+<b>تخمین عمر SSD:</b> چقدر دیگر می‌شود روی آن نوشت و با سرعت مصرف شما حدوداً چقدر دوام می‌آورد.
+<b>Прогноз ресурса SSD:</b> сколько ещё можно записать и на сколько примерно этого хватит при вашем темпе.
+<b>SSD 寿命估算：</b>还能写入多少数据，以及按你的使用速度大约还能用多久。
+
+A chart of one year: the health score of a failing hard disk falls from 100 to 30 in steps.
+نمودار یک سال: امتیاز سلامت هاردی رو به خرابی پله‌پله از ۱۰۰ به ۳۰ می‌رسد.
+График за год: оценка умирающего жёсткого диска ступенями падает со 100 до 30.
+一年的图表：一块逐渐损坏的机械硬盘，健康评分从 100 逐级降到 30。
+
+Surface tests <span class="tag">Windows and Linux</span>
+تست سطح دیسک <span class="tag">ویندوز و لینوکس</span>
+Тесты поверхности <span class="tag">Windows и Linux</span>
+表面测试 <span class="tag">Windows 和 Linux</span>
+
+Read every sector. Repair what can be saved.
+همه‌ی سکتورها را بخوانید. آنچه را می‌شود نجات دهید.
+Прочитайте каждый сектор. Спасите то, что можно спасти.
+读取每个扇区，<br>修复能挽救的部分。
+
+Watch the whole surface block by block: fast, slow, unreadable, repaired. If a test finds bad sectors, Quick Fix reads them again to save their data, then rewrites them so the drive can replace them.
+کل سطح دیسک را بلوک به بلوک ببینید: سریع، کند، غیرقابل‌خواندن، تعمیرشده. اگر تست سکتور خرابی پیدا کند، «تعمیر سریع» دوباره می‌خواندش تا داده‌اش را نجات دهد و بعد بازنویسی‌اش می‌کند تا دیسک آن را جایگزین کند.
+Наблюдайте за всей поверхностью блок за блоком: быстрые, медленные, нечитаемые, отремонтированные. Если тест найдёт плохие сектора, «Быстрый ремонт» перечитает их, чтобы спасти данные, и перезапишет, чтобы диск мог их заменить.
+逐块查看整个表面：快、慢、无法读取、已修复。如果测试发现坏扇区，“快速修复”会重新读取以挽救数据，然后重新写入，让硬盘将其替换。
+
+<b>Seven tests,</b> from a read test that changes nothing to a full overwrite.
+<b>هفت نوع تست،</b> از تست خواندن که چیزی را تغییر نمی‌دهد تا بازنویسی کامل.
+<b>Семь тестов:</b> от теста чтения, который ничего не меняет, до полной перезаписи.
+<b>七种测试，</b>从不改变任何内容的读取测试到完整覆盖写入。
+
+<b>Which files were hit:</b> the files on repaired sectors are listed as saved or damaged (NTFS and ext2/3/4).
+<b>کدام فایل‌ها آسیب دیده‌اند:</b> فایل‌های روی سکتورهای تعمیرشده با برچسب نجات‌یافته یا خراب فهرست می‌شوند (NTFS و ext2/3/4).
+<b>Какие файлы задеты:</b> файлы на отремонтированных секторах отмечены как спасённые или повреждённые (NTFS и ext2/3/4).
+<b>哪些文件受影响：</b>列出已修复扇区上的文件，标明已挽救或已损坏（NTFS 和 ext2/3/4）。
+
+<b>Safeguards:</b> writing needs administrator approval, deleting needs the word DELETE, and the system drive can only be read.
+<b>محافظت‌ها:</b> نوشتن تأیید مدیر سیستم می‌خواهد، پاک کردن تایپ کلمه‌ی DELETE، و درایو سیستم فقط خوانده می‌شود.
+<b>Защита:</b> запись требует подтверждения администратора, удаление — ввода слова DELETE, а системный диск можно только читать.
+<b>安全措施：</b>写入需要管理员批准，删除需要输入 DELETE，系统盘只能读取。
+
+A surface test at 68 percent: a grid of blocks, most of them fast, some slow and three unreadable.
+تست سطح در ۶۸ درصد: جدولی از بلوک‌ها که بیشترشان سریع، چندتایی کند و سه‌تا غیرقابل‌خواندن‌اند.
+Тест поверхности на 68 процентах: сетка блоков, большинство быстрые, несколько медленных и три нечитаемых.
+进行到 68% 的表面测试：大多数方块速度快，少数较慢，三个无法读取。
+
+Benchmark <span class="tag">Windows and Linux</span>
+بنچمارک <span class="tag">ویندوز و لینوکس</span>
+Бенчмарк <span class="tag">Windows и Linux</span>
+基准测试 <span class="tag">Windows 和 Linux</span>
+
+Is it as fast as the box says?
+به همان سرعتی است که روی جعبه نوشته؟
+Он такой же быстрый, как обещает коробка?
+真有包装上写的那么快吗？
+
+Sequential and random speed tests, a real copy of large and small files, and a plain explanation of what the numbers mean and what holds the drive back.
+تست سرعت ترتیبی و تصادفی، کپی واقعی فایل‌های بزرگ و کوچک، و توضیح ساده‌ی این‌که عددها یعنی چه و چه چیزی جلوی سرعت دیسک را گرفته.
+Тесты последовательной и случайной скорости, настоящее копирование больших и мелких файлов и простое объяснение, что значат числа и что сдерживает диск.
+顺序和随机速度测试，实际复制大文件和小文件，并用通俗的语言解释数字的含义以及限制速度的原因。
+
+<b>Sustained write</b> finds the size of the SSD’s fast cache, and the speed that is left when it is full.
+<b>نوشتن طولانی</b> اندازه‌ی کش سریع SSD و سرعت پس از پر شدنش را پیدا می‌کند.
+<b>Длительная запись</b> определяет размер быстрого кэша SSD и скорость, которая остаётся после его заполнения.
+<b>持续写入</b>可找出 SSD 高速缓存的大小，以及写满后剩下的速度。
+
+<b>Earlier results</b> are kept and compared, and can be saved as a picture.
+<b>نتایج قبلی</b> نگه داشته و مقایسه می‌شوند و می‌شود آن‌ها را به‌صورت تصویر ذخیره کرد.
+<b>Прошлые результаты</b> хранятся и сравниваются, их можно сохранить как картинку.
+<b>以前的结果</b>会保留并用于比较，还可以保存为图片。
+
+<b>Your files stay as they are:</b> it works in a temporary file that is deleted afterwards.
+<b>فایل‌های شما دست‌نخورده می‌مانند:</b> در یک فایل موقت کار می‌کند که در پایان حذف می‌شود.
+<b>Ваши файлы не меняются:</b> тест работает во временном файле, который потом удаляется.
+<b>你的文件保持原样：</b>测试只使用一个临时文件，结束后即删除。
+
+Benchmark of an NVMe SSD: 7,403 MB/s sequential read and 6,851 MB/s sequential write, with a dial and result bars.
+بنچمارک یک SSD نوع NVMe: خواندن ترتیبی ۷٬۴۰۳ و نوشتن ترتیبی ۶٬۸۵۱ مگابایت بر ثانیه، با عقربه و میله‌های نتیجه.
+Бенчмарк NVMe SSD: последовательное чтение 7403 МБ/с и запись 6851 МБ/с, со шкалой и полосами результатов.
+NVMe SSD 的基准测试：顺序读取 7,403 MB/s，顺序写入 6,851 MB/s，带有仪表盘和结果条。
+
+Alerts
+هشدارها
+Оповещения
+警报
+
+Hear about it your way.
+همان‌طور که دوست دارید باخبر شوید.
+Узнавайте так, как удобно вам.
+用你喜欢的方式收到提醒。
+
+Choose a notification, a sound or an e-mail for each event: a failing disk, low health, high temperature, new errors, low free space, a finished test, a disk that disappeared.
+برای هر رویداد اعلان، صدا یا ایمیل انتخاب کنید: احتمال خرابی دیسک، سلامت پایین، دمای بالا، خطاهای تازه، کمبود فضای خالی، پایان تست یا دیسکی که ناپدید شده.
+Выберите уведомление, звук или письмо для каждого события: отказ диска, низкая оценка, высокая температура, новые ошибки, мало места, завершённый тест, исчезнувший диск.
+为每个事件选择通知、声音或电子邮件：硬盘即将损坏、健康度低、温度过高、新的错误、可用空间不足、测试完成、硬盘消失。
+
+<b>E-mail through any SMTP server,</b> to several people, with an optional daily status.
+<b>ایمیل با هر سرور SMTP،</b> برای چند نفر، و اگر بخواهید با گزارش وضعیت روزانه.
+<b>Письма через любой SMTP-сервер</b> нескольким получателям, при желании с ежедневным отчётом.
+<b>通过任意 SMTP 服务器发送邮件，</b>可发给多人，并可选择每日状态邮件。
+
+<b>Each drive’s own temperature limits,</b> or limits you set per type.
+<b>محدوده‌ی دمای خود هر دیسک،</b> یا محدوده‌ای که برای هر نوع تعیین می‌کنید.
+<b>Собственные пределы температуры каждого диска</b> или те, что вы зададите для типа.
+<b>采用每块硬盘自身的温度限值，</b>或你为每种类型设置的限值。
+
+<b>The password</b> of your mail account stays encrypted on your computer.
+<b>رمز</b> ایمیل شما به‌صورت رمزشده روی کامپیوتر خودتان می‌ماند.
+<b>Пароль</b> от почты хранится в зашифрованном виде на вашем компьютере.
+邮箱<b>密码</b>加密保存在你的电脑上。
+
+Alert settings: a table of events with check boxes for notification, sound and e-mail.
+تنظیمات هشدار: جدول رویدادها با خانه‌های انتخاب برای اعلان، صدا و ایمیل.
+Настройки оповещений: таблица событий с флажками для уведомления, звука и письма.
+警报设置：事件表格，带有通知、声音和电子邮件复选框。
+
+Live performance
+کارایی لحظه‌ای
+Производительность в реальном времени
+实时性能
+
+Read and write speed and disk activity in real time, with averages and peaks.
+سرعت خواندن و نوشتن و فعالیت دیسک به‌صورت زنده، با میانگین و بیشینه.
+Скорость чтения и записи и активность диска прямо сейчас, со средними и пиковыми значениями.
+实时显示读写速度和硬盘活动，并给出平均值和峰值。
+
+Live transfer rate and disk activity of an SSD.
+سرعت انتقال لحظه‌ای یک SSD.
+Скорость передачи SSD в реальном времени.
+SSD 的实时传输速率。
+
+Health report
+گزارش سلامت
+Отчёт о состоянии
+健康报告
+
+Save the health of a disk as a PDF or picture, for a sale or a warranty claim. The serial number is left out unless you ask for it.
+سلامت دیسک را برای فروش یا گارانتی به‌صورت PDF یا تصویر ذخیره کنید. شماره‌ی سریال فقط وقتی بخواهید در آن می‌آید.
+Сохраните состояние диска в PDF или картинку для продажи или гарантии. Серийный номер добавляется, только если вы этого захотите.
+把硬盘健康状况保存为 PDF 或图片，用于出售或保修。除非你要求，否则不包含序列号。
+
+A one-page health report of an SSD.
+گزارش سلامت یک‌صفحه‌ای یک SSD.
+Отчёт о состоянии SSD на одной странице.
+一页的 SSD 健康报告。
+
+Always in view
+همیشه جلوی چشم
+Всегда на виду
+随时可见
+
+Temperatures in the tray, the menu bar or the Windows taskbar, a floating widget, health badges in File Explorer and a GNOME panel extension.
+دما کنار ساعت، در نوار منو یا نوار وظیفه‌ی ویندوز، ویجت شناور، نشان سلامت در فایل اکسپلورر و افزونه‌ی پنل GNOME.
+Температура в трее, строке меню или на панели задач Windows, плавающий виджет, значки здоровья в Проводнике и расширение панели GNOME.
+在托盘、菜单栏或 Windows 任务栏中显示温度，另有悬浮小部件、文件资源管理器中的健康标记和 GNOME 面板扩展。
+
+Fake flash drives
+فلش‌های تقلبی
+Поддельные флешки
+假 U 盘
+
+USB sticks and SD cards have no SMART data, so Disk Guardian tests them itself: fake capacity, read-back, speed and SD speed class.
+فلش و کارت SD اطلاعات SMART ندارند، پس Disk Guardian خودش آزمایششان می‌کند: ظرفیت جعلی، نوشتن و بازخوانی، سرعت و کلاس سرعت SD.
+У флешек и SD-карт нет данных SMART, поэтому Disk Guardian проверяет их сам: поддельный объём, обратное чтение, скорость и класс SD.
+U 盘和 SD 卡没有 SMART 数据，因此 Disk Guardian 会自己测试：虚假容量、读回校验、速度和 SD 速度等级。
+
+<p class="fine">Windows and Linux</p>
+<p class="fine">ویندوز و لینوکس</p>
+<p class="fine">Windows и Linux</p>
+<p class="fine">Windows 和 Linux</p>
+
+Arrays are recognised, and each disk in them gets its own health: HPE, LSI / Broadcom, Dell PERC and more, plus mdadm and ZFS on Linux.
+آرایه‌ها شناخته می‌شوند و هر دیسک داخلشان سلامت خودش را دارد: HPE،‏ LSI / Broadcom،‏ Dell PERC و موارد دیگر، به‌علاوه‌ی mdadm و ZFS در لینوکس.
+Массивы распознаются, и у каждого диска в них своя оценка: HPE, LSI / Broadcom, Dell PERC и другие, а в Linux ещё mdadm и ZFS.
+识别阵列，并显示其中每块硬盘的健康状况：HPE、LSI / Broadcom、Dell PERC 等，在 Linux 上还支持 mdadm 和 ZFS。
+
+Secure erase
+پاک‌سازی امن
+Безопасное стирание
+安全擦除
+
+NVMe SSDs erase themselves with sanitize or format, and the result is checked afterwards.
+SSDهای NVMe با sanitize یا فرمت خودشان را پاک می‌کنند و نتیجه در پایان بررسی می‌شود.
+NVMe SSD стирают себя сами командой sanitize или format, а результат затем проверяется.
+NVMe SSD 通过 sanitize 或格式化自行擦除，完成后会检查结果。
+
+Experimental, Windows and Linux
+آزمایشی، ویندوز و لینوکس
+Экспериментально, Windows и Linux
+实验性，Windows 和 Linux
+
+It speaks your language
+به زبان شما
+Говорит на вашем языке
+会说你的语言
+
+Pick one to open the live demo in it.
+یکی را انتخاب کنید تا نسخه‌ی نمایشی با همان زبان باز شود.
+Выберите язык, чтобы открыть на нём демоверсию.
+选择一种语言，打开对应的在线演示。
+
+<span class="ln">Whatever you store it on.</span> <span class="dim">With the limits spelled out.</span>
+<span class="ln">روی هر چه ذخیره می‌کنید.</span> <span class="dim">محدودیت‌ها هم روشن گفته شده.</span>
+<span class="ln">На чём бы вы ни хранили данные.</span> <span class="dim">И честно об ограничениях.</span>
+<span class="ln">无论你用什么存储。</span> <span class="dim">限制也写得清清楚楚。</span>
+
+<th scope="col">Drive</th><th scope="col">Health</th><th scope="col">Temperature</th>
+<th scope="col">دیسک</th><th scope="col">سلامت</th><th scope="col">دما</th>
+<th scope="col">Диск</th><th scope="col">Здоровье</th><th scope="col">Температура</th>
+<th scope="col">硬盘</th><th scope="col">健康</th><th scope="col">温度</th>
+
+NVMe SSD
+SSD نوع NVMe
+NVMe SSD
+NVMe SSD
+
+SATA SSD
+SSD ساتا
+SATA SSD
+SATA SSD
+
+SATA hard disk
+هارد ساتا
+Жёсткий диск SATA
+SATA 机械硬盘
+
+SAS and SCSI
+SAS و SCSI
+SAS и SCSI
+SAS 和 SCSI
+
+USB disk
+دیسک USB
+USB-диск
+USB 移动硬盘
+
+USB flash drive, SD card
+فلش USB، کارت SD
+USB-флешка, SD-карта
+U 盘、SD 卡
+
+Yes
+دارد
+Есть
+支持
+
+With most adapters <sup>1</sup>
+با بیشتر مبدل‌ها <sup>1</sup>
+Обычно есть <sup>1</sup>
+大多数转接器支持 <sup>1</sup>
+
+With its own tests <sup>2</sup>
+با آزمایش‌های خود برنامه <sup>2</sup>
+Свои тесты <sup>2</sup>
+通过专用测试 <sup>2</sup>
+
+Not available
+ندارد
+Нет
+不支持
+
+<sup>1</sup> When the USB adapter passes SMART data through; most do. <sup>2</sup> Flash drives and memory cards have no SMART data. The tests run on Windows and Linux.
+<sup>1</sup> به شرطی که مبدل USB اطلاعات SMART را عبور دهد؛ بیشترشان می‌دهند. <sup>2</sup> فلش و کارت حافظه اطلاعات SMART ندارند. آزمایش‌ها در ویندوز و لینوکس اجرا می‌شوند.
+<sup>1</sup> Если USB-переходник передаёт данные SMART; большинство передаёт. <sup>2</sup> У флешек и карт памяти нет данных SMART. Тесты работают в Windows и Linux.
+<sup>1</sup> 前提是 USB 转接器能传递 SMART 数据，大多数都可以。<sup>2</sup> U 盘和存储卡没有 SMART 数据。测试可在 Windows 和 Linux 上运行。
+
+Free, for every desktop.
+رایگان، برای همه‌ی کامپیوترها.
+Бесплатно для любого компьютера.
+免费，适用于每台电脑。
+
+Version <span data-version>1.10.0</span>, straight from <a href="https://github.com/cyruspg/disk-guardian/releases/latest">GitHub</a>.
+نسخه‌ی <span data-version>1.10.0</span>، مستقیم از <a href="https://github.com/cyruspg/disk-guardian/releases/latest">گیت‌هاب</a>.
+Версия <span data-version>1.10.0</span>, прямо с <a href="https://github.com/cyruspg/disk-guardian/releases/latest">GitHub</a>.
+版本 <span data-version>1.10.0</span>，直接来自 <a href="https://github.com/cyruspg/disk-guardian/releases/latest">GitHub</a>。
+
+Your system
+سیستم شما
+Ваша система
+你的系统
+
+<h3>Windows</h3><p>Windows 10 and 11</p>
+<h3>ویندوز</h3><p>ویندوز ۱۰ و ۱۱</p>
+<h3>Windows</h3><p>Windows 10 и 11</p>
+<h3>Windows</h3><p>Windows 10 和 11</p>
+
+Installer, 64-bit
+نصب‌کننده، ۶۴ بیتی
+Установщик, 64-бит
+安装程序，64 位
+
+Recommended
+پیشنهادی
+Рекомендуется
+推荐
+
+Installer for Windows on ARM
+نصب‌کننده برای ویندوز روی ARM
+Установщик для Windows на ARM
+适用于 ARM 版 Windows 的安装程序
+
+Installer for 32-bit Windows
+نصب‌کننده برای ویندوز ۳۲ بیتی
+Установщик для 32-битной Windows
+适用于 32 位 Windows 的安装程序
+
+32-bit
+۳۲ بیتی
+32-бит
+32 位
+
+Portable, 64-bit
+پرتابل، ۶۴ بیتی
+Портативная, 64-бит
+便携版，64 位
+
+Portable for Windows on ARM
+پرتابل برای ویندوز روی ARM
+Портативная для Windows на ARM
+适用于 ARM 版 Windows 的便携版
+
+Portable for 32-bit Windows
+پرتابل برای ویندوز ۳۲ بیتی
+Портативная для 32-битной Windows
+适用于 32 位 Windows 的便携版
+
+The installer sets up the background service and updates itself. The portable version runs from any folder or USB stick and does not update itself.
+نصب‌کننده سرویس پس‌زمینه را راه می‌اندازد و خودش را به‌روز نگه می‌دارد. نسخه‌ی پرتابل از هر پوشه یا فلشی اجرا می‌شود و خودش را به‌روز نمی‌کند.
+Установщик настраивает фоновую службу и сам обновляет программу. Портативная версия запускается из любой папки или с флешки и сама не обновляется.
+安装程序会设置后台服务并自动更新。便携版可从任意文件夹或 U 盘运行，不会自动更新。
+
+<h3>macOS</h3><p>macOS 10.15 or later</p>
+<h3>مک</h3><p>macOS ۱۰.۱۵ به بالا</p>
+<h3>macOS</h3><p>macOS 10.15 и новее</p>
+<h3>macOS</h3><p>macOS 10.15 或更高版本</p>
+
+M1 and newer
+M1 و جدیدتر
+M1 и новее
+M1 或更新
+
+<b>Apple silicon</b>
+<b>Apple silicon</b>
+<b>Apple silicon</b>
+<b>Apple 芯片</b>
+
+<b>Intel</b>
+<b>اینتل</b>
+<b>Intel</b>
+<b>Intel</b>
+
+Not sure which one? Open the Apple menu → <b>About This Mac</b>. If it shows a chip named Apple M…, take the first.
+نمی‌دانید کدام؟ منوی اپل و بعد <b>About This Mac</b> را باز کنید. اگر نام تراشه با Apple M شروع می‌شود، اولی را بگیرید.
+Не знаете, какая нужна? Откройте меню Apple → <b>Об этом Mac</b>. Если там указан чип Apple M…, берите первую.
+不确定选哪个？打开苹果菜单 → <b>关于本机</b>。如果芯片名称是 Apple M…，请选第一个。
+
+<h3>Linux</h3><p>x86-64 and ARM64</p>
+<h3>لینوکس</h3><p>x86-64 و ARM64</p>
+<h3>Linux</h3><p>x86-64 и ARM64</p>
+<h3>Linux</h3><p>x86-64 和 ARM64</p>
+
+Debian, Ubuntu, Mint (.deb)
+دبیان، اوبونتو، مینت (deb)
+Debian, Ubuntu, Mint (.deb)
+Debian、Ubuntu、Mint（.deb）
+
+.deb for ARM64
+بسته‌ی deb برای ARM64
+.deb для ARM64
+适用于 ARM64 的 .deb
+
+Fedora, openSUSE (.rpm)
+فدورا، اوپن‌سوزه (rpm)
+Fedora, openSUSE (.rpm)
+Fedora、openSUSE（.rpm）
+
+.rpm for ARM64
+بسته‌ی rpm برای ARM64
+.rpm для ARM64
+适用于 ARM64 的 .rpm
+
+Any distribution (AppImage)
+همه‌ی توزیع‌ها (AppImage)
+Любой дистрибутив (AppImage)
+任意发行版（AppImage）
+
+AppImage for ARM64
+AppImage برای ARM64
+AppImage для ARM64
+适用于 ARM64 的 AppImage
+
+The packages include the service and the GNOME panel extension. For the AppImage, install <code>smartmontools</code> first.
+بسته‌ها سرویس و افزونه‌ی پنل GNOME را دارند. برای AppImage اول <code>smartmontools</code> را نصب کنید.
+Пакеты включают службу и расширение панели GNOME. Для AppImage сначала установите <code>smartmontools</code>.
+软件包包含服务和 GNOME 面板扩展。使用 AppImage 时，请先安装 <code>smartmontools</code>。
+
+Verify your download
+دانلودتان را بررسی کنید
+Проверьте загрузку
+验证下载的文件
+
+Every release has a signed <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>. Compare it with the hash of your file.
+هر نسخه یک <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a> امضاشده دارد. آن را با هش فایل خودتان مقایسه کنید.
+У каждого выпуска есть подписанный <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>. Сравните его с хешем своего файла.
+每个版本都附带签名的 <a href="https://github.com/cyruspg/disk-guardian/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>。请与你的文件哈希进行比较。
+
+Up and running in two minutes.
+در دو دقیقه آماده‌ی کار.
+Готово к работе за две минуты.
+两分钟即可用上。
+
+Every page and every test, with pictures: <a href="manual/">the full manual</a>.
+همه‌ی صفحه‌ها و همه‌ی تست‌ها با عکس: <a href="manual/">راهنمای کامل</a>.
+Каждая страница и каждый тест с картинками: <a href="manual/">полное руководство</a>.
+每个页面、每项测试都有图文说明：<a href="manual/">完整手册</a>。
+
+aria-selected="true">Windows</button>
+aria-selected="true">ویندوز</button>
+aria-selected="true">Windows</button>
+aria-selected="true">Windows</button>
+
+tabindex="-1">macOS</button>
+tabindex="-1">مک</button>
+tabindex="-1">macOS</button>
+tabindex="-1">macOS</button>
+
+tabindex="-1">Linux</button>
+tabindex="-1">لینوکس</button>
+tabindex="-1">Linux</button>
+tabindex="-1">Linux</button>
+
+Run the installer
+نصب‌کننده را اجرا کنید
+Запустите установщик
+运行安装程序
+
+Open <code>Disk-Guardian-Windows-Setup-x64.exe</code>.
+فایل <code>Disk-Guardian-Windows-Setup-x64.exe</code> را باز کنید.
+Откройте <code>Disk-Guardian-Windows-Setup-x64.exe</code>.
+打开 <code>Disk-Guardian-Windows-Setup-x64.exe</code>。
+
+If SmartScreen appears, choose More info → Run anyway
+اگر SmartScreen آمد، More info و بعد Run anyway را بزنید
+Если появится SmartScreen, выберите «Подробнее» → «Выполнить в любом случае»
+如果出现 SmartScreen，请选择“更多信息”→“仍要运行”
+
+The builds are not code-signed yet, so Windows may ask once. The source and the build pipeline are public.
+برنامه هنوز امضای دیجیتال ندارد، پس شاید ویندوز یک بار بپرسد. کد منبع و روند ساخت آن عمومی است.
+Сборки пока не имеют цифровой подписи, поэтому Windows может один раз переспросить. Исходный код и процесс сборки открыты.
+安装包尚未进行代码签名，因此 Windows 可能会询问一次。源代码和构建流程都是公开的。
+
+Confirm the administrator prompt
+درخواست دسترسی مدیر را تأیید کنید
+Подтвердите запрос прав администратора
+确认管理员提示
+
+Reading SMART data needs these rights. Only the small background service gets them; the app runs as your normal user.
+خواندن اطلاعات SMART به این دسترسی نیاز دارد. فقط سرویس کوچک پس‌زمینه آن را می‌گیرد و خود برنامه با کاربر عادی اجرا می‌شود.
+Они нужны для чтения данных SMART. Их получает только небольшая фоновая служба, а программа работает от имени обычного пользователя.
+读取 SMART 数据需要这些权限。只有小型后台服务会获得它们，应用以普通用户身份运行。
+
+Your drives appear
+دیسک‌هایتان دیده می‌شوند
+Диски появятся сами
+硬盘随即出现
+
+Disk Guardian stays in the tray and tells you when something changes.
+Disk Guardian کنار ساعت می‌ماند و هر وقت چیزی تغییر کند خبر می‌دهد.
+Disk Guardian остаётся в трее и сообщает, когда что-то меняется.
+Disk Guardian 会留在托盘中，有变化时提醒你。
+
+<b>Windows protected your PC</b>
+<b dir="ltr">Windows protected your PC</b>
+<b>Система Windows защитила ваш компьютер</b>
+<b>Windows 已保护你的电脑</b>
+
+<p>Microsoft Defender SmartScreen prevented an unrecognised app from starting. Running this app might put your PC at risk.</p>
+<p dir="ltr">Microsoft Defender SmartScreen prevented an unrecognised app from starting. Running this app might put your PC at risk.</p>
+<p>Фильтр SmartScreen в Microsoft Defender предотвратил запуск неопознанного приложения, которое может подвергнуть компьютер риску.</p>
+<p>Microsoft Defender SmartScreen 阻止了无法识别的应用启动。运行此应用可能会导致你的电脑存在风险。</p>
+
+<u>More info</u>
+<u>More info</u>
+<u>Подробнее</u>
+<u>更多信息</u>
+
+<p>App: Disk-Guardian-Windows-Setup-x64.exe<br>Publisher: Unknown publisher</p>
+<p dir="ltr">App: Disk-Guardian-Windows-Setup-x64.exe<br>Publisher: Unknown publisher</p>
+<p>Приложение: Disk-Guardian-Windows-Setup-x64.exe<br>Издатель: Неизвестный издатель</p>
+<p>应用: Disk-Guardian-Windows-Setup-x64.exe<br>发布者: 未知发布者</p>
+
+<span class="hot">Run anyway</span><span>Don’t run</span>
+<span class="hot">Run anyway</span><span>Don’t run</span>
+<span class="hot">Выполнить в любом случае</span><span>Не выполнять</span>
+<span class="hot">仍要运行</span><span>不运行</span>
+
+Illustration of the one-time prompt
+<span dir="rtl">تصویرسازی از پیامی که یک بار می‌آید</span>
+Иллюстрация одноразового запроса
+一次性提示的示意图
+
+Drag Disk Guardian into Applications
+Disk Guardian را به پوشه‌ی Applications بکشید
+Перетащите Disk Guardian в «Программы»
+把 Disk Guardian 拖到“应用程序”
+
+Open the <code>.dmg</code> for your Mac first.
+اول فایل <code>dmg</code> مناسب مک خودتان را باز کنید.
+Сначала откройте <code>.dmg</code> для своего Mac.
+请先打开适合你的 Mac 的 <code>.dmg</code>。
+
+Right-click the app and choose Open
+روی برنامه راست‌کلیک کنید و Open را بزنید
+Щёлкните программу правой кнопкой и выберите «Открыть»
+右键点击应用并选择“打开”
+
+The builds are not notarized by Apple yet, so macOS may block the first start. If it still does, use <b>System Settings → Privacy &amp; Security → Open Anyway</b>.
+برنامه هنوز تأیید اپل را ندارد، پس شاید مک اولین اجرا را نگه دارد. اگر باز هم اجازه نداد، به <b dir="ltr">System Settings → Privacy &amp; Security → Open Anyway</b> بروید.
+Сборки пока не заверены Apple, поэтому macOS может заблокировать первый запуск. Если так и осталось, откройте <b>Системные настройки → Конфиденциальность и безопасность → Все равно открыть</b>.
+安装包尚未经过 Apple 公证，因此 macOS 可能会阻止首次启动。如果仍被阻止，请前往<b>系统设置 → 隐私与安全性 → 仍要打开</b>。
+
+Press Install service once
+یک بار «نصب سرویس» را بزنید
+Один раз нажмите «Установить службу»
+点击一次“安装服务”
+
+The app asks for your password to set up the background service that reads the drives.
+برنامه رمزتان را می‌خواهد تا سرویس پس‌زمینه‌ای را که دیسک‌ها را می‌خواند راه بیندازد.
+Программа запросит пароль, чтобы настроить фоновую службу, которая читает диски.
+应用会要求输入密码，以设置读取硬盘的后台服务。
+
+Or let the script do it. It checks the download against its checksum and installs it. Run it again to update.
+یا کار را به اسکریپت بسپارید. دانلود را با هش آن می‌سنجد و نصب می‌کند. برای به‌روزرسانی دوباره اجرایش کنید.
+Или доверьте это скрипту. Он сверяет загрузку с контрольной суммой и устанавливает её. Для обновления запустите его снова.
+也可以交给脚本完成。它会用校验和检查下载的文件并安装。再次运行即可更新。
+
+Run the install command
+دستور نصب را اجرا کنید
+Выполните команду установки
+运行安装命令
+
+It picks the .deb, .rpm or AppImage for your system, checks it against its checksum and installs it.
+بسته‌ی deb، rpm یا AppImage مناسب سیستم شما را انتخاب می‌کند، با هش آن می‌سنجد و نصب می‌کند.
+Она выбирает .deb, .rpm или AppImage для вашей системы, сверяет контрольную сумму и устанавливает.
+它会为你的系统选择 .deb、.rpm 或 AppImage，用校验和检查后再安装。
+
+Open Disk Guardian from the applications menu
+Disk Guardian را از منوی برنامه‌ها باز کنید
+Откройте Disk Guardian из меню приложений
+从应用菜单打开 Disk Guardian
+
+With the AppImage, press <b>Start service</b> once.
+در نسخه‌ی AppImage یک بار <b>اجرای سرویس</b> را بزنید.
+В AppImage один раз нажмите <b>Запустить службу</b>.
+使用 AppImage 时，请点击一次<b>启动服务</b>。
+
+On GNOME, log out and back in once
+در GNOME یک بار خارج و دوباره وارد شوید
+В GNOME один раз выйдите и войдите снова
+在 GNOME 中注销并重新登录一次
+
+After that the disk temperatures are in the top panel.
+بعد از آن دمای دیسک‌ها در پنل بالا دیده می‌شود.
+После этого температура дисков появится на верхней панели.
+之后顶部面板就会显示硬盘温度。
+
+Install or update:
+نصب یا به‌روزرسانی:
+Установить или обновить:
+安装或更新：
+
+Live I/O per disk and process, in the terminal:
+فعالیت زنده‌ی هر دیسک و هر پردازه، در ترمینال:
+Активность по дискам и процессам, прямо в терминале:
+在终端中按磁盘和进程查看实时 I/O：
+
+It costs nothing. It can use your help.
+رایگان است. به کمک شما هم نیاز دارد.
+Это бесплатно. Но помощь пригодится.
+它不收费，<br>但需要你的帮助。
+
+Disk Guardian has no paid version and no ads. If it warned you in time, you can give something back.
+Disk Guardian نسخه‌ی پولی و تبلیغ ندارد. اگر به‌موقع خبرتان کرد، می‌توانید شما هم کمکی بکنید.
+У Disk Guardian нет платной версии и рекламы. Если он вовремя вас предупредил, вы можете помочь в ответ.
+Disk Guardian 没有付费版本，也没有广告。如果它及时提醒了你，你也可以回馈一点。
+
+Star the project on GitHub
+در گیت‌هاب به پروژه ستاره بدهید
+Поставьте проекту звезду на GitHub
+在 GitHub 上为项目加星
+
+Report a bug or suggest an idea
+ایرادی گزارش کنید یا پیشنهادی بدهید
+Сообщите об ошибке или предложите идею
+报告错误或提出建议
+
+Improve a translation
+ترجمه‌ای را بهتر کنید
+Улучшите перевод
+改进翻译
+
+Questions, answered.
+پرسش‌ها و پاسخ‌ها.
+Вопросы и ответы.
+常见问题。
+
+Something else? <a href="https://github.com/cyruspg/disk-guardian/issues">Open an issue</a>.
+پرسش دیگری دارید؟ <a href="https://github.com/cyruspg/disk-guardian/issues">در گیت‌هاب بپرسید</a>.
+Что-то ещё? <a href="https://github.com/cyruspg/disk-guardian/issues">Спросите на GitHub</a>.
+还有其他问题？<a href="https://github.com/cyruspg/disk-guardian/issues">在 GitHub 上提问</a>。
+
+Is Disk Guardian really free?
+Disk Guardian واقعاً رایگان است؟
+Disk Guardian действительно бесплатный?
+Disk Guardian 真的免费吗？
+
+Yes. It is open source under the GPL-3.0 license, with no paid version, no ads and no account.
+بله. با مجوز GPL-3.0 متن‌باز است و نسخه‌ی پولی، تبلیغ و حساب کاربری ندارد.
+Да. Исходный код открыт по лицензии GPL-3.0, нет ни платной версии, ни рекламы, ни учётной записи.
+是的。它以 GPL-3.0 许可证开源，没有付费版本、广告或账户。
+
+Is it safe to install?
+نصبش امن است؟
+Безопасно ли её устанавливать?
+安装它安全吗？
+
+The source is public and GitHub Actions builds the files from it. Every release has a <code>SHA256SUMS.txt</code> signed with the project’s key, and the app installs an update only if the signature and the file’s hash both match.
+کد منبع عمومی است و GitHub Actions فایل‌ها را از روی آن می‌سازد. هر نسخه یک <code>SHA256SUMS.txt</code> با امضای کلید پروژه دارد و برنامه فقط وقتی به‌روزرسانی را نصب می‌کند که هم امضا و هم هش فایل درست باشد.
+Исходный код открыт, и файлы собирает из него GitHub Actions. У каждого выпуска есть <code>SHA256SUMS.txt</code>, подписанный ключом проекта, а обновление устанавливается, только если совпадают и подпись, и хеш файла.
+源代码是公开的，文件由 GitHub Actions 从中构建。每个版本都附带用项目密钥签名的 <code>SHA256SUMS.txt</code>，只有签名和文件哈希都匹配时，应用才会安装更新。
+
+The builds are not code-signed yet, so Windows SmartScreen or macOS Gatekeeper may ask for confirmation on first start. The <a href="#guide">guide</a> shows what to click.
+برنامه هنوز امضای دیجیتال ندارد، پس شاید SmartScreen ویندوز یا Gatekeeper مک در اولین اجرا تأیید بخواهند. در <a href="#guide">بخش شروع کار</a> نوشته‌ایم روی چه بزنید.
+Сборки пока не имеют цифровой подписи, поэтому Windows SmartScreen или macOS Gatekeeper могут при первом запуске запросить подтверждение. Что нажать, показано в <a href="#guide">разделе об установке</a>.
+安装包尚未进行代码签名，因此首次启动时 Windows SmartScreen 或 macOS Gatekeeper 可能会要求确认。<a href="#guide">安装说明</a>里写明了该点哪里。
+
+How reliable is the health score?
+امتیاز سلامت چقدر قابل اعتماد است؟
+Насколько надёжна оценка здоровья?
+健康评分有多可靠？
+
+It reflects what the drive reports about itself: reallocated and pending sectors, media errors, failed self-tests and, for SSDs, remaining life. That catches most slow failures early. Sudden failures, such as a dead controller, can still happen without warning, so keep backups of important data.
+بازتاب چیزی است که خود دیسک گزارش می‌دهد: سکتورهای جایگزین‌شده و در انتظار، خطاهای رسانه، خودآزمایی‌های ردشده و برای SSD عمر باقی‌مانده. این‌ها بیشتر خرابی‌های تدریجی را زود نشان می‌دهند. خرابی ناگهانی، مثل از کار افتادن کنترلر، ممکن است بی‌خبر رخ دهد؛ پس از داده‌های مهم نسخه‌ی پشتیبان داشته باشید.
+Она отражает то, что диск сообщает о себе: переназначенные и ожидающие сектора, ошибки носителя, неудачные самотесты, а для SSD остаток ресурса. Так заранее видно большинство постепенных отказов. Внезапный отказ, например контроллера, всё равно может случиться без предупреждения, поэтому делайте резервные копии важных данных.
+它反映的是硬盘对自身的报告：重新分配和等待中的扇区、介质错误、失败的自检，以及 SSD 的剩余寿命。这能及早发现大多数渐进式故障。突发故障（例如控制器损坏）仍可能毫无预警地发生，所以请备份重要数据。
+
+Will it keep my hard disks from sleeping?
+جلوی خواب رفتن هاردهایم را می‌گیرد؟
+Не помешает ли программа жёстким дискам засыпать?
+它会让我的硬盘无法休眠吗？
+
+No. Sleeping hard disks are skipped and read again once they wake up on their own. The one exception is a disk that has never been read at all: it is woken once so it does not stay empty.
+نه. با هاردهای خواب کاری ندارد و وقتی خودشان بیدار شدند دوباره می‌خواندشان. تنها استثنا دیسکی است که تا حالا هیچ‌وقت خوانده نشده: یک بار بیدار می‌شود تا خالی نماند.
+Нет. Спящие жёсткие диски пропускаются и читаются снова, когда проснутся сами. Единственное исключение — диск, который ещё ни разу не читали: его будят один раз, чтобы он не остался без данных.
+不会。休眠中的硬盘会被跳过，等它们自行唤醒后再读取。唯一的例外是从未被读取过的硬盘：它会被唤醒一次，以免一直没有数据。
+
+Can it change or delete my files?
+ممکن است فایل‌هایم را تغییر دهد یا پاک کند؟
+Может ли программа изменить или удалить мои файлы?
+它会更改或删除我的文件吗？
+
+Monitoring only reads. Something is written only when you start a test, repair or erase that says so. Tests that write to the whole drive need administrator approval every time, and those that delete everything also ask you to type DELETE.
+پایش فقط می‌خواند. چیزی فقط وقتی نوشته می‌شود که خودتان تست، تعمیر یا پاک‌سازی‌ای را شروع کنید که این را گفته باشد. تست‌هایی که روی کل درایو می‌نویسند هر بار تأیید مدیر سیستم می‌خواهند و آن‌هایی که همه‌چیز را پاک می‌کنند تایپ DELETE را هم.
+Наблюдение только читает. Запись происходит, лишь когда вы сами запускаете тест, ремонт или стирание, где это указано. Тесты, которые пишут на весь диск, каждый раз требуют подтверждения администратора, а те, что удаляют всё, ещё и ввода DELETE.
+监测只读取数据。只有当你启动注明会写入的测试、修复或擦除时才会写入。写入整块硬盘的测试每次都需要管理员批准，会删除全部数据的测试还要求输入 DELETE。
+
+Why does a disk show “unknown”?
+چرا وضعیت یک دیسک «نامشخص» است؟
+Почему у диска состояние «Неизвестно»?
+为什么某块硬盘显示“未知”？
+
+The drive does not provide SMART data. This is typical for virtual machine disks and some USB adapters. Disks behind a hardware RAID controller need the controller’s own tool on Windows: HPE ssacli, or Broadcom StorCLI / Dell PERCCLI.
+آن دیسک اطلاعات SMART نمی‌دهد. این برای دیسک‌های ماشین مجازی و بعضی مبدل‌های USB معمول است. دیسک‌های پشت کارت RAID سخت‌افزاری در ویندوز به ابزار خود کارت نیاز دارند: HPE ssacli یا Broadcom StorCLI / Dell PERCCLI.
+Диск не отдаёт данные SMART. Так обычно бывает с дисками виртуальных машин и некоторыми USB-переходниками. Для дисков за аппаратным RAID-контроллером в Windows нужна утилита контроллера: HPE ssacli или Broadcom StorCLI / Dell PERCCLI.
+该硬盘不提供 SMART 数据。这在虚拟机磁盘和部分 USB 转接器上很常见。在 Windows 上，硬件 RAID 控制卡后面的硬盘需要控制卡自带的工具：HPE ssacli，或 Broadcom StorCLI / Dell PERCCLI。
+
+Can it unlock a drive with a password?
+می‌تواند قفل درایو رمزدار را باز کند؟
+Может ли она разблокировать диск с паролем?
+它能解锁有密码的硬盘吗？
+
+No. It recognises a drive locked with a password and explains what helps, but it cannot remove the password or get at the data. It can remove a write protection set by the system, and reset a self-encrypting (Opal) drive with the PSID on its label, which deletes everything on it. These two are experimental and work on Windows and Linux.
+نه. درایو قفل‌شده با رمز را تشخیص می‌دهد و می‌گوید چه چیزی کمک می‌کند، ولی نمی‌تواند رمز را بردارد یا به داده‌ها برسد. می‌تواند محافظت از نوشتن را که سیستم گذاشته بردارد و درایو خودرمزگذار (Opal) را با کد PSID روی برچسبش بازنشانی کند که همه‌ی داده‌هایش را پاک می‌کند. این دو آزمایشی‌اند و در ویندوز و لینوکس کار می‌کنند.
+Нет. Она распознаёт диск, заблокированный паролем, и объясняет, что поможет, но не может снять пароль или добраться до данных. Она может снять защиту от записи, установленную системой, и сбросить диск с самошифрованием (Opal) по PSID с этикетки, что удаляет с него всё. Обе функции экспериментальные и работают в Windows и Linux.
+不能。它能识别被密码锁定的硬盘并说明解决办法，但无法移除密码或读取数据。它可以解除系统设置的写保护，也可以用标签上的 PSID 重置自加密（Opal）硬盘，这会删除其中的所有内容。这两项是实验性功能，适用于 Windows 和 Linux。
+
+How do updates work?
+به‌روزرسانی چطور کار می‌کند؟
+Как работают обновления?
+更新是如何进行的？
+
+The app checks for a new version at start and every few hours, and installs it after one administrator prompt. You can turn the check off in <b>Settings → Updates</b>. The portable version does not update itself.
+برنامه هنگام اجرا و هر چند ساعت نسخه‌ی جدید را بررسی می‌کند و با یک بار تأیید مدیر سیستم آن را نصب می‌کند. بررسی را می‌توانید در <b>تنظیمات ← به‌روزرسانی‌ها</b> خاموش کنید. نسخه‌ی پرتابل خودش را به‌روز نمی‌کند.
+Программа ищет новую версию при запуске и каждые несколько часов и устанавливает её после одного подтверждения администратора. Проверку можно отключить в разделе <b>Настройки → Обновления</b>. Портативная версия сама не обновляется.
+应用在启动时以及每隔几小时检查新版本，经过一次管理员确认后安装。可以在<b>设置 → 更新</b>中关闭检查。便携版不会自动更新。
+
+What isn’t supported yet?
+چه چیزهایی هنوز پشتیبانی نمی‌شود؟
+Что пока не поддерживается?
+哪些还不支持？
+
+Windows Storage Spaces and Linux LVM RAID (their disks are shown, the array is not), and 32-bit ARM Linux. On macOS there are no surface tests, benchmark or flash drive tests. The GNOME panel extension needs GNOME 45 or newer.
+Storage Spaces ویندوز و LVM RAID لینوکس (دیسک‌هایشان دیده می‌شود، خود آرایه نه) و لینوکس ARM ۳۲ بیتی. در مک تست سطح، بنچمارک و آزمایش فلش وجود ندارد. افزونه‌ی پنل به GNOME 45 یا جدیدتر نیاز دارد.
+Storage Spaces в Windows и LVM RAID в Linux (их диски видны, сам массив нет) и 32-битный ARM Linux. В macOS нет тестов поверхности, бенчмарка и тестов флешек. Расширению панели нужен GNOME 45 или новее.
+Windows 存储空间和 Linux LVM RAID（会显示其中的硬盘，但不显示阵列），以及 32 位 ARM Linux。macOS 上没有表面测试、基准测试和 U 盘测试。GNOME 面板扩展需要 GNOME 45 或更新版本。
+
+How do I uninstall it?
+چطور حذفش کنم؟
+Как удалить программу?
+如何卸载？
+
+<b>Windows:</b> Settings → Apps → Disk Guardian → Uninstall.
+<b>ویندوز:</b> <span dir="ltr">Settings → Apps → Disk Guardian → Uninstall</span>
+<b>Windows:</b> Параметры → Приложения → Disk Guardian → Удалить.
+<b>Windows：</b>设置 → 应用 → Disk Guardian → 卸载。
+
+<b>Linux:</b> <code>sudo apt remove disk-guardian</code>, or <code>purge</code> to also remove history and settings.
+<b>لینوکس:</b> <code>sudo apt remove disk-guardian</code>، یا <code>purge</code> برای حذف تاریخچه و تنظیمات.
+<b>Linux:</b> <code>sudo apt remove disk-guardian</code> или <code>purge</code>, чтобы удалить также историю и настройки.
+<b>Linux：</b><code>sudo apt remove disk-guardian</code>，或使用 <code>purge</code> 同时删除历史记录和设置。
+
+<b>macOS:</b> run the command below, then move the app to the Trash.
+<b>مک:</b> دستور زیر را اجرا کنید و بعد برنامه را به سطل زباله ببرید.
+<b>macOS:</b> выполните команду ниже, затем переместите программу в Корзину.
+<b>macOS：</b>运行下面的命令，然后把应用移到废纸篓。
+
+Know your disks <span class="hl">before they fail.</span>
+دیسک‌هایتان را بشناسید، <span class="hl">پیش از آن‌که خراب شوند.</span>
+Узнайте о проблемах диска <span class="hl">раньше, чем он откажет.</span>
+硬盘损坏之前，<span class="hl">你就能知道。</span>
+
+Keeps an eye on the health and temperature of every disk. Built with Rust and Tauri.
+مراقب سلامت و دمای همه‌ی دیسک‌هاست. ساخته‌شده با Rust و Tauri.
+Следит за здоровьем и температурой каждого диска. Сделано на Rust и Tauri.
+关注每块硬盘的健康和温度。使用 Rust 和 Tauri 构建。
+
+Product
+محصول
+Программа
+产品
+
+Supported drives
+دیسک‌های پشتیبانی‌شده
+Поддерживаемые диски
+支持的硬盘
+
+Live demo
+نسخه‌ی نمایشی
+Живая демоверсия
+在线演示
+
+Project
+پروژه
+Проект
+项目
+
+<a href="https://github.com/cyruspg/disk-guardian">GitHub</a></li>
+<a href="https://github.com/cyruspg/disk-guardian">گیت‌هاب</a></li>
+<a href="https://github.com/cyruspg/disk-guardian">GitHub</a></li>
+<a href="https://github.com/cyruspg/disk-guardian">GitHub</a></li>
+
+Releases
+انتشارها
+Выпуски
+版本发布
+
+Issues
+گزارش ایرادها
+Сообщения об ошибках
+问题反馈
+
+Development
+توسعه
+Разработка
+开发
+
+Read me
+README
+README
+README
+
+Legal
+حقوقی
+Правовая информация
+法律
+
+GPL-3.0 license
+مجوز GPL-3.0
+Лицензия GPL-3.0
+GPL-3.0 许可证
+
+Privacy and safety
+حریم خصوصی و امنیت
+Конфиденциальность и безопасность
+隐私与安全
+
+The drives in the pictures and the demo are samples. Product names belong to their owners.
+دیسک‌های عکس‌ها و نسخه‌ی نمایشی نمونه‌اند. نام محصولات متعلق به صاحبانشان است.
+Диски на картинках и в демоверсии вымышлены. Названия продуктов принадлежат их владельцам.
+图片和演示中的硬盘均为示例。产品名称归其所有者所有。
