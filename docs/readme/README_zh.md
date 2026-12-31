@@ -15,7 +15,11 @@
 
 [下载](#download) · [功能](#features) · [工作原理](#how-it-works) · [常见问题](#faq) · [更新日志](#changelog) · [支持本项目](#support) · [开发](../DEVELOPMENT.md)
 
+**[网站](https://cyruspg.github.io/disk-guardian/zh/)** · **[图文手册](https://cyruspg.github.io/disk-guardian/manual/zh/)** · **[浏览器在线演示](https://cyruspg.github.io/disk-guardian/demo/?lang=zh)**
+
 <sub>[English](../../README.md) · 简体中文 · [Русский](README_ru.md) · [فارسی](README_fa.md)</sub>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="../assets/img/zh/dash-dark.webp"><img src="../assets/img/zh/dash-light.webp" width="100%" alt="仪表盘：五块硬盘的健康评分、温度、运行时长和每日写入量。"></picture>
 
 </div>
 
@@ -74,42 +78,40 @@
 </tr>
 </table>
 
-<a id="features"></a>
-## 功能
+## 截图
 
-| 类别 | 内容 |
-|---|---|
-| **监测** | 健康评分 · SMART 属性 · NVMe 健康日志 · SAS 计数器 · 坏扇区和待处理扇区 · CRC 错误 · SSD 磨损 · 写入 / 读取数据量 |
-| **温度** | 实时读数 · 带最低 / 最高值的 24 小时图表 · 使用磁盘自身报告的警告和危险阈值，或按磁盘类型设置 · °C 或 °F |
-| **性能** | 实时读写速度 · 磁盘活动百分比 · 活动和传输速率图表 · 累计和平均读取 / 写入数据量 · 当前、平均和最大传输速率 |
-| **警报** | 每个事件可选通知、声音和 / 或电子邮件：预计故障 · 健康度低于阈值 · 警告或危险温度 · 新的磁盘错误 · 可用空间不足 · 自检完成 · 磁盘连接或断开 · 问题持续时重复提醒 |
-| **电子邮件** | 任意 SMTP 服务器（STARTTLS、SSL 或不加密） · 多个收件人、抄送和密送 · 测试邮件 · 每日状态邮件 · 密码加密保存在本机 |
-| **使用情况** | 累计通电时间 · 今日使用 · 14 天每日记录 |
-| **SMART 历史** | 数月乃至数年的健康度、SSD 寿命、温度、写入量、使用时间和错误图表 · 变化列表 |
-| **SSD 寿命** | 还能写入多少数据，以及按您的使用速度大约还能用多久 |
-| **健康报告** | 将硬盘健康状况保存为 PDF 或图片，例如用于出售或保修 |
-| **表面测试** | 读取、写入、写入 + 读取、刷新数据、重新初始化、磁盘修复和坏扇区快速修复 · 带速度的实时逐块视图 · 列出坏扇区上的文件 · 可同时测试多个硬盘（Windows 和 Linux） |
-| **基准测试** | 实时仪表盘和图表 · 顺序和随机读写 · 实际复制大文件和小文件 · 结果解读 · 持续写入（SSD 缓存大小）· 与以前的结果比较 · 保存为图片（Windows 和 Linux） |
-| **安全擦除** | NVMe SSD 自行擦除：sanitize 或格式化，完成后检查结果（Windows 10 1903 或更高版本、Windows 11、Linux；实验性） |
-| **锁定的硬盘** | 解除系统设置的写保护 · 用标签上的 PSID 重置自加密硬盘 (Opal) · 删除并格式化被 BitLocker 锁定的硬盘（Windows 和 Linux；实验性） · 硬盘被密码锁定时给出清楚的提示 |
-| **自检** | 短时和扩展 SMART 自检，可查看进度和历史结果 |
-| **桌面** | 托盘 / 菜单栏显示最热、默认或全部磁盘的温度 · 始终置顶、可显示一块或多块磁盘的浮动小组件 · 开机启动 · 自定义磁盘名称 |
-| **Windows** | 任务栏中的温度 · 文件资源管理器中驱动器上的健康标记和磁盘类型图标 |
-| **Linux** | GNOME Shell 面板扩展 · 分区图（文件系统、LUKS、挂载点、使用率） · btrfs 设备错误和 scrub 状态 · `dg-top` 按进程显示实时 I/O |
-| **通用** | 19 种语言，支持从右到左的文字 · 浅色和深色主题 · 经过签名的自动更新 |
+<table>
+<tr>
+<td width="50%" valign="top">
 
-### 支持的磁盘
+**基准测试**<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../assets/img/zh/bench-dark.webp"><img src="../assets/img/zh/bench-light.webp" width="100%" alt="NVMe SSD 的基准测试：顺序读取 7,403 MB/s，顺序写入 6,851 MB/s，带有仪表盘和结果条。"></picture>
 
-| 磁盘 | 健康 | 温度 |
-|---|:---:|:---:|
-| SATA 机械硬盘（HDD） | ✓ | ✓ |
-| SATA SSD | ✓ | ✓ |
-| NVMe SSD | ✓ | ✓ |
-| SAS / SCSI | ✓ | ✓ |
-| USB 磁盘（通过 USB 转 SATA / NVMe 桥接） | ✓¹ | ✓¹ |
-| U 盘 / SD 卡 | 测试² | — |
+</td>
+<td width="50%" valign="top">
 
-<sub>¹ 前提是 USB 转接器会传递 SMART 数据；大多数都会。² U 盘和存储卡没有 SMART 数据。Disk Guardian 用自己的测试检查它们：容量造假、写入并校验、速度和 SD 速度等级、读取错误和慢速区域（Windows 和 Linux）。</sub>
+**表面测试**<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../assets/img/zh/surface-dark.webp"><img src="../assets/img/zh/surface-light.webp" width="100%" alt="进行到 68% 的表面测试：大多数方块速度快，少数较慢，三个无法读取。"></picture>
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**SMART 历史**<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../assets/img/zh/smart-dark.webp"><img src="../assets/img/zh/smart-light.webp" width="100%" alt="一年的图表：一块逐渐损坏的机械硬盘，健康评分从 100 逐级降到 30。"></picture>
+
+</td>
+<td width="50%" valign="top">
+
+**警报**<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="../assets/img/zh/alerts-dark.webp"><img src="../assets/img/zh/alerts-light.webp" width="100%" alt="警报设置：事件表格，带有通知、声音和电子邮件复选框。"></picture>
+
+</td>
+</tr>
+</table>
+
+[手册](https://cyruspg.github.io/disk-guardian/manual/zh/)以图文形式介绍了每个界面和每项测试。
 
 <a id="download"></a>
 ## 下载
@@ -151,6 +153,44 @@ curl -fsSL https://raw.githubusercontent.com/cyruspg/disk-guardian/main/install.
 
 > [!TIP]
 > 在 GNOME 中，安装后请注销并重新登录一次，即可在顶部面板看到磁盘温度。
+
+<a id="features"></a>
+## 功能
+
+| 类别 | 内容 |
+|---|---|
+| **监测** | 健康评分 · SMART 属性 · NVMe 健康日志 · SAS 计数器 · 坏扇区和待处理扇区 · CRC 错误 · SSD 磨损 · 写入 / 读取数据量 |
+| **温度** | 实时读数 · 带最低 / 最高值的 24 小时图表 · 使用磁盘自身报告的警告和危险阈值，或按磁盘类型设置 · °C 或 °F |
+| **性能** | 实时读写速度 · 磁盘活动百分比 · 活动和传输速率图表 · 累计和平均读取 / 写入数据量 · 当前、平均和最大传输速率 |
+| **警报** | 每个事件可选通知、声音和 / 或电子邮件：预计故障 · 健康度低于阈值 · 警告或危险温度 · 新的磁盘错误 · 可用空间不足 · 自检完成 · 磁盘连接或断开 · 问题持续时重复提醒 |
+| **电子邮件** | 任意 SMTP 服务器（STARTTLS、SSL 或不加密） · 多个收件人、抄送和密送 · 测试邮件 · 每日状态邮件 · 密码加密保存在本机 |
+| **使用情况** | 累计通电时间 · 今日使用 · 14 天每日记录 |
+| **SMART 历史** | 数月乃至数年的健康度、SSD 寿命、温度、写入量、使用时间和错误图表 · 变化列表 |
+| **SSD 寿命** | 还能写入多少数据，以及按您的使用速度大约还能用多久 |
+| **健康报告** | 将硬盘健康状况保存为 PDF 或图片，例如用于出售或保修 |
+| **表面测试** | 读取、写入、写入 + 读取、刷新数据、重新初始化、磁盘修复和坏扇区快速修复 · 带速度的实时逐块视图 · 列出坏扇区上的文件 · 可同时测试多个硬盘（Windows 和 Linux） |
+| **基准测试** | 实时仪表盘和图表 · 顺序和随机读写 · 实际复制大文件和小文件 · 结果解读 · 持续写入（SSD 缓存大小）· 与以前的结果比较 · 保存为图片（Windows 和 Linux） |
+| **RAID** | 硬件控制卡后面的每块磁盘：HP / HPE、LSI / Broadcom、Dell PERC 等（在 Windows 上部分需要厂商工具）· Linux 的 md 阵列和 ZFS 存储池及其状态 |
+| **安全擦除** | NVMe SSD 自行擦除：sanitize 或格式化，完成后检查结果（Windows 10 1903 或更高版本、Windows 11、Linux；实验性） |
+| **锁定的硬盘** | 解除系统设置的写保护 · 用标签上的 PSID 重置自加密硬盘 (Opal) · 删除并格式化被 BitLocker 锁定的硬盘（Windows 和 Linux；实验性） · 硬盘被密码锁定时给出清楚的提示 |
+| **自检** | 短时和扩展 SMART 自检，可查看进度和历史结果 |
+| **桌面** | 托盘 / 菜单栏显示最热、默认或全部磁盘的温度 · 始终置顶、可显示一块或多块磁盘的浮动小组件 · 开机启动 · 自定义磁盘名称 |
+| **Windows** | 任务栏中的温度 · 文件资源管理器中驱动器上的健康标记和磁盘类型图标 |
+| **Linux** | GNOME Shell 面板扩展 · 分区图（文件系统、LUKS、挂载点、使用率） · btrfs 设备错误和 scrub 状态 · `dg-top` 按进程显示实时 I/O |
+| **通用** | 19 种语言，支持从右到左的文字 · 浅色和深色主题 · 经过签名的自动更新 |
+
+### 支持的磁盘
+
+| 磁盘 | 健康 | 温度 |
+|---|:---:|:---:|
+| SATA 机械硬盘（HDD） | ✓ | ✓ |
+| SATA SSD | ✓ | ✓ |
+| NVMe SSD | ✓ | ✓ |
+| SAS / SCSI | ✓ | ✓ |
+| USB 磁盘（通过 USB 转 SATA / NVMe 桥接） | ✓¹ | ✓¹ |
+| U 盘 / SD 卡 | 测试² | — |
+
+<sub>¹ 前提是 USB 转接器会传递 SMART 数据；大多数都会。² U 盘和存储卡没有 SMART 数据。Disk Guardian 用自己的测试检查它们：容量造假、写入并校验、速度和 SD 速度等级、读取错误和慢速区域（Windows 和 Linux）。</sub>
 
 <a id="how-it-works"></a>
 ## 工作原理
@@ -258,6 +298,9 @@ Windows 存储空间和 Linux LVM RAID（显示其磁盘，但不显示阵列本
 - **健康报告**：“健康报告”按钮可将硬盘状况以 PDF 或图片形式保存到下载文件夹。只有在您选择时才会包含序列号。
 - **识别用密码锁定的硬盘**。应用会说明锁定的含义和解决办法，并且不再启动必然失败的测试。应用无法移除密码。
 - **修复**：SSD 寿命数字有时会显示在圆环之外。
+
+<details>
+<summary><b>早期版本</b></summary>
 
 ### 1.9.0
 
@@ -369,6 +412,8 @@ Windows 存储空间和 Linux LVM RAID（显示其磁盘，但不显示阵列本
 - 首个公开版本：为 Windows（x64、x86、ARM64）、macOS（Apple silicon、Intel）和 Linux（deb、rpm、AppImage；x64 和 ARM64）
   上的每块磁盘提供 SMART 健康评分、实时温度、警报和自检，支持 19 种语言和经过签名的自动更新。
 
+</details>
+
 每个版本的完整说明请见[发布页面](https://github.com/cyruspg/disk-guardian/releases)。
 
 <a id="support"></a>
@@ -416,5 +461,5 @@ Disk Guardian 没有付费版本，也没有广告。如果它及时提醒了你
 ---
 
 <div align="center">
-<sub>由 <b>Reza Ardi</b> 开发 · 创建于 2026 年 11 月 15 日 · 最后更新于 2026 年 12 月 8 日<br>以 <a href="../../LICENSE">GNU GPL v3 许可证</a>发布</sub>
+<sub>由 <b>Reza Ardi</b> 开发 · 创建于 2026 年 11 月 15 日 · 最后更新于 2026 年 12 月 31 日<br>以 <a href="../../LICENSE">GNU GPL v3 许可证</a>发布</sub>
 </div>

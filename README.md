@@ -15,7 +15,11 @@ SMART health, live temperature, real-time performance and early warnings for eve
 
 [Download](#download) · [Features](#features) · [How it works](#how-it-works) · [FAQ](#faq) · [Changelog](#changelog) · [Support the project](#support) · [Development](docs/DEVELOPMENT.md)
 
+**[Website](https://cyruspg.github.io/disk-guardian/)** · **[Illustrated manual](https://cyruspg.github.io/disk-guardian/manual/)** · **[Live demo in the browser](https://cyruspg.github.io/disk-guardian/demo/?lang=en)**
+
 <sub>English · [简体中文](docs/readme/README_zh.md) · [Русский](docs/readme/README_ru.md) · [فارسی](docs/readme/README_fa.md)</sub>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/dash-dark.webp"><img src="docs/assets/img/dash-light.webp" width="100%" alt="The dashboard: five drives with their health scores, temperatures, hours of use and data written per day."></picture>
 
 </div>
 
@@ -76,41 +80,40 @@ Only reads your disks unless you start a test that writes, no accounts, no ads a
 </tr>
 </table>
 
-## Features
+## Screenshots
 
-| Area | What you get |
-|---|---|
-| **Monitoring** | Health score · SMART attributes · NVMe health log · SAS counters · bad and pending sectors · CRC errors · SSD wear · data written / read |
-| **Temperature** | Live readings · 24-hour chart with min / max · warning and critical limits reported by each disk, or set per drive type · °C or °F |
-| **Performance** | Real-time read and write speed · disk activity % · activity and transfer-rate charts · total and average data read / written · current, average and maximum transfer rate |
-| **Alerts** | Notification, sound and / or e-mail per event: failure expected · health below a limit · warning or critical temperature · new disk errors · low free space · self-test finished · disk connected or disconnected · repeat while it lasts |
-| **E-mail** | Any SMTP server (STARTTLS, SSL or none) · several recipients, CC and BCC · test e-mail · daily status e-mail · the password stays encrypted on your computer |
-| **Usage** | Total power-on time · today's usage · 14-day daily history |
-| **SMART history** | Charts of health, SSD life, temperature, data written, hours of use and errors over months and years · list of what changed |
-| **SSD life** | How much can still be written and about how long the SSD lasts at your pace |
-| **Health report** | Save the health of a disk as a PDF or picture, for example for a sale or a warranty claim |
-| **Surface tests** | Read, write, write + read, refresh, reinitialize, disk repair and Quick Fix of bad sectors · live block view with speed · list of the files on bad sectors · several drives at once (Windows and Linux) |
-| **Benchmark** | Live dial and chart · sequential and random read / write · real copy of large and small files · what the numbers mean · sustained write (size of the SSD cache) · comparison with earlier results · save as picture (Windows and Linux) |
-| **Secure erase** | NVMe SSDs erase themselves: sanitize or format, checked afterwards (Windows 10 1903 or later, Windows 11, Linux; experimental) |
-| **Locked drives** | Remove a write protection set by the system · reset a self-encrypting drive (Opal) with the PSID on its label · delete and format a drive locked with BitLocker (Windows and Linux; experimental) · a clear message when a drive is locked with a password |
-| **Self-tests** | Short and extended SMART tests with progress and result history |
-| **Desktop** | Tray / menu-bar temperature of the hottest, the default or every disk · always-on-top floating widget with one or several disks · start at login · custom disk names |
-| **Windows** | Temperatures inside the taskbar · health badges and disk-type pictures on drives in File Explorer |
-| **Linux** | GNOME Shell panel extension · partition map (filesystem, LUKS, mount point, usage) · btrfs device errors and scrub status · `dg-top` live I/O per process |
-| **Everywhere** | 19 languages with right-to-left support · light and dark themes · signed automatic updates |
+<table>
+<tr>
+<td width="50%" valign="top">
 
-### Supported drives
+**Benchmark**<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/bench-dark.webp"><img src="docs/assets/img/bench-light.webp" width="100%" alt="Benchmark of an NVMe SSD: 7,403 MB/s sequential read and 6,851 MB/s sequential write, with a dial and result bars."></picture>
 
-| Drive | Health | Temperature |
-|---|:---:|:---:|
-| SATA hard disk (HDD) | ✓ | ✓ |
-| SATA SSD | ✓ | ✓ |
-| NVMe SSD | ✓ | ✓ |
-| SAS / SCSI | ✓ | ✓ |
-| USB disk (via USB–SATA / NVMe bridge) | ✓¹ | ✓¹ |
-| USB flash drive / SD card | tests² | — |
+</td>
+<td width="50%" valign="top">
 
-<sub>¹ When the USB adapter passes SMART data through; most do. ² Flash drives and memory cards have no SMART data. Disk Guardian checks them with its own tests: fake capacity, write and read-back, speed and SD speed class, read errors and slow areas (Windows and Linux).</sub>
+**Surface test**<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/surface-dark.webp"><img src="docs/assets/img/surface-light.webp" width="100%" alt="A surface test at 68 percent: a grid of blocks, most of them fast, some slow and three unreadable."></picture>
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**SMART history**<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/smart-dark.webp"><img src="docs/assets/img/smart-light.webp" width="100%" alt="A chart of one year: the health score of a failing hard disk falls from 100 to 30 in steps."></picture>
+
+</td>
+<td width="50%" valign="top">
+
+**Alerts**<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/img/alerts-dark.webp"><img src="docs/assets/img/alerts-light.webp" width="100%" alt="Alert settings: a table of events with check boxes for notification, sound and e-mail."></picture>
+
+</td>
+</tr>
+</table>
+
+Every screen and test is explained with pictures in the [manual](https://cyruspg.github.io/disk-guardian/manual/).
 
 ## Download
 
@@ -152,6 +155,43 @@ and installs it. Run it again any time to update.
 
 > [!TIP]
 > On GNOME, log out and back in once after installing to see disk temperatures in the top panel.
+
+## Features
+
+| Area | What you get |
+|---|---|
+| **Monitoring** | Health score · SMART attributes · NVMe health log · SAS counters · bad and pending sectors · CRC errors · SSD wear · data written / read |
+| **Temperature** | Live readings · 24-hour chart with min / max · warning and critical limits reported by each disk, or set per drive type · °C or °F |
+| **Performance** | Real-time read and write speed · disk activity % · activity and transfer-rate charts · total and average data read / written · current, average and maximum transfer rate |
+| **Alerts** | Notification, sound and / or e-mail per event: failure expected · health below a limit · warning or critical temperature · new disk errors · low free space · self-test finished · disk connected or disconnected · repeat while it lasts |
+| **E-mail** | Any SMTP server (STARTTLS, SSL or none) · several recipients, CC and BCC · test e-mail · daily status e-mail · the password stays encrypted on your computer |
+| **Usage** | Total power-on time · today's usage · 14-day daily history |
+| **SMART history** | Charts of health, SSD life, temperature, data written, hours of use and errors over months and years · list of what changed |
+| **SSD life** | How much can still be written and about how long the SSD lasts at your pace |
+| **Health report** | Save the health of a disk as a PDF or picture, for example for a sale or a warranty claim |
+| **Surface tests** | Read, write, write + read, refresh, reinitialize, disk repair and Quick Fix of bad sectors · live block view with speed · list of the files on bad sectors · several drives at once (Windows and Linux) |
+| **Benchmark** | Live dial and chart · sequential and random read / write · real copy of large and small files · what the numbers mean · sustained write (size of the SSD cache) · comparison with earlier results · save as picture (Windows and Linux) |
+| **RAID** | Every disk behind a hardware controller: HP / HPE, LSI / Broadcom, Dell PERC and others (on Windows some need the maker’s tool) · Linux md arrays and ZFS pools with their state |
+| **Secure erase** | NVMe SSDs erase themselves: sanitize or format, checked afterwards (Windows 10 1903 or later, Windows 11, Linux; experimental) |
+| **Locked drives** | Remove a write protection set by the system · reset a self-encrypting drive (Opal) with the PSID on its label · delete and format a drive locked with BitLocker (Windows and Linux; experimental) · a clear message when a drive is locked with a password |
+| **Self-tests** | Short and extended SMART tests with progress and result history |
+| **Desktop** | Tray / menu-bar temperature of the hottest, the default or every disk · always-on-top floating widget with one or several disks · start at login · custom disk names |
+| **Windows** | Temperatures inside the taskbar · health badges and disk-type pictures on drives in File Explorer |
+| **Linux** | GNOME Shell panel extension · partition map (filesystem, LUKS, mount point, usage) · btrfs device errors and scrub status · `dg-top` live I/O per process |
+| **Everywhere** | 19 languages with right-to-left support · light and dark themes · signed automatic updates |
+
+### Supported drives
+
+| Drive | Health | Temperature |
+|---|:---:|:---:|
+| SATA hard disk (HDD) | ✓ | ✓ |
+| SATA SSD | ✓ | ✓ |
+| NVMe SSD | ✓ | ✓ |
+| SAS / SCSI | ✓ | ✓ |
+| USB disk (via USB–SATA / NVMe bridge) | ✓¹ | ✓¹ |
+| USB flash drive / SD card | tests² | — |
+
+<sub>¹ When the USB adapter passes SMART data through; most do. ² Flash drives and memory cards have no SMART data. Disk Guardian checks them with its own tests: fake capacity, write and read-back, speed and SD speed class, read errors and slow areas (Windows and Linux).</sub>
 
 ## How it works
 
@@ -215,7 +255,7 @@ SSD and NVMe temperatures come from cheap kernel sensors and cause no disk activ
 <summary><b>Why does a disk show "unknown"?</b></summary>
 
 The drive doesn't provide SMART data. This is typical for virtual machine disks and some USB adapters.
-Disks behind a hardware RAID controller are shown on their own (see *RAID* below); on Windows that needs
+Disks behind a hardware RAID controller are shown on their own (see *RAID* in [Features](#features)); on Windows that needs
 the controller's tool: HPE ssacli, or Broadcom StorCLI / Dell PERCCLI.
 </details>
 
@@ -272,6 +312,9 @@ The GNOME panel extension needs GNOME 45 or newer; other desktops use the tray i
 - **Drives locked with a password** are recognised. The app says what the lock means and what helps, and no longer starts tests
   that can only fail. It cannot remove the password.
 - **Fixed:** the number of the SSD life could stand outside its ring.
+
+<details>
+<summary><b>Earlier versions</b></summary>
 
 ### 1.9.0
 
@@ -409,6 +452,8 @@ The GNOME panel extension needs GNOME 45 or newer; other desktops use the tray i
   (x64, x86, ARM64), macOS (Apple silicon, Intel) and Linux (deb, rpm, AppImage; x64 and ARM64), in 19 languages,
   with signed automatic updates.
 
+</details>
+
 Full notes for every version are on the [releases page](https://github.com/cyruspg/disk-guardian/releases).
 
 <a id="support"></a>
@@ -456,5 +501,5 @@ from native speakers are especially welcome. `node desktop/scripts/check-locales
 ---
 
 <div align="center">
-<sub>Created by <b>Reza Ardi</b> · created November 15, 2026 · last updated December 8, 2026<br>Released under the <a href="LICENSE">GNU General Public License v3.0</a></sub>
+<sub>Created by <b>Reza Ardi</b> · created November 15, 2026 · last updated December 31, 2026<br>Released under the <a href="LICENSE">GNU General Public License v3.0</a></sub>
 </div>
