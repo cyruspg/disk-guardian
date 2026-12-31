@@ -88,15 +88,15 @@ Once or monthly
 Разово или ежемесячно
 一次性或每月
 
-TRON network (TRC20)
-شبکه‌ی TRON (TRC20)
-Сеть TRON (TRC20)
-TRON 网络（TRC20）
+BNB Smart Chain (BEP20)
+شبکه‌ی BNB Smart Chain (BEP20)
+Сеть BNB Smart Chain (BEP20)
+BNB Smart Chain 网络（BEP20）
 
-BTC network
-شبکه‌ی BTC
-Сеть BTC
-BTC 网络
+Solana network
+شبکه‌ی سولانا (Solana)
+Сеть Solana
+Solana 网络
 
 (does not lower the score)
 (امتیاز را کم نمی‌کند)

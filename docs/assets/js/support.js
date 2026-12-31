@@ -12,7 +12,8 @@ window.DG_SUPPORT = {
         {name: 'GitHub Sponsors', note: 'Once or monthly', url: ''},
     ],
     wallets: [
-        {name: 'USDT', note: 'TRON network (TRC20)', address: ''},
-        {name: 'Bitcoin', note: 'BTC network', address: ''},
+        {name: 'USDT', note: 'BNB Smart Chain (BEP20)', address: '0xcf485454054Eb506A9e6Bbd67b6118A57582f85A'},
+        {name: 'USDC', note: 'Solana network', address: '8497qjeyyJgbu1ahXetVCR6FAcEuaDzufDRvhXmYjvEw'},
+        {name: 'Bitcoin (BTCB)', note: 'BNB Smart Chain (BEP20)', address: '0xcf485454054Eb506A9e6Bbd67b6118A57582f85A'},
     ],
 };
