@@ -7,6 +7,7 @@
  * ways to help. On localhost the empty ones are shown as reminders. */
 window.DG_SUPPORT = {
     links: [
+        {name: 'Reymit', note: 'In Iranian toman', url: 'https://reymit.ir/rezaardi'},
         {name: 'Ko-fi', note: 'Card or PayPal', url: ''},
         {name: 'Buy Me a Coffee', note: 'Card', url: ''},
         {name: 'GitHub Sponsors', note: 'Once or monthly', url: ''},

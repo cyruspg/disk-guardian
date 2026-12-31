@@ -73,6 +73,11 @@ Copy the {name} address
 Скопировать адрес {name}
 复制 {name} 地址
 
+In Iranian toman
+پرداخت به تومان
+В иранских туманах
+以伊朗土曼支付
+
 Card or PayPal
 کارت بانکی یا PayPal
 Карта или PayPal
