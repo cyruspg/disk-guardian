@@ -13,7 +13,7 @@ SMART health, live temperature, real-time performance and early warnings for eve
 [![License](https://img.shields.io/github/license/cyruspg/disk-guardian?style=flat-square&color=0cf)](LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux-555?style=flat-square)](#download)
 
-[Download](#download) · [Features](#features) · [How it works](#how-it-works) · [FAQ](#faq) · [Changelog](#changelog) · [Development](docs/DEVELOPMENT.md)
+[Download](#download) · [Features](#features) · [How it works](#how-it-works) · [FAQ](#faq) · [Changelog](#changelog) · [Support the project](#support) · [Development](docs/DEVELOPMENT.md)
 
 <sub>English · [简体中文](docs/readme/README_zh.md) · [Русский](docs/readme/README_ru.md) · [فارسی](docs/readme/README_fa.md)</sub>
 
@@ -410,6 +410,29 @@ The GNOME panel extension needs GNOME 45 or newer; other desktops use the tray i
   with signed automatic updates.
 
 Full notes for every version are on the [releases page](https://github.com/cyruspg/disk-guardian/releases).
+
+<a id="support"></a>
+## Support the project
+
+Disk Guardian has no paid version and no ads. If it warned you in time, you can give something back.
+
+**[Reymit](https://reymit.ir/rezaardi)** (in Iranian toman)
+
+**USDT / BTCB** on BNB Smart Chain (BEP20)
+
+```text
+0xcf485454054Eb506A9e6Bbd67b6118A57582f85A
+```
+
+**USDC** on the Solana network
+
+```text
+8497qjeyyJgbu1ahXetVCR6FAcEuaDzufDRvhXmYjvEw
+```
+
+Send only the coin named, on the network named. Coins sent on another network can be lost.
+
+Free ways to help: [star the project](https://github.com/cyruspg/disk-guardian), [report a bug or suggest an idea](https://github.com/cyruspg/disk-guardian/issues), or [improve a translation](#contributing).
 
 ## Contributing
 

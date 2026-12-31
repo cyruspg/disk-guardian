@@ -19,7 +19,7 @@
 
 <div dir="rtl">
 
-[دانلود](#download) · [امکانات](#features) · [نحوه‌ی کار](#how-it-works) · [پرسش‌های رایج](#faq) · [تغییرات](#changelog) · [توسعه](../DEVELOPMENT.md)
+[دانلود](#download) · [امکانات](#features) · [نحوه‌ی کار](#how-it-works) · [پرسش‌های رایج](#faq) · [تغییرات](#changelog) · [حمایت](#support) · [توسعه](../DEVELOPMENT.md)
 
 </div>
 
@@ -433,6 +433,38 @@ Storage Spaces ویندوز و LVM RAID لینوکس (دیسک‌هایشان ن
 
 یادداشت کامل هر نسخه در [صفحه‌ی انتشارها](https://github.com/cyruspg/disk-guardian/releases) است.
 
+<a id="support"></a>
+## حمایت از پروژه
+
+Disk Guardian نسخه‌ی پولی و تبلیغ ندارد. اگر به‌موقع خبرتان کرد، می‌توانید شما هم کمکی بکنید.
+
+**[Reymit](https://reymit.ir/rezaardi)** (پرداخت به تومان)
+
+**USDT / BTCB** روی شبکه‌ی BNB Smart Chain (BEP20)
+
+</div>
+
+```text
+0xcf485454054Eb506A9e6Bbd67b6118A57582f85A
+```
+
+<div dir="rtl">
+
+**USDC** روی شبکه‌ی سولانا (Solana)
+
+</div>
+
+```text
+8497qjeyyJgbu1ahXetVCR6FAcEuaDzufDRvhXmYjvEw
+```
+
+<div dir="rtl">
+
+فقط همین ارزها را و فقط روی همین شبکه‌ها بفرستید. ارزی که روی شبکه‌ی دیگری فرستاده شود ممکن است از دست برود.
+
+کمک بدون پول: [به پروژه ستاره بدهید](https://github.com/cyruspg/disk-guardian)، [ایرادی گزارش کنید یا پیشنهادی بدهید](https://github.com/cyruspg/disk-guardian/issues) یا [ترجمه‌ای را بهتر کنید](#contributing).
+
+<a id="contributing"></a>
 ## مشارکت
 
 گزارش اشکال و پیشنهادها را در [Issues](https://github.com/cyruspg/disk-guardian/issues) ثبت کنید. Pull request هم

@@ -13,7 +13,7 @@
 [![License](https://img.shields.io/github/license/cyruspg/disk-guardian?style=flat-square&color=0cf)](../../LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux-555?style=flat-square)](#download)
 
-[Скачать](#download) · [Возможности](#features) · [Как это работает](#how-it-works) · [Вопросы и ответы](#faq) · [Изменения](#changelog) · [Разработка](../DEVELOPMENT.md)
+[Скачать](#download) · [Возможности](#features) · [Как это работает](#how-it-works) · [Вопросы и ответы](#faq) · [Изменения](#changelog) · [Поддержать](#support) · [Разработка](../DEVELOPMENT.md)
 
 <sub>[English](../../README.md) · [简体中文](README_zh.md) · Русский · [فارسی](README_fa.md)</sub>
 
@@ -409,6 +409,30 @@ Storage Spaces в Windows и LVM RAID в Linux (их диски видны, са
 
 Полные заметки к каждой версии — на [странице выпусков](https://github.com/cyruspg/disk-guardian/releases).
 
+<a id="support"></a>
+## Поддержать проект
+
+У Disk Guardian нет платной версии и рекламы. Если он вовремя вас предупредил, вы можете помочь в ответ.
+
+**[Reymit](https://reymit.ir/rezaardi)** (в иранских туманах)
+
+**USDT / BTCB** в сети BNB Smart Chain (BEP20)
+
+```text
+0xcf485454054Eb506A9e6Bbd67b6118A57582f85A
+```
+
+**USDC** в сети Solana
+
+```text
+8497qjeyyJgbu1ahXetVCR6FAcEuaDzufDRvhXmYjvEw
+```
+
+Отправляйте только указанную монету и только в указанной сети. Монеты, отправленные в другой сети, могут быть потеряны.
+
+Помочь можно и бесплатно: [поставьте проекту звезду](https://github.com/cyruspg/disk-guardian), [сообщите об ошибке или предложите идею](https://github.com/cyruspg/disk-guardian/issues) или [улучшите перевод](#contributing).
+
+<a id="contributing"></a>
 ## Участие в разработке
 
 Сообщения об ошибках и идеи — в [Issues](https://github.com/cyruspg/disk-guardian/issues). Pull request'ы тоже

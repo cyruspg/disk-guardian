@@ -13,7 +13,7 @@
 [![License](https://img.shields.io/github/license/cyruspg/disk-guardian?style=flat-square&color=0cf)](../../LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux-555?style=flat-square)](#download)
 
-[下载](#download) · [功能](#features) · [工作原理](#how-it-works) · [常见问题](#faq) · [更新日志](#changelog) · [开发](../DEVELOPMENT.md)
+[下载](#download) · [功能](#features) · [工作原理](#how-it-works) · [常见问题](#faq) · [更新日志](#changelog) · [支持本项目](#support) · [开发](../DEVELOPMENT.md)
 
 <sub>[English](../../README.md) · 简体中文 · [Русский](README_ru.md) · [فارسی](README_fa.md)</sub>
 
@@ -371,6 +371,30 @@ Windows 存储空间和 Linux LVM RAID（显示其磁盘，但不显示阵列本
 
 每个版本的完整说明请见[发布页面](https://github.com/cyruspg/disk-guardian/releases)。
 
+<a id="support"></a>
+## 支持本项目
+
+Disk Guardian 没有付费版本，也没有广告。如果它及时提醒了你，你也可以回馈一点。
+
+**[Reymit](https://reymit.ir/rezaardi)**（以伊朗土曼支付）
+
+**USDT / BTCB**（BNB Smart Chain 网络，BEP20）
+
+```text
+0xcf485454054Eb506A9e6Bbd67b6118A57582f85A
+```
+
+**USDC**（Solana 网络）
+
+```text
+8497qjeyyJgbu1ahXetVCR6FAcEuaDzufDRvhXmYjvEw
+```
+
+请只在标明的网络上发送标明的币种。通过其他网络发送的资产可能会丢失。
+
+也可以免费提供帮助：[为项目加星](https://github.com/cyruspg/disk-guardian)、[报告错误或提出建议](https://github.com/cyruspg/disk-guardian/issues)，或[改进翻译](#contributing)。
+
+<a id="contributing"></a>
 ## 参与贡献
 
 欢迎在 [Issues](https://github.com/cyruspg/disk-guardian/issues) 中报告问题和提出建议，也欢迎提交 Pull Request：
